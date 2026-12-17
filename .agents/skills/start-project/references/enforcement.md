@@ -9,10 +9,10 @@ The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/ho
 | Hook | Effect |
 | --- | --- |
 | `SessionStart` | Tells the agent the active task, its Allowed files, and its done command, or that no task is active. |
-| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own files (for a single-file task: the file and its `-review.md` report) and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/` and `DEVELOPMENT.md` may be edited. |
-| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes, and tells the user when it passed. After three failed attempts it stops blocking, writes a NOT-DONE file with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
+| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own files (for a single-file task `tasks/T901-fix.md`: the file and its report `tasks/T901-review.md` or `tasks/T901-fix-review.md`) and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/` and `DEVELOPMENT.md` may be edited. |
+| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes. When it passes, it blocks that one stop to tell the agent, so the final report says so; it does this at most twice per session, so it cannot loop. After three failed attempts it stops blocking, writes a NOT-DONE file with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
 
-- A task is a folder with `TASK.md` (`tasks/2026-12-17-login`) or a single file (`tasks/T012-login.md`). Its NOT-DONE file is `<folder>/NOT-DONE.md` or `tasks/T012-login.NOT-DONE.md`.
+- A task is a folder with `TASK.md` (`tasks/2026-12-17-login`) or a single file (`tasks/T012-login.md`). Review reports (`*-review.md`, `REVIEW.md`) and NOT-DONE records are never tasks. Its NOT-DONE file is `<folder>/NOT-DONE.md` or `tasks/T012-login.NOT-DONE.md`.
 - The hooks read only these two lines, in this exact form (start-task shows them); other lines that mention the fields are ignored:
   - ``- Allowed files (...):`` followed by indented `` - `path/or/glob` `` lines
   - ``- Done command (...): `the command` `` with the command in backticks

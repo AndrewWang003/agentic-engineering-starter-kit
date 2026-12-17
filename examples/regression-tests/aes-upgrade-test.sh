@@ -46,6 +46,7 @@ printf '#!/bin/sh\ngit config user.name cloud-bot\n' >.claude/hooks/session-star
 echo '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "bash .claude/hooks/session-start.sh"}]}]}}' >.claude/settings.json
 echo 'app' >src/app.js
 printf '# T001 map pins\n\n- Done command is decided later.\n- Allowed files: see notes\n' >tasks/T001-map-pins.md   # prose, not the field lines
+printf '# T001 review\n' >tasks/T001-review.md; printf '# Review\n' >tasks/REVIEW.md   # review reports, not tasks
 mkdir -p tasks/T002-ok && printf '# T002\n\n- Allowed files:\n  - src/app.js\n- Done command (exit 0 = done): `true`\n' >tasks/T002-ok/TASK.md
 printf '.claude/*\n!.claude/settings.json\n!.claude/hooks/\n' >.gitignore   # as CatchStamp ignores .claude/
 git add -A && git commit -qm base
@@ -66,7 +67,7 @@ printf '%s' "$out" | grep -q "Precedence"; check "plan suggests the Precedence s
 printf '%s' "$out" | grep -q "ARCHITECTURE.md is missing"; check "plan suggests ARCHITECTURE.md" 0 $?
 printf '%s' "$out" | grep -q "^  .claude/hooks/session-start.sh"; check "the project's own hook is not in the plan" 1 $?
 printf '%s' "$out" | grep -q ".gitignore hides .* the .claude/skills links"; check "warns that .gitignore hides the skill links" 0 $?
-printf '%s' "$out" | grep -q "1 of 2 tasks have no Allowed files or no Done command"; check "warns how many tasks the hooks would block" 0 $?
+printf '%s' "$out" | grep -q "1 of 2 tasks have no Allowed files or no Done command"; check "warns how many tasks the hooks would block, not counting review files" 0 $?
 printf '%s' "$out" | grep -q "under .github/ are visible.*ISSUE_TEMPLATE"; check "flags new .github files as visible on GitHub" 0 $?
 
 up apply "$p" --plan 000000000000 --from 1e3a3e0 --hooks >/dev/null 2>&1; check "apply with a stale plan id is refused" 1 $?

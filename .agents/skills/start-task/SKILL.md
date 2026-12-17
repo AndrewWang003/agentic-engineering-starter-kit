@@ -82,7 +82,7 @@ When the work cannot be one small change, split it into vertical slices that eac
 - After a slice passes, create and record a checkpoint commit only when the task contract explicitly authorizes it.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
 - Keep scratch scripts and routine generated output outside the repository; record the intended location of any durable evidence.
-- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with `Allowed files`, run the done command yourself, and report its output. The `Stop` hook runs it again, but you do not see that result.
+- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with `Allowed files`, run the done command yourself, and report its output. When `.claude/hooks/aes/` exists, also run `bash .claude/hooks/aes/aes-task.sh show` and quote its last done command result. When the `Stop` hook says the done command passed, give your final report then.
 - Before committing or declaring completion, inspect untracked files and report any rebuildable output that can be safely cleaned with user approval.
 
 When automated tests are appropriate, prefer a red-green loop one behaviour at a time at the agreed testing interface:

@@ -44,9 +44,15 @@ aes_active_task() {
 }
 
 # The file holding the task contract, or nothing if it does not exist.
+# Review reports and NOT-DONE records sit beside tasks but are never task contracts.
+aes_not_a_task() {
+  case "$1" in *-review.md | *REVIEW.md | *NOT-DONE.md) return 0 ;; esac
+  return 1
+}
+
 aes_task_file() {
   case "$1" in
-    *.md) [ -f "$AES_ROOT/$1" ] && printf '%s\n' "$1" ;;
+    *.md) aes_not_a_task "$1" || { [ -f "$AES_ROOT/$1" ] && printf '%s\n' "$1"; } ;;
     *) [ -f "$AES_ROOT/$1/TASK.md" ] && printf '%s\n' "$1/TASK.md" ;;
   esac
   return 0
@@ -102,6 +108,7 @@ aes_task_problem() {
   local f miss what=""
   f="$(aes_task_file "$1")"
   if [ -z "$f" ]; then
+    aes_not_a_task "$1" && { printf '%s is a review report or NOT-DONE record, not a task contract.' "$1"; return 0; }
     f="$1/TASK.md"
     case "$1" in *.md) f="$1" ;; esac
     printf 'The task contract %s does not exist.' "$f"
@@ -128,9 +135,15 @@ AES_CONTRACT_HELP='The hooks read exactly these two items (any section; first ma
 Check a task with: bash .claude/hooks/aes/aes-task.sh check <task>'
 
 # The task's own files (contract, NOT-DONE record, review report) and DEVELOPMENT.md are always allowed.
+# A single-file task tasks/T901-fix-x.md may write its review report as tasks/T901-fix-x-review.md or, by task id
+# (the file name up to its first "-"), as tasks/T901-review.md.
 aes_always_allowed() {
+  local stem dir id
   case "$2" in
-    *.md) case "$1" in "$2" | "${2%.md}.NOT-DONE.md" | "${2%.md}-review.md" | DEVELOPMENT.md) return 0 ;; esac ;;
+    *.md)
+      stem="${2%.md}"; dir=""; case "$stem" in */*) dir="${stem%/*}/" ;; esac
+      id="${stem##*/}"; id="$dir${id%%-*}"
+      case "$1" in "$2" | "$stem.NOT-DONE.md" | "$stem-review.md" | "$id-review.md" | DEVELOPMENT.md) return 0 ;; esac ;;
     *) case "$1" in "$2"/* | DEVELOPMENT.md) return 0 ;; esac ;;
   esac
   return 1

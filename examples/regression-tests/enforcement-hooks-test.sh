@@ -42,6 +42,9 @@ export CLAUDE_PROJECT_DIR="$repo"
 h=".claude/hooks/aes"
 edit() { printf '{"session_id":"%s","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1" "$2" | bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?; }
 stop() { printf '{"session_id":"%s","stop_hook_active":%s}' "$1" "$2" | bash $h/aes-stop.sh >/dev/null 2>&1; echo $?; }
+# A passing done command blocks one Stop to tell the agent, then lets the next Stop through: "20" means that happened.
+finish() { local a; a="$(printf '{"session_id":"%s","stop_hook_active":false}' "$1" | bash $h/aes-stop.sh 2>&1 >/dev/null)"; echo "$?" | tr -d '\n'
+  case "$a" in *"done command passed"*) ;; *) printf 'x' ;; esac; stop "$1" true; }
 
 check "no task: edit to src blocked" 2 "$(edit s1 "$repo/src/a.txt")"
 check "no task: edit to tasks allowed" 0 "$(edit s1 "$repo/tasks/t1/TASK.md")"
@@ -74,7 +77,7 @@ check "stop with no changes" 0 "$(stop s2 false)"
 echo bad >src/a.txt
 check "stop blocked: done command fails" 2 "$(stop s2 false)"
 echo good >src/a.txt
-check "stop passes: done command passes" 0 "$(stop s2 false)"
+check "stop passes: done command passes" 20 "$(finish s2)"
 echo changed >src/b.txt
 check "stop blocked: change outside scope (e.g. via Bash)" 2 "$(stop s2 false)"
 check "retry 2" 2 "$(stop s2 true)"
@@ -86,7 +89,7 @@ grep -q "outside the Allowed files" tasks/t1/NOT-DONE.md; check "giving up write
 check "agent cannot edit NOT-DONE.md" 2 "$(edit s2 "$repo/tasks/t1/NOT-DONE.md")"
 printf '{"session_id":"s2b","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "NOT-DONE.md"; check "next session is warned" 0 $?
 git checkout -q src/b.txt
-check "stop passes once fixed" 0 "$(stop s2 false)"
+check "stop passes once fixed" 20 "$(finish s2)"
 gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "passing removes NOT-DONE.md" 1 "$gone"
 
 python3 -c 'import sys; p="tasks/t1/TASK.md"; s=open(p).read(); open(p,"w").write(s.replace("  - `docs/*`\n", "  - `docs/*`\n  - `src/b.txt`\n"))'
@@ -108,20 +111,20 @@ start s8                       # src/a.txt is already changed (in scope) when th
 echo bad >src/a.txt
 check "resumed task: re-editing an already-changed file to a failing state blocks" 2 "$(stop s8 false)"
 echo good >src/a.txt
-check "resumed task: passes once the done command passes" 0 "$(stop s8 false)"
+check "resumed task: passes once the done command passes" 20 "$(finish s8)"
 echo dirty >NOTES.md; start s9   # an out-of-scope file already changed and left alone
-check "pre-existing untouched out-of-scope change does not block" 0 "$(stop s9 false)"
+check "pre-existing untouched out-of-scope change does not block" 20 "$(finish s9)"
 echo dirtier >NOTES.md
 check "editing that out-of-scope file again blocks" 2 "$(stop s9 false)"
 git checkout -q NOTES.md
 echo old >tasks/t1/NOT-DONE.md; start s10   # NOT-DONE.md left by an earlier session
-check "stop passes when the done command passes" 0 "$(stop s10 false)"
+check "stop passes when the done command passes" 20 "$(finish s10)"
 gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "NOT-DONE.md from an earlier session is removed" 1 "$gone"
 echo bad >src/a.txt && git add -A && git commit -qm committed && echo old >tasks/t1/NOT-DONE.md && git add -A && git commit -qm nd
 start s11                      # clean tree, committed NOT-DONE.md, done command still failing
 check "committed NOT-DONE.md with failing done command blocks" 2 "$(stop s11 false)"
 echo good >src/a.txt
-check "committed NOT-DONE.md: passes once fixed" 0 "$(stop s11 false)"
+check "committed NOT-DONE.md: passes once fixed" 20 "$(finish s11)"
 gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "committed NOT-DONE.md is removed once fixed" 1 "$gone"
 git add -A && git commit -qm fixed
 
@@ -165,7 +168,7 @@ start f4; echo bad >src/b.txt
 for a in false true true true; do stop f4 $a >/dev/null; done
 check "flat task: giving up writes tasks/T012-login.NOT-DONE.md" 0 "$(is [ -f tasks/T012-login.NOT-DONE.md ])"
 echo ok >src/b.txt
-check "flat task: passes once fixed" 0 "$(stop f4 false)"
+check "flat task: passes once fixed" 20 "$(finish f4)"
 gone=0; [ -f tasks/T012-login.NOT-DONE.md ] || gone=1; check "flat task: NOT-DONE file removed once fixed" 1 "$gone"
 bash $h/aes-ci-check.sh tasks/T012-login.md HEAD >/dev/null 2>&1; check "ci: flat task passes" 0 $?
 echo tasks/nope.md >"$(git rev-parse --absolute-git-dir)/aes-active-task"
@@ -176,12 +179,25 @@ bash $h/aes-ci-check.sh tasks/T013-old.md HEAD >/dev/null 2>&1; check "ci: incom
 
 # Task usability: review files, the done-command pass message, strict field lines, check, approve.
 check "flat task: its review file may be written" 0 "$(edit f3 "$repo/tasks/T012-login-review.md")"
+check "flat task: its review file by task id may be written" 0 "$(edit f3 "$repo/tasks/T012-review.md")"
+check "flat task: another task id's review file is blocked" 2 "$(edit f3 "$repo/tasks/T013-review.md")"
+printf '# review\n' >tasks/T012-review.md
+bash $h/aes-task.sh check tasks/T012-review.md 2>&1 | grep -q "is a review report or NOT-DONE record, not a task contract"; check "a review file is not a task" 0 $?
+bash $h/aes-task.sh set tasks/T012-review.md >/dev/null 2>&1; check "a review file cannot be set as the task" 1 $?
+rm -f tasks/T012-review.md
 check "folder task: REVIEW.md may be written" 0 "$(echo tasks/t1 >"$(git rev-parse --absolute-git-dir)/aes-active-task"; edit u0 "$repo/tasks/t1/REVIEW.md")"
 bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
 start u1; echo ok2 >src/b.txt
+err="$(printf '{"session_id":"u1","stop_hook_active":false}' | bash $h/aes-stop.sh 2>&1 >/dev/null)"; rc=$?
+check "stop pass: blocks once so the agent hears it before its final report" 2 "$rc"
+printf '%s' "$err" | grep -q "done command passed (grep -q ok src/b.txt). Now give your final report"; check "stop pass: tells the agent the done command passed" 0 $?
+check "stop pass: the next Stop goes through" 0 "$(stop u1 true)"
+echo ok3 >src/b.txt; check "stop pass: told again after a new passing change" 2 "$(stop u1 false)"
+check "stop pass: then goes through" 0 "$(stop u1 true)"
+echo ok4 >src/b.txt
 out="$(printf '{"session_id":"u1","stop_hook_active":false}' | bash $h/aes-stop.sh 2>/dev/null)"; rc=$?
-check "stop pass: exits 0" 0 "$rc"
-printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "done command passed" in m and "grep -q ok src/b.txt" in m'; check "stop pass: tells the user the done command passed" 0 $?
+check "stop pass: at most two blocks per session, so it cannot loop" 0 "$rc"
+printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "done command passed" in m and "grep -q ok src/b.txt" in m'; check "stop pass: after that it tells the user" 0 $?
 bash $h/aes-task.sh show | grep -q "Last done command: passed"; check "show reports the last done command result" 0 $?
 git checkout -q src/b.txt
 cat >tasks/T014-prose.md <<'MD'

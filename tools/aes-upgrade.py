@@ -268,7 +268,7 @@ def task_contracts(dest):
         if os.path.isdir(full) and os.path.isfile(os.path.join(full, "TASK.md")):
             out.append(os.path.join("tasks", name, "TASK.md"))
         elif (os.path.isfile(full) and name.endswith(".md") and not name.endswith("NOT-DONE.md")
-              and name.upper() != "README.MD"):
+              and not name.endswith("-review.md") and name.upper() not in ("README.MD", "REVIEW.MD")):
             out.append(os.path.join("tasks", name))
     return out
 
