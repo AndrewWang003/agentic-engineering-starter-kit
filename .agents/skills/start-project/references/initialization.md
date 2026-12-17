@@ -1,71 +1,38 @@
 # Project Initialization
 
-Phase 5 of `start-project`. Read this only after the project summary is approved and the destination is confirmed in Phase 4.
+Step 4 of `start-project`, for a new project only; an existing repository uses `onboarding.md`, which keeps existing files. Read after the summary is approved and the destination confirmed.
 
-This file creates a new project. For an existing repository (Route C), use `references/onboarding.md`, which keeps existing files instead of creating them.
+## 1. Validate The Source Kit
 
-## Validate The Source Kit And Create The Foundation
+Before writing anything, confirm the kit holds the complete portable set; if anything is missing, stop and report it, and never create a partial project:
 
-Before writing the destination, validate that this source kit contains the complete portable set:
+- `templates/`: `AGENTIC_ENGINEERING`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `PROJECT`, `TASK`, `TASK-SMALL`, and `REVIEW` templates; `claude/hooks/aes/` with the hook scripts and `aes-settings.json`; `github/` with `ISSUE_TEMPLATE/config.yml`, `feature.yml`, `bug.yml`, `change.yml`, `pull_request_template.md`, and `LABELS.md`.
+- `.agents/skills/`: `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`, each with its `SKILL.md` and every file under its `references/`.
+- `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`.
 
-- `templates/AGENTIC_ENGINEERING.template.md`
-- `templates/AGENTS.template.md`
-- `templates/ARCHITECTURE.template.md`
-- `templates/DEVELOPMENT.template.md`
-- `templates/PROJECT.template.md`
-- `templates/REVIEW.template.md`
-- `templates/claude/hooks/aes/`, with the hook scripts and `aes-settings.json`
-- `templates/github/`, with `ISSUE_TEMPLATE/config.yml`, `ISSUE_TEMPLATE/feature.yml`, `ISSUE_TEMPLATE/bug.yml`, `ISSUE_TEMPLATE/change.yml`, `pull_request_template.md`, and `LABELS.md`
-- the local Skill directories `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`;
-- the role files in `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`;
-- every local Skill metadata file and every file under each Skill's `references/` directory, including `grill-me/references/interview-rounds.md`, `start-project/references/initialization.md`, `start-task/references/execution-controls.md`, `start-task/references/unknowns-first-workflow.md`, and `review-task/references/smell-baseline.md`.
+## 2. Create The Foundation
 
-If a required source file is missing, stop before writing the destination and report the incomplete source kit. Do not create a partial managed project.
+Fill every file with what discovery agreed; record open and deferred decisions honestly instead of inventing details.
 
-Create the managed project foundation:
+- `AGENTIC_ENGINEERING.md` from its template: the source-kit identity and version or commit, the project as a managed instance, pointers only to local rules, Skills, templates, state, and task records, and that adopting a later kit version needs an approved upgrade.
+- `PROJECT.md`, `AGENTS.md`, `ARCHITECTURE.md` (modules, file ownership, and dependency order from discovery), `DEVELOPMENT.md`, and `README.md`.
+- `templates/`, `.agents/skills/`, and `.agents/roles/`, copied from the validated set; `tasks/` with `.gitkeep`.
+- `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md` from `templates/github/`.
+- `.claude/hooks/aes/` and its settings entries, as `enforcement.md` describes. Offer the CI workflow; add it only with approval.
+- `CLAUDE.md` containing only `@AGENTS.md`, and for each Skill a relative symlink `.claude/skills/<name>` to `../../.agents/skills/<name>`.
+- `.agents/aes-manifest.txt`, by running `tools/aes-upgrade.py plan` and then `apply` from the kit once the files above exist.
+- A minimal `.gitignore` for the chosen technology when none exists, with what it excludes explained. No broad patterns that could hide user data.
 
-- `AGENTIC_ENGINEERING.md`
-- `PROJECT.md`
-- `AGENTS.md`
-- `ARCHITECTURE.md`, from `templates/ARCHITECTURE.template.md`, filled with the modules, file ownership, and dependency order agreed during discovery
-- `DEVELOPMENT.md`
-- `README.md`
-- `templates/`, containing the project, agent, development, task, and review templates
-- `.agents/skills/`, containing the complete local Skill set and its metadata or references
-- `tasks/`, with `.gitkeep` while it is otherwise empty
-- `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`, copied from `templates/github/`
-- `.claude/hooks/aes/` and the hook entries in `.claude/settings.json`, installed as `references/enforcement.md` describes; offer the CI workflow there, but do not add it without approval
-- `.agents/aes-manifest.txt`, recorded by running `tools/aes-upgrade.py plan` and then `apply` from the kit once the files above exist, so later upgrades know which files are unchanged AES files
-- `CLAUDE.md`, containing only `@AGENTS.md`, and `.claude/skills/<name>` as a relative symlink to `../../.agents/skills/<name>` for each local Skill, so Claude Code loads the same rules and Skills
+Never copy the kit's `tasks/`, `examples/`, `CHANGELOG.md`, `.git/`, absolute paths, remotes, or uncommitted changes, and never point generated files back at the kit. Do not create GitHub labels, a remote, or a GitHub Project; tell the user that `templates/github/LABELS.md` holds the label commands for later.
 
-Also establish a minimal `.gitignore` appropriate to the selected technology
-when one is missing, and explain which common rebuildable or system-generated
-files it excludes. Do not add broad ignore patterns that could hide user data.
+Then check that the foundation and exact Skill set exist, every referenced local file and `.claude/skills/` link resolves, the `.github/` templates are present, and no kit history or Git metadata was copied.
 
-Use the templates in this kit as the starting point.
+## 3. Establish The Git Baseline
 
-Do not create GitHub labels, a remote, or a GitHub Project during initialization. Report that `templates/github/LABELS.md` holds the label commands for the user to run, or approve, once a remote exists.
+1. Record whether the destination is inside a Git worktree and any existing changes.
+2. If the approved summary authorizes it and the destination is an independent directory, run `git init`; otherwise keep the existing repository, or no Git if the user chose that.
+3. Run the foundation checks.
+4. If the same approval authorizes an initial commit, Git identity works, and only foundation files are staged, commit (for example `chore: initialize project foundation`) and record the hash.
+5. If initialization or the commit is not possible, keep the files and report the exact limitation instead of claiming a recovery point.
 
-Create `AGENTIC_ENGINEERING.md` from `templates/AGENTIC_ENGINEERING.template.md`. Fill its source-kit identity and source-kit version or commit when available. It must identify the destination as a managed project, point only to local rules, local Skills, local templates, project state, and task records, and state that later source-kit adoption requires an explicit task.
-
-Copy only the validated `templates/`, `.agents/skills/`, and `.agents/roles/` portable sets. Do not copy this source kit's `tasks/` history, `examples/`, `CHANGELOG.md`, `.git/`, source-kit absolute paths, remotes, or uncommitted working-tree content. The generated `AGENTS.md` must direct Agents to the generated project's local files and must not point back to this source kit.
-
-The generated files must contain the actual information agreed during discovery.
-
-Do not use generic placeholder project details when confirmed information is available.
-
-Record open and deferred decisions honestly instead of inventing them.
-
-After creation, validate that the managed project contains the required foundation, the exact local Skill set, each referenced local file, a `.claude/skills/` link that resolves for every local Skill, the `.github/` templates, and no prohibited source-kit history or Git metadata. Run available local Skill structure checks and confirm generated instructions contain only local workflow paths before continuing to the Git baseline.
-
-## Establish The Git Baseline
-
-After the foundation is created:
-
-1. Inspect whether the destination is already inside a Git worktree and record existing changes before any Git action.
-2. When the approved initialization summary authorizes it and the destination is an independent non-repository directory, run `git init`. Otherwise preserve the existing repository or the user's decision to remain without Git.
-3. Run the available foundation checks before creating a commit.
-4. When the same approval authorizes an initial checkpoint commit, Git identity is usable, and only intended foundation files are included, create a commit such as `chore: initialize project foundation` and record its hash.
-5. If Git initialization or commit creation is unavailable, preserve the initialized files and report the exact limitation instead of claiming a recovery point exists.
-
-Do not create a remote, push, publish, or place secrets in version control without separate user authorization. A remote backup may be recommended, especially for important projects, but local Git remains a valid starting state.
+A remote backup may be recommended; creating one, pushing, or committing secrets needs separate approval.

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-These instructions apply to the Codex Engineering Starter Kit repository, the portable Agentic Engineering SYS (AES) source kit. It is not an application: it holds the Markdown rules, templates, Skills, and role files that managed projects copy, plus the enforcement hooks in `templates/claude/hooks/aes/` and the upgrade tool `tools/aes-upgrade.py`.
+These instructions apply to the AESK (Agentic Engineering Starter Kit) repository, the portable source kit. It is not an application: it holds the Markdown rules, templates, Skills, and role files that managed projects copy, plus the enforcement hooks in `templates/claude/hooks/aes/` and the upgrade tool `tools/aes-upgrade.py`.
 
 ## Scope Of The Kit
 
@@ -22,7 +22,7 @@ For medium and large work read, in order: the current user request, this file, a
   - Clear, small, safe request: do it directly, keeping requirement shaping, implementation, and review separate.
 - When an orchestrator assigns a role, also follow `.agents/roles/<role>.md`.
 - When asked to create or onboard another project, act as a Bootstrap Agent with `start-project`. Do not overwrite a destination, create a nested Git repository or a remote, install anything, or begin the first task without the user's approval of the destination and project summary.
-- In a managed project, project knowledge decides what is true and the AES process decides how work is done (the Precedence section of `templates/AGENTS.template.md`).
+- In a managed project, project knowledge decides what is true and the AESK process decides how work is done (the Precedence section of `templates/AGENTS.template.md`).
 
 ## Task Discipline
 

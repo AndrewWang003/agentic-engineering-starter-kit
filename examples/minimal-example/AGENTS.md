@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This directory is a minimal example of a managed Agentic Engineering SYS project. A real initialized project also carries local `.agents/skills/` and `templates/` directories; this static example does not duplicate the source kit's full workflow package.
+This directory is a minimal example of a project managed with AESK (Agentic Engineering Starter Kit). A real initialized project also carries local `.agents/skills/` and `templates/` directories; this static example does not duplicate the source kit's full workflow package.
 
 Read `AGENTIC_ENGINEERING.md` first for the instance boundary, then use local project rules and local Skills when they exist. Do not synchronize this example or another project from the source kit automatically.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers for the AES enforcement hooks.
+# Shared helpers for the AESK enforcement hooks.
 # Keep this file Bash 3.2 compatible (the macOS default): no associative arrays, mapfile, or ${var,,}.
 
 AES_ROOT="${CLAUDE_PROJECT_DIR:-$(pwd)}"
@@ -38,8 +38,8 @@ aes_git_dir() { git -C "$AES_ROOT" rev-parse --absolute-git-dir 2>/dev/null; }
 # The project's folder inside its repository: empty at the repository root, otherwise like "app/".
 aes_prefix() { git -C "$AES_ROOT" rev-parse --show-prefix 2>/dev/null; }
 
-# A per-worktree AES state file in the Git folder (aes_git_file active-task). A project in a subfolder gets its own
-# name, so several AES projects in one repository keep separate active tasks.
+# A per-worktree AESK state file in the Git folder (aes_git_file active-task). A project in a subfolder gets its own
+# name, so several AESK projects in one repository keep separate active tasks.
 aes_git_file() {
   local g p
   g="$(aes_git_dir)"; [ -n "$g" ] || return 1

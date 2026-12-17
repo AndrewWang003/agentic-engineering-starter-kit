@@ -10,4 +10,4 @@ The default five steps for ambiguous, cross-file, unfamiliar, data-sensitive, or
 
 Do not start writing code before steps 1 to 3 are done.
 
-The full workflow, with reverse interviews, prototype probes, deviation risk levels, and report templates, is in `unknowns-first-workflow.md` (currently written in Chinese). Read it only when this Quick Start is not enough and the user approves the extra process.
+The full workflow, with reverse interviews, prototype probes, deviation risk levels, and validation levels, is in `unknowns-first-workflow.md`. Read it only when this Quick Start is not enough and the user approves the extra process.

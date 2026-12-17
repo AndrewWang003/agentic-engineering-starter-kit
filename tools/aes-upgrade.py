@@ -9,14 +9,14 @@ Run it from anywhere; it reads the kit it lives in and only the project folder y
   python3 tools/aes-upgrade.py take  <project> <path>... [--from <commit>] [--hooks]
 
 plan   Read only. Lists what apply would add or update, and every file that needs the user's decision.
-apply  Writes only what the approved plan listed: missing AES files, AES files unchanged since AES
-       installed them, missing .claude/skills links, and (with --hooks) the AES hook entries. Then records
+apply  Writes only what the approved plan listed: missing AESK files, AESK files unchanged since AESK
+       installed them, missing .claude/skills links, and (with --hooks) the AESK hook entries. Then records
        .agents/aes-manifest.txt. Refuses if anything changed since the plan. Running it again changes nothing.
-keep   For listed decisions: the project keeps its own version; the next plan asks again only if AES changes it.
-take   For listed decisions: replace the project's version with the current AES version.
+keep   For listed decisions: the project keeps its own version; the next plan asks again only if AESK changes it.
+take   For listed decisions: replace the project's version with the current AESK version.
 
---from <commit>  For a project onboarded before manifests existed: treat files identical to that AES commit
-                 (usually the one AGENTIC_ENGINEERING.md records) as unchanged AES files.
+--from <commit>  For a project onboarded before manifests existed: treat files identical to that AESK commit
+                 (usually the one AGENTIC_ENGINEERING.md records) as unchanged AESK files.
 --hooks          Include the Claude Code enforcement hooks even if the project does not have them yet.
 
 The tool never deletes a file and never writes project-owned files (AGENTS.md, CLAUDE.md, PROJECT.md,
@@ -111,10 +111,10 @@ def write_manifest(dest, entries, version):
     url = (git("config", "--get", "remote.origin.url", check=False) or b"").decode().strip()
     url = re.sub(r"//[^/@]*@", "//", url) or "local"
     lines = [
-        "# AES manifest: the AES-owned files of this project and the AES version each was checked against.",
-        "# Written by tools/aes-upgrade.py in the AES kit; do not edit by hand.",
-        "# aes  = identical to AES at that blob hash.  keep = the project keeps its own version;",
-        "#        AES was at that blob hash when the user decided.",
+        "# AESK manifest: the AES-owned files of this project and the AESK version each was checked against.",
+        "# Written by tools/aes-upgrade.py in the AESK kit; do not edit by hand.",
+        "# aes  = identical to AESK at that blob hash.  keep = the project keeps its own version;",
+        "#        AESK was at that blob hash when the user decided.",
         "kit\t" + url,
         "version\t" + version,
     ]
@@ -175,27 +175,27 @@ def build(dest, opts):
             items.append(("ask", p, k, d, "exists but is not a regular file"))
         elif d is None:
             if m and m[0] == "keep" and m[1] == k:
-                items.append(("kept", p, k, d, "removed by the project; AES has not changed it since"))
+                items.append(("kept", p, k, d, "removed by the project; AESK has not changed it since"))
             elif m:
-                items.append(("ask", p, k, d, "AES installed it, but it is missing here"))
+                items.append(("ask", p, k, d, "AESK installed it, but it is missing here"))
             else:
                 items.append(("add", p, k, d, ""))
         elif d == k:
             items.append(("same", p, k, d, ""))
         elif m and m[0] == "aes":
             if d == m[1]:
-                items.append(("update", p, k, d, "unchanged here since AES installed it"))
+                items.append(("update", p, k, d, "unchanged here since AESK installed it"))
             else:
-                items.append(("ask", p, k, d, "changed here since AES installed it"))
+                items.append(("ask", p, k, d, "changed here since AESK installed it"))
         elif m and m[0] == "keep":
             if m[1] == k:
                 items.append(("kept", p, k, d, "the project keeps its own version"))
             else:
-                items.append(("ask", p, k, d, "the project kept its own version, and AES has changed it since"))
+                items.append(("ask", p, k, d, "the project kept its own version, and AESK has changed it since"))
         elif o and d == o:
-            items.append(("update", p, k, d, "identical to AES " + opts["from"]))
+            items.append(("update", p, k, d, "identical to AESK " + opts["from"]))
         elif o:
-            items.append(("ask", p, k, d, "differs from AES %s and from current AES" % opts["from"]))
+            items.append(("ask", p, k, d, "differs from AESK %s and from current AESK" % opts["from"]))
         else:
             items.append(("ask", p, k, d, "no record of where it came from"))
 
@@ -207,9 +207,9 @@ def build(dest, opts):
             continue
         m = man.get(p)
         if (m and m[0] == "aes" and d == m[1]) or (p in old and d == old[p][0]):
-            items.append(("removed", p, "", d, "AES no longer ships it; unchanged here, so it can be deleted"))
+            items.append(("removed", p, "", d, "AESK no longer ships it; unchanged here, so it can be deleted"))
         elif m:
-            items.append(("removed", p, "", d, "AES no longer ships it, and it was changed here"))
+            items.append(("removed", p, "", d, "AESK no longer ships it, and it was changed here"))
 
     skills = sorted({p.split("/")[2] for p in cur if p.startswith(".agents/skills/") and p.count("/") >= 3})
     links_root = os.path.join(dest, ".claude/skills")
@@ -223,7 +223,7 @@ def build(dest, opts):
                 items.append(("ask", ".claude/skills/" + name, "", "", "is not a link to .agents/skills/" + name))
 
     if hooks_on and not settings_has_aes(dest):
-        items.append(("settings", ".claude/settings.json", "", None, "add the AES hook entries"))
+        items.append(("settings", ".claude/settings.json", "", None, "add the AESK hook entries"))
 
     key = "kit %s\nfrom %s\nhooks %s\n" % (head, opts["from"], hooks_on)
     key += "".join("%s\t%s\t%s\t%s\n" % (s, p, k, d) for s, p, k, d, _ in items)
@@ -286,7 +286,7 @@ def ignored_paths(dest, paths):
 
 def warnings(dest, state):
     out = []
-    # AES paths this checkout has or apply would write: if .gitignore hides them, only this checkout has them.
+    # AESK paths this checkout has or apply would write: if .gitignore hides them, only this checkout has them.
     paths = [p for s, p, _, _, _ in state["items"] if s in ("add", "update", "same", "link")]
     for name in sorted({p.split("/")[2] for p in state["cur"] if p.startswith(".agents/skills/") and p.count("/") >= 3}):
         if os.path.islink(os.path.join(dest, ".claude/skills", name)):
@@ -299,7 +299,7 @@ def warnings(dest, state):
         links = [p for p in hidden if p.startswith(".claude/skills/")]
         rest = [p for p in hidden if not p.startswith(".claude/skills/")]
         shown = rest + (["the .claude/skills links (%d)" % len(links)] if links else [])
-        out.append("The project's .gitignore hides %d AES paths (new or already installed), so they exist only in "
+        out.append("The project's .gitignore hides %d AESK paths (new or already installed), so they exist only in "
                    "this checkout; other worktrees, clones and cloud sessions will not have them: %s."
                    % (len(hidden), ", ".join(shown)))
     if state["hooks_on"]:
@@ -307,7 +307,7 @@ def warnings(dest, state):
         texts = {t: open(os.path.join(dest, t), errors="replace").read() for t in tasks}
         missing = [t for t in tasks if not all(task_fields(texts[t]))]
         if missing:
-            out.append("%d of %d tasks have no Allowed files or no Done command. Once the AES hooks are committed, "
+            out.append("%d of %d tasks have no Allowed files or no Done command. Once the AESK hooks are committed, "
                        "every session, worktree and cloud session blocks source edits until the active task has both. "
                        "First: %s." % (len(missing), len(tasks), ", ".join(missing[:3])))
         unapproved = [t for t in tasks if t not in missing
@@ -352,7 +352,7 @@ def suggestions(dest, state):
         out.append("Enforcement hooks are not installed. Rerun with --hooks to include them. Once installed, "
                    "edits outside an active task's Allowed files are blocked, so tasks need Allowed files and a done command.")
     if not has("AGENTIC_ENGINEERING.md", state["head"][:7]):
-        out.append("Add an entry to the Upgrade Record in AGENTIC_ENGINEERING.md: date, AES commit "
+        out.append("Add an entry to the Upgrade Record in AGENTIC_ENGINEERING.md: date, AESK commit "
                    + state["head"][:7] + ", and what was added, updated, kept, or taken.")
     return out
 
@@ -376,20 +376,20 @@ def dirty_paths(dest, paths):
 def show(state, dest, opts):
     labels = [
         ("add", "Will add (missing here)"),
-        ("update", "Will update (unchanged here, so the new AES version replaces it)"),
+        ("update", "Will update (unchanged here, so the new AESK version replaces it)"),
         ("link", "Will add a .claude/skills link"),
-        ("settings", "Will add the AES hook entries to .claude/settings.json (other entries stay)"),
-        ("ask", "Needs the user's decision: keep the project's version or take AES's (never changed by apply)"),
-        ("removed", "No longer in AES (never deleted by this tool; the user decides)"),
+        ("settings", "Will add the AESK hook entries to .claude/settings.json (other entries stay)"),
+        ("ask", "Needs the user's decision: keep the project's version or take AESK's (never changed by apply)"),
+        ("removed", "No longer in AESK (never deleted by this tool; the user decides)"),
     ]
     items = state["items"]
-    print("AES upgrade plan for %s" % dest)
+    print("AESK upgrade plan for %s" % dest)
     installed = state["man_version"][:7] if state["man_version"] else "unknown (no manifest)"
-    print("Current AES: %s   Installed AES: %s" % (state["head"][:7], installed))
+    print("Current AESK: %s   Installed AESK: %s" % (state["head"][:7], installed))
     if not state["man"] and not opts["from"]:
         rec = recorded_commit(dest)
         if rec:
-            print("AGENTIC_ENGINEERING.md records AES %s. Rerun with --from %s so files unchanged since then count "
+            print("AGENTIC_ENGINEERING.md records AESK %s. Rerun with --from %s so files unchanged since then count "
                   "as unchanged instead of unknown." % (rec, rec))
     for status, label in labels:
         group = [i for i in items if i[0] == status]
@@ -464,10 +464,10 @@ def apply(dest, state, opts):
     if any(s == "settings" for s, _, _, _, _ in state["items"]):
         r = subprocess.run(["bash", HOOKS_DIR + "aes-install.sh"], cwd=dest)
         if r.returncode != 0:
-            sys.exit("The AES hook entries could not be added; files were written, manifest not recorded.")
+            sys.exit("The AESK hook entries could not be added; files were written, manifest not recorded.")
     write_manifest(dest, new_manifest(state), state["head"])
     asks = [p for s, p, _, _, _ in state["items"] if s in ("ask", "removed")]
-    print("Added %d files, updated %d, added %d links. Recorded %s at AES %s."
+    print("Added %d files, updated %d, added %d links. Recorded %s at AESK %s."
           % (done["add"], done["update"], done["link"], MANIFEST, state["head"][:7]))
     if asks:
         print("Still waiting for the user's decision (%d): %s" % (len(asks), ", ".join(asks)))
@@ -485,7 +485,7 @@ def decide(dest, state, paths, how):
     for p in paths:
         if status[p] == "removed":
             if how == "take":
-                sys.exit("Refused: %s is no longer in AES; delete it by hand if the user wants it gone." % p)
+                sys.exit("Refused: %s is no longer in AESK; delete it by hand if the user wants it gone." % p)
             decisions[p] = None  # the project owns it from now on
             continue
         if p.startswith(".claude/skills/"):
@@ -497,7 +497,7 @@ def decide(dest, state, paths, how):
         else:
             decisions[p] = ("keep", k)
     write_manifest(dest, new_manifest(state, decisions), state["man_version"])
-    print("%s: %s" % ("Took the AES version of" if how == "take" else "The project keeps its own", ", ".join(paths)))
+    print("%s: %s" % ("Took the AESK version of" if how == "take" else "The project keeps its own", ", ".join(paths)))
 
 
 def main(argv):
@@ -521,7 +521,7 @@ def main(argv):
     if not os.path.isdir(dest):
         sys.exit("No such project folder: " + dest)
     if os.path.realpath(dest) == os.path.realpath(KIT):
-        sys.exit("Refused: the project is the AES kit itself.")
+        sys.exit("Refused: the project is the AESK kit itself.")
     state = build(dest, opts)
     if cmd == "plan":
         show(state, dest, opts)

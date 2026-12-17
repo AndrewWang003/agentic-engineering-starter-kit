@@ -34,7 +34,7 @@ change between versions, so the coordinator runs `orca skills get
 orchestration` before its first Orca command and follows that guide for exact
 syntax.
 
-| AES | Orca |
+| AESK | Orca |
 | --- | --- |
 | Dispatcher | The Orca coordinator: the chat that creates the Run |
 | Issue "blocked by #N" | A Run task created with `--deps` on the blocking tasks |

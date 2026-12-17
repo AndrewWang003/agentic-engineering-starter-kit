@@ -1,8 +1,8 @@
 # AGENTS.md
 
-These instructions apply to this project, a managed Agentic Engineering SYS instance.
+These instructions apply to this project, which is managed with AESK (Agentic Engineering Starter Kit).
 
-## Agentic Engineering System
+## Agentic Engineering Starter Kit
 
 - `AGENTIC_ENGINEERING.md` identifies this instance and its source kit. This project's `.agents/skills/` and `templates/` are the workflow source of truth; do not rely on machine-global Skills.
 - When an orchestrator assigns you a role, also follow `.agents/roles/<role>.md`.
@@ -12,7 +12,7 @@ These instructions apply to this project, a managed Agentic Engineering SYS inst
 ## Precedence
 
 - Project knowledge (this project's own `CLAUDE.md`, memory, and docs: domain facts, commands, code style, known pitfalls) decides what is true about the project.
-- The AES process (task contract, Allowed files, done command, review) decides how work is done. Where another process rule conflicts with it, follow AES unless the rule is listed under Exceptions.
+- The AESK process (task contract, Allowed files, done command, review) decides how work is done. Where another process rule conflicts with it, follow AESK unless the rule is listed under Exceptions.
 - Exceptions: none.
 
 ## Project Overview

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Add or remove the AES hook entries in .claude/settings.json. Run from the project root, with this folder
+# Add or remove the AESK hook entries in .claude/settings.json. Run from the project root, with this folder
 # copied to .claude/hooks/aes/.
 #   bash .claude/hooks/aes/aes-install.sh              add the entries; keeps every other key and hook
-#   bash .claude/hooks/aes/aes-install.sh --uninstall  remove only the AES entries
-# AES entries are the hook commands that run a script in .claude/hooks/aes/. Running either twice changes nothing.
+#   bash .claude/hooks/aes/aes-install.sh --uninstall  remove only the AESK entries
+# AESK entries are the hook commands that run a script in .claude/hooks/aes/. Running either twice changes nothing.
 set -e
 root="$(pwd)"
 settings="$root/.claude/settings.json"
@@ -60,6 +60,6 @@ if changed:
         json.dump(cur, f, indent=2)
         f.write("\n")
 verb = "Removed" if mode == "--uninstall" else "Added"
-print(verb + " AES hooks for: " + ", ".join(sorted(set(changed))) if changed else "Nothing to change.")
+print(verb + " AESK hooks for: " + ", ".join(sorted(set(changed))) if changed else "Nothing to change.")
 PY
 [ "$mode" = "--uninstall" ] || chmod +x "$(dirname "$0")"/*.sh

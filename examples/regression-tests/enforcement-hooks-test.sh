@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercises the AES enforcement hooks against a throwaway fixture repository.
+# Exercises the AESK enforcement hooks against a throwaway fixture repository.
 # Usage, from the source-kit root: bash examples/regression-tests/enforcement-hooks-test.sh
 # Needs git and python3. Touches nothing outside a temporary directory.
 set -u
@@ -398,7 +398,7 @@ bash $h/aes-ci-check.sh tasks/T1-a.md main >/dev/null 2>&1; check "subfolder: ci
 cd "$repo" || exit 1
 export CLAUDE_PROJECT_DIR="$repo"
 
-# Uninstall removes only the AES entries.
+# Uninstall removes only the AESK entries.
 bash $h/aes-install.sh --uninstall >/dev/null
 python3 - <<'PY2'
 import json
@@ -408,7 +408,7 @@ assert not any("/.claude/hooks/aes/" in c for c in cmds), cmds
 assert "echo existing" in cmds and "bash .claude/hooks/session-start.sh" in cmds
 assert s["permissions"]["allow"] == ["Bash(npm test)"] and "PreToolUse" not in s["hooks"]
 PY2
-check "uninstall removes only the AES entries" 0 $?
+check "uninstall removes only the AESK entries" 0 $?
 bash $h/aes-install.sh --uninstall | grep -q "Nothing to change"; check "uninstalling twice changes nothing" 0 $?
 check "the project's own hook survives uninstall" 0 "$(is [ "$(cat .claude/hooks/session-start.sh)" = "$own_hook" ])"
 

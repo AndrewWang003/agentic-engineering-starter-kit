@@ -2,7 +2,7 @@
 
 ## Name
 
-Codex Engineering Starter Kit
+AESK (Agentic Engineering Starter Kit)
 
 ## Purpose
 

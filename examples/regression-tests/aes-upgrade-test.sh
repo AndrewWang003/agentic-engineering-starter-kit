@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Exercises tools/aes-upgrade.py against throwaway projects shaped like real ones:
-# - "catchstamp": onboarded before manifests existed (AES 1e3a3e0), one skill edited locally, its own
+# - "catchstamp": onboarded before manifests existed (AESK 1e3a3e0), one skill edited locally, its own
 #   .claude/hooks/session-start.sh, flat tasks/T001-*.md, no roles, no ARCHITECTURE.md, no Precedence section;
 # - "fillnest": never onboarded, flat tasks/046-*.md.
 # Usage, from the source-kit root: bash examples/regression-tests/aes-upgrade-test.sh
@@ -20,7 +20,7 @@ in_group() { # in_group <plan output> <group heading start> <path>
 }
 newrepo() { mkdir -p "$1" && cd "$1" && git init -q && git checkout -q -b main && git config user.email t@example.com && git config user.name t; }
 
-# A copy of the kit, so the test can make "later AES versions" without touching the real kit.
+# A copy of the kit, so the test can make "later AESK versions" without touching the real kit.
 # It carries the kit's working tree as it is now, including uncommitted changes, on top of its full history.
 git clone -q "$kit" "$work/kit"
 (cd "$work/kit" && git ls-files) | while IFS= read -r x; do [ -e "$kit/$x" ] || rm -f "$work/kit/$x"; done
@@ -56,12 +56,12 @@ kept_paths="src tasks AGENTS.md CLAUDE.md AGENTIC_ENGINEERING.md .claude/hooks/s
 
 out="$(up plan "$p")"; check "plan runs on an old onboarding" 0 $?
 printf '%s' "$out" | grep -q "Rerun with --from 1e3a3e0"; check "plan points to the commit AGENTIC_ENGINEERING.md records" 0 $?
-in_group "$out" "Needs the user" ".agents/skills/to-spec/SKILL.md"; check "without --from, old AES files are unknown and need a decision" 0 $?
+in_group "$out" "Needs the user" ".agents/skills/to-spec/SKILL.md"; check "without --from, old AESK files are unknown and need a decision" 0 $?
 check "plan writes nothing" 0 "$(is [ -z "$(git status --porcelain)" ])"
 
 out="$(up plan "$p" --from 1e3a3e0 --hooks)"
 in_group "$out" "Will add" ".agents/roles/dispatcher.md"; check "--from: missing roles will be added" 0 $?
-in_group "$out" "Will add" ".claude/hooks/aes/aes-stop.sh"; check "--hooks: AES hooks will be added under .claude/hooks/aes/" 0 $?
+in_group "$out" "Will add" ".claude/hooks/aes/aes-stop.sh"; check "--hooks: AESK hooks will be added under .claude/hooks/aes/" 0 $?
 in_group "$out" "Will update" ".agents/skills/to-spec/SKILL.md"; check "--from: a file identical to 1e3a3e0 will be updated" 0 $?
 in_group "$out" "Needs the user" ".agents/skills/review-task/SKILL.md"; check "--from: a locally edited file needs a decision" 0 $?
 in_group "$out" "Will add a .claude/skills link" ".claude/skills/start-task"; check "missing .claude/skills links will be added" 0 $?
@@ -95,8 +95,8 @@ cmds = [h["command"] for ev in json.load(open(".claude/settings.json"))["hooks"]
 assert "bash .claude/hooks/session-start.sh" in cmds, cmds
 assert sum("/.claude/hooks/aes/" in c for c in cmds) == 3, cmds
 PY
-check "settings keep the project's hook and add the three AES hooks" 0 $?
-grep -q "^version	$(cd "$work/kit" && git rev-parse HEAD)$" .agents/aes-manifest.txt; check "manifest records the AES version" 0 $?
+check "settings keep the project's hook and add the three AESK hooks" 0 $?
+grep -q "^version	$(cd "$work/kit" && git rev-parse HEAD)$" .agents/aes-manifest.txt; check "manifest records the AESK version" 0 $?
 grep -q "review-task/SKILL.md" .agents/aes-manifest.txt; check "an undecided file is not recorded as AES-owned" 1 $?
 
 git add -A && git commit -qm "aes upgrade"
@@ -105,7 +105,7 @@ printf '%s' "$out" | grep -qE "^Will (add|update)|^Will add"; check "second plan
 printf '%s' "$out" | grep -q "ARCHITECTURE.md is missing"; check "second plan still lists the manual items" 0 $?
 printf '%s' "$out" | grep -q "Upgrade Record"; check "second plan still asks for the Upgrade Record entry" 0 $?
 printf '%s' "$out" | grep -q ".gitignore hides .* the .claude/skills links"; check "second plan still warns that .gitignore hides the installed links" 0 $?
-printf '\n## Upgrade Record\n\n- 2026-12-17: AES %s\n' "$(cd "$work/kit" && git rev-parse --short=7 HEAD)" >>AGENTIC_ENGINEERING.md
+printf '\n## Upgrade Record\n\n- 2026-12-17: AESK %s\n' "$(cd "$work/kit" && git rev-parse --short=7 HEAD)" >>AGENTIC_ENGINEERING.md
 out="$(up plan "$p")"
 printf '%s' "$out" | grep -q "Upgrade Record"; check "a recorded upgrade is no longer asked for" 1 $?
 git commit -qam record
@@ -118,22 +118,22 @@ in_group "$out" "Needs the user" ".agents/skills/review-task/SKILL.md"; check "a
 up keep "$p" src/app.js >/dev/null 2>&1; check "keep refuses a file that is not waiting for a decision" 1 $?
 git add -A && git commit -qm keep
 
-# A later AES version changes some files and drops one.
-printf '\nNew AES rule.\n' >>"$work/kit/.agents/roles/spec.md"
-printf '\nNew AES rule.\n' >>"$work/kit/.agents/roles/merge.md"
-printf '\nNew AES rule.\n' >>"$work/kit/.agents/skills/review-task/SKILL.md"
+# A later AESK version changes some files and drops one.
+printf '\nNew AESK rule.\n' >>"$work/kit/.agents/roles/spec.md"
+printf '\nNew AESK rule.\n' >>"$work/kit/.agents/roles/merge.md"
+printf '\nNew AESK rule.\n' >>"$work/kit/.agents/skills/review-task/SKILL.md"
 (cd "$work/kit" && git rm -q .agents/roles/release.md && git add -A && git -c user.email=t@example.com -c user.name=t commit -qm later)
 printf '\nProject tweak.\n' >>.agents/roles/merge.md && git commit -qam tweak
 out="$(up plan "$p")"
-in_group "$out" "Will update" ".agents/roles/spec.md"; check "later AES: unchanged file will be updated" 0 $?
-in_group "$out" "Needs the user" ".agents/roles/merge.md"; check "later AES: file changed here needs a decision" 0 $?
-in_group "$out" "Needs the user" ".agents/skills/review-task/SKILL.md"; check "later AES: kept file changed by AES is asked again" 0 $?
-in_group "$out" "No longer in AES" ".agents/roles/release.md"; check "later AES: dropped file is listed, not deleted" 0 $?
+in_group "$out" "Will update" ".agents/roles/spec.md"; check "later AESK: unchanged file will be updated" 0 $?
+in_group "$out" "Needs the user" ".agents/roles/merge.md"; check "later AESK: file changed here needs a decision" 0 $?
+in_group "$out" "Needs the user" ".agents/skills/review-task/SKILL.md"; check "later AESK: kept file changed by AESK is asked again" 0 $?
+in_group "$out" "No longer in AESK" ".agents/roles/release.md"; check "later AESK: dropped file is listed, not deleted" 0 $?
 id="$(plan_id "$p")"; up apply "$p" --plan "$id" >/dev/null
 check "apply never deletes" 0 "$(is [ -f .agents/roles/release.md ])"
 grep -q "Project tweak" .agents/roles/merge.md; check "apply keeps the project's change" 0 $?
-up take "$p" .agents/roles/merge.md >/dev/null; check "take the AES version" 0 $?
-cmp -s .agents/roles/merge.md "$work/kit/.agents/roles/merge.md"; check "take writes the AES version" 0 $?
+up take "$p" .agents/roles/merge.md >/dev/null; check "take the AESK version" 0 $?
+cmp -s .agents/roles/merge.md "$work/kit/.agents/roles/merge.md"; check "take writes the AESK version" 0 $?
 out="$(up plan "$p")"
 in_group "$out" "Needs the user" ".agents/roles/merge.md"; check "a taken file is AES-owned again" 1 $?
 
@@ -142,7 +142,7 @@ f="$work/fillnest"; newrepo "$f"
 mkdir -p tasks src && printf '# 046 agent plan preview\n' >tasks/046-agent-plan-preview.md && echo x >src/x.js
 git add -A && git commit -qm base
 out="$(up plan "$f")"
-in_group "$out" "Will add" ".agents/skills/start-task/SKILL.md"; check "fresh project: AES files will be added" 0 $?
+in_group "$out" "Will add" ".agents/skills/start-task/SKILL.md"; check "fresh project: AESK files will be added" 0 $?
 printf '%s' "$out" | grep -q "tasks have no Allowed files"; check "fresh project without --hooks: no task warning" 1 $?
 printf '%s' "$out" | grep -q "no approval recorded"; check "fresh project without --hooks: no approval warning" 1 $?
 printf '%s' "$out" | grep -q ".gitignore hides"; check "no .gitignore: no hidden-paths warning" 1 $?

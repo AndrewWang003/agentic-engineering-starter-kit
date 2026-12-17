@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check, approve, set, show, or clear the active AES task for this worktree. Run from the project root.
+# Check, approve, set, show, or clear the active AESK task for this worktree. Run from the project root.
 # A task is a folder holding TASK.md or a single Markdown file:
 #   bash .claude/hooks/aes/aes-task.sh check tasks/T012-login.md     # validate the two fields; sets nothing
 #   bash .claude/hooks/aes/aes-task.sh approve tasks/T012-login.md   # the user, in a terminal: approve + set

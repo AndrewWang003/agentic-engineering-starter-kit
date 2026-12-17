@@ -1,56 +1,56 @@
 # Enforcement Hooks
 
-Read this when initializing a project (Route A), onboarding one (Route C), or upgrading one (`references/upgrade.md`). Rules in Markdown are advice; these hooks make the core task rules hold in Claude Code.
+Read when initializing, onboarding, or upgrading a project. Rules in Markdown are advice; these hooks make the core task rules hold in Claude Code. They live in `templates/claude/hooks/aes/` and are installed in `.claude/hooks/aes/`; every file name starts with `aes-`, so they sit beside the project's own hooks. (File, command, and variable names keep the `aes` prefix from the kit's earlier name, so installed projects keep working.)
 
 ## What They Do
-
-The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/hooks/aes/`. Every file name starts with `aes-`, so they sit beside the project's own hooks without replacing any.
 
 | Hook | Effect |
 | --- | --- |
 | `SessionStart` | Tells the agent the active task, its Allowed files, and its done command, and whether an earlier session left it NOT done or paused; or that no task is active and which files may change. |
-| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own files (for a single-file task `tasks/T901-fix.md`: the file and its report `tasks/T901-review.md` or `tasks/T901-fix-review.md`) and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/`, `DEVELOPMENT.md`, and the no-task files below may be edited. |
-| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes. When it passes, it blocks that one stop to tell the agent, so the final report says so; it does this at most twice per session, so it cannot loop. After three failed attempts it stops blocking, writes a NOT-DONE file with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. If the agent has written the task's PAUSED note to ask the user something, it may stop without the done command and without a NOT-DONE file, though changes outside the Allowed files still block; the user is told the task is paused and why. |
+| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit outside the active task's Allowed files. The task's own files and `DEVELOPMENT.md` are always allowed. |
+| `Stop` | While the task has changes (including ones left by an earlier session), blocks finishing until every change is in scope and the done command passes. When it passes, it blocks that one stop so the final report says so (at most twice per session). After three failed attempts it stops blocking, writes a NOT-DONE file with the failed check, and tells the user. A paused task may stop without the done command, though out-of-scope changes still block. |
 
-- A task is a folder with `TASK.md` (`tasks/2026-12-17-login`) or a single file (`tasks/T012-login.md`). Review reports (`*-review.md`, `REVIEW.md`), NOT-DONE records, and PAUSED notes are never tasks. Its NOT-DONE file is `<folder>/NOT-DONE.md` or `tasks/T012-login.NOT-DONE.md`.
-- The hooks read only these two lines, in this exact form (start-task shows them); other lines that mention the fields are ignored:
-  - ``- Allowed files (...):`` followed by indented `` - `path/or/glob` `` lines
-  - ``- Done command (...): `the command` `` with the command in backticks
-- `bash .claude/hooks/aes/aes-task.sh check <task>` validates a task and sets nothing. On a problem it lists the near-miss lines with their numbers.
-- `bash .claude/hooks/aes/aes-task.sh approve <task> [<task> ...]` is the user's step, run in their own terminal: it refuses without a terminal or while `Acceptance authority` or `Checkpoint commits` is undecided in any listed task, asks for one `yes`, and sets `Contract: Accepted` and `Execution: Authorized` in every listed task and writes who approved, when, and a fingerprint of the approved Allowed files and done command on its own `- Approved: by <who> on <when>, scope <fingerprint> (aes-task.sh approve)` line, so the agent can later move `Execution` to `In progress` or `Paused` without losing it. Given one task it also sets that task as active; given several it sets none. Agents never run it.
-- `bash .claude/hooks/aes/aes-task.sh set <task>` sets a task that `approve` has approved. It refuses a task without an `Allowed files` list or a `Done command` and says what to add, and a task without the `- Approved: by ... (aes-task.sh approve)` line that only `approve` writes (tasks approved before that line existed carry the same text on their `Execution` line, which still counts). An approval stated in chat or written by hand does not count; the user runs `approve`. `check` reports whether that line is present and still matches the task's scope. `show` prints the active task and the last done command result. If such a task is active anyway, every edit outside the task's own file is blocked: the hooks fail closed.
-- With no active task, edits are allowed to `tasks/`, `DEVELOPMENT.md`, and the no-task files: by default `PROJECT.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `AGENTIC_ENGINEERING.md`, `VER`, and `docs/adr/`, the documents the spec, interview, merge, and upgrade steps write. A project replaces that list by creating `.claude/aes-no-task-files.txt` (one path or glob per line, `#` for comments); only the user should change it. Source code, `AGENTS.md`, and `CLAUDE.md` always need an approved task, even for a small change; `templates/TASK-SMALL.template.md` keeps that short.
-- To stop and ask the user mid-task, the agent sets `Execution: Paused` and writes its question to the task's PAUSED note: `<task folder>/PAUSED.md`, or `<task>.PAUSED.md` beside a single-file task. Session start shows it, CI fails while it exists, and `review-task` does not accept the task. The agent removes it once the user has answered.
-- The approval covers the scope it was given. If the task's Allowed files or done command no longer match the fingerprint on its `Approved` line, `set` refuses the task, edits outside its own files and finishing are blocked, session start and `check` say so, and CI fails, until the user runs `approve` again for the new scope (or the change is undone). Approvals recorded before fingerprints existed have none and are not checked this way.
-- The scope is also frozen per session. If the task's Allowed files or done command change mid-session, edits are blocked until a new session starts, even after a new approval.
+## Tasks And Their Files
+
+- A task is a folder with `TASK.md` (`tasks/2026-12-17-login`) or a single file (`tasks/T012-login.md`). Review reports (`REVIEW.md`, `*-review.md`), NOT-DONE records, and PAUSED notes are never tasks. Beside a single-file task they are `tasks/T012-review.md` or `tasks/T012-login-review.md`, `tasks/T012-login.NOT-DONE.md`, and `tasks/T012-login.PAUSED.md`; in a folder, `REVIEW.md`, `NOT-DONE.md`, and `PAUSED.md`. Only the `Stop` hook writes or removes a NOT-DONE file; a later passing run deletes it.
+- The hooks read only the `Allowed files` list and the `Done command` line in the exact form `start-task` shows; other lines mentioning those fields are ignored.
+- With no active task, only `tasks/`, `DEVELOPMENT.md`, and the no-task files may change: by default `PROJECT.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `AGENTIC_ENGINEERING.md`, `VER`, and `docs/adr/`, the documents the spec, interview, merge, and upgrade steps write. `.claude/aes-no-task-files.txt` (one path or glob per line, `#` for comments) replaces that list; only the user should change it. Source code, `AGENTS.md`, and `CLAUDE.md` always need an approved task; `templates/TASK-SMALL.template.md` keeps a small one short.
+- To stop and ask mid-task, the agent sets `Execution: Paused`, writes its question to the PAUSED note, and stops; the user is told the task is paused and why. Session start shows the note, CI fails while it exists, and `review-task` does not accept the task. The agent removes it once answered.
 - Only the user can turn the hooks off, by starting Claude Code with `AES_HOOKS=off`.
 
-## Worktrees
+## `aes-task.sh`
 
-- The active task is stored inside each worktree's own Git folder, so every worktree has its own task, or none. Setting a task in one worktree changes nothing in another; a new worktree starts with no active task.
-- The hooks run from the worktree's own `.claude/hooks/aes/` and `.claude/settings.json`. Commit both so every branch and worktree has them. If `.claude/` is ignored by Git, the hooks exist only in the checkout where they were installed.
-- To hand approved tasks to parallel workers (for example through Orca), the user approves them together with `approve`, commits the task files on the base branch, and only then are the worktrees created. Each worker runs `set <its task>` in its own worktree. A task approved after its worktree was created is not on that branch, so `set` refuses it there.
-- If worktrees are created inside the project folder (for example `.claude/worktrees/`), add that folder to `.gitignore`; otherwise the main checkout's `Stop` hook counts a new worktree as a changed file outside the task.
+Run from the project root as `bash .claude/hooks/aes/aes-task.sh <command>`.
 
-## Projects In A Subfolder
+- `check <task>`: validates a task and sets nothing; lists near-miss lines with their numbers, and says whether the approval is present and still matches the scope.
+- `approve <task> [<task> ...]`: the user's step, in their own terminal; agents never run it. Refuses without a terminal or while `Acceptance authority` or `Checkpoint commits` is undecided, asks for one `yes`, sets `Contract: Accepted` and `Execution: Authorized`, and writes `- Approved: by <who> on <when>, scope <fingerprint> (aes-task.sh approve)`, so `Execution` can later move to `In progress` or `Paused` without losing it. With one task it also makes that task active.
+- `set <task>`: makes an approved task active. Refuses a task without Allowed files or a done command (saying what to add), or without the `Approved` line that only `approve` writes; an approval stated in chat or written by hand does not count. Tasks approved before that line existed carry the same text on their `Execution` line, which still counts. If such a task is active anyway, every edit outside its own file is blocked: the hooks fail closed.
+- `show`: the active task and the last done command result. `clear`: no active task.
 
-The project folder is the folder Claude Code is opened in, and it may be a subfolder of a larger repository. Allowed files, task paths, and the CI check are relative to that folder; changes elsewhere in the repository are ignored. Each project folder keeps its own active task, so several managed projects can share one repository. For CI, run `aes-ci-check.sh` from the project folder (set the workflow step's `working-directory`).
+The approval covers the scope it was given. If the Allowed files or done command no longer match the fingerprint, `set` refuses, edits and finishing are blocked, session start and `check` say so, and CI fails, until the user approves again or the change is undone. Approvals from before fingerprints have none and are not checked. Scope is also frozen per session: if it changes mid-session, edits stay blocked until a new session starts, even after a new approval.
 
-Known limits:
+## Worktrees And Subfolders
 
-- Edits made through shell commands are not intercepted. The `Stop` hook and CI still catch them.
-- The approval line is plain text and its fingerprint is a checksum, not a signature. `set` and the fingerprint stop an agent that starts or widens a task by mistake or by following a hint; they cannot stop one that deliberately forges the line, which then shows in the diff that review and CI read.
-- Files outside the project folder, including Claude Code's own memory, are not checked.
-- Outside a Git repository, the hooks do nothing and say so at session start.
+- Each worktree keeps its own active task in its own Git folder; a new worktree starts with none.
+- The hooks run from the worktree's own `.claude/hooks/aes/` and `.claude/settings.json`; commit both so every branch has them. If `.claude/` is ignored, they exist only where installed.
+- For parallel workers (for example through Orca), the user approves the tasks together with `approve`, commits them on the base branch, and only then are worktrees created; each worker runs `set <its task>`. A task approved after its worktree was created is not on that branch, so `set` refuses it there.
+- Worktrees created inside the project folder (for example `.claude/worktrees/`) must be in `.gitignore`, or the main checkout's `Stop` hook counts them as changes outside the task.
+- The project folder is the folder Claude Code is opened in, which may be a subfolder of a larger repository. Allowed files, task paths, and the CI check are relative to it, changes elsewhere are ignored, and each project folder keeps its own active task. In the CI workflow, set `PROJECT_DIR` to that folder.
+
+## Known Limits
+
+- Edits made through shell commands are not intercepted; the `Stop` hook and CI still catch them.
+- The approval line is plain text and its fingerprint a checksum, not a signature: it stops an agent that starts or widens a task by mistake or by following a hint, not one that deliberately forges the line, which then shows in the diff that review and CI read.
+- Files outside the project folder, including Claude Code's own memory, are not checked. Outside a Git repository the hooks do nothing and say so at session start.
 
 ## Install And Uninstall
 
-Ask for approval first and show what will change. In a managed project, `tools/aes-upgrade.py` in the kit copies the files when run with `--hooks` and adds the settings entries (`references/upgrade.md`). By hand:
+Ask first and show what will change. In a managed project, `tools/aes-upgrade.py --hooks` copies the files and adds the settings entries (`upgrade.md`). By hand:
 
-1. Copy `templates/claude/hooks/aes/` to `.claude/hooks/aes/`. Never write any other file in `.claude/hooks/`.
-2. From the project root, run `bash .claude/hooks/aes/aes-install.sh`. It adds the three AES hook entries to `.claude/settings.json` and keeps every other key and hook. Running it twice changes nothing.
-3. Tell the user to restart Claude Code so the hooks load.
+1. Copy `templates/claude/hooks/aes/` to `.claude/hooks/aes/`; never write any other file in `.claude/hooks/`.
+2. From the project root run `bash .claude/hooks/aes/aes-install.sh`. It adds the three AESK hook entries to `.claude/settings.json`, keeps every other key and hook, and changes nothing when run again.
+3. Ask the user to restart Claude Code.
 
-`bash .claude/hooks/aes/aes-install.sh --uninstall` removes only the entries that run a script in `.claude/hooks/aes/`; deleting that folder afterwards is up to the user. Always uninstall before deleting the folder: settings entries left behind make every session report a missing hook script. The README's "How To Stop Using The Kit" lists everything else AES adds.
+`aes-install.sh --uninstall` removes only the entries that run a script in `.claude/hooks/aes/`. Uninstall before deleting the folder, or every session reports a missing hook script. The README's "How To Stop Using The Kit" lists everything else AESK adds.
 
-For agents that do not run Claude Code hooks (Codex, Gemini), offer `templates/github/workflows/aes-task-check.yml` as `.github/workflows/aes-task-check.yml`. It runs the same scope check and done command on each pull request. Copy it only with separate approval, and only when no workflow with that name exists.
+For agents without Claude Code hooks (Codex, Gemini), offer `templates/github/workflows/aes-task-check.yml` as `.github/workflows/aes-task-check.yml`: it runs the same scope check and done command on each pull request. Copy it only with separate approval, and only when no workflow with that name exists.

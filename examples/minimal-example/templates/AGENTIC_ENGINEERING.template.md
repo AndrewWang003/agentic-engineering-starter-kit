@@ -1,8 +1,8 @@
-# Agentic Engineering System
+# Agentic Engineering Starter Kit
 
 ## Instance Identity
 
-- System: Agentic Engineering SYS
+- System: AESK (Agentic Engineering Starter Kit)
 - Instance type: Managed project
 - Source-kit identity: Status: Recorded at initialization
 - Source-kit version or commit: Status: Recorded at initialization

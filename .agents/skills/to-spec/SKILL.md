@@ -7,74 +7,25 @@ description: Synthesize an already-discussed requirement into a local project de
 
 ## Goal
 
-Convert the current conversation and repository evidence into a durable local specification. Do not implement the work and do not publish to an issue tracker.
+Turn the conversation and repository evidence into a durable local specification. Do not implement, mark anything approved, or publish to an issue tracker (GitHub, Linear, Notion, or another).
 
 ## Route The Output
 
-- For a change inside an existing project, create or update `tasks/<task-id>/TASK.md` using `templates/TASK.template.md` when available.
-- For a new project whose destination is not yet approved, present a Project Definition Draft in the conversation and hand it to `start-project`; do not create files in an assumed destination.
-- When the user explicitly requests an in-chat draft only, return the specification without writing files.
+- A change inside an existing project: write `tasks/<task-id>/TASK.md` from `templates/TASK.template.md`, which has the Acceptance Scenarios, Test Strategy, and Required Validation sections a specification needs.
+- A new project whose destination is not yet approved: present a Project Definition Draft in the conversation, with the fields of the `start-project` approval summary, and hand it to `start-project`. Never create files in an assumed destination.
+- When the user asks for an in-chat draft only, write no file.
 
 ## Procedure
 
-1. Read the relevant conversation, `PROJECT.md`, `AGENTS.md`, `CONTEXT.md`, ADRs, task records, code, and tests that are available.
-2. Synthesize what is already known. Do not restart the interview or repeat resolved questions.
-3. Use the project's canonical terms and respect confirmed decisions.
-4. Separate Confirmed Facts, Assumptions, Working Hypotheses, Open Questions, and Deferred Decisions.
-5. Identify the highest stable public behaviour or interface through which the result can be verified. Prefer an existing testing interface and as few seams as possible; confirm a new seam with the user before recording it.
-6. Write the specification at the routed destination.
-7. For multi-step work, propose independently verifiable vertical slices and genuine blockers. When a small preparatory refactor would make later slices easier, propose it as its own first slice. `Blocked By` must name an earlier slice or `None`; record investigations and unresolved facts as open questions or validation prerequisites instead.
-8. Report the output path or in-chat result and recommend the correct execution handoff.
-
-## Existing-Project Task Specification
-
-Include:
-
-- task ID and name;
-- background and problem statement;
-- goal and user value;
-- current and expected behaviour;
-- concise user stories or behavioural scenarios when useful;
-- confirmed facts;
-- implementation decisions already agreed;
-- testing interface and testing decisions, with at least one named test or check for every acceptance scenario;
-- allowed files as an explicit list of paths or globs, one per indented line under `Allowed files` as in the task template, plus allowed behaviour changes and forbidden scope;
-- acceptance criteria;
-- required validation, including one done command whose passing output proves the task is done;
-- vertical slices and blockers when needed;
-- assumptions, working hypotheses, open questions, and deferred decisions;
-- approval-required situations;
-- status.
-
-Set status to `Draft` when the contract is ready for user review. Set it to `Needs clarification` when a high-impact open question prevents safe execution.
-
-After approval, hand the task contract to `start-task`. For behavior-changing tasks, recommend `qa-planning-checkpoint` before implementation when acceptance scenarios, boundary cases, or validation strategy could change the correct solution. `start-task` should verify the contract against the live repository and avoid repeating completed discovery.
-
-## New-Project Definition Draft
-
-Include:
-
-- proposed project name;
-- problem and intended user;
-- first-version scope;
-- inputs and outputs;
-- constraints and non-goals;
-- success criteria;
-- key terms and confirmed decisions;
-- assumptions, working hypotheses, open questions, and deferred decisions.
-
-Hand the draft to `start-project` for approval and destination confirmation.
+1. Read the conversation and the available `PROJECT.md`, `AGENTS.md`, `CONTEXT.md`, ADRs, task records, code, and tests.
+2. Synthesize; do not re-interview or repeat settled questions. Use the project's canonical terms and respect confirmed decisions.
+3. Keep confirmed facts, assumptions, working hypotheses, open questions, and deferred decisions apart.
+4. Fill the template's Specification (`start-task` `references/contract.md`): name the highest stable public behaviour or interface the tests will use, preferring an existing one and as few seams as possible; confirm a new seam with the user.
+5. Every task contract names its Allowed files (one path or glob per indented line), one done command, and, for each acceptance scenario, at least one test or check in the Test Strategy.
+6. For multi-step work, propose independently verifiable vertical slices with genuine blockers. A small preparatory refactor that eases later slices is its own first slice. `Blocked By` names an earlier slice or `None`; investigations and unresolved facts are open questions or validation prerequisites, not blockers.
+7. Set the contract to `Draft` when it is ready for review, or `Needs clarification` when a high-impact open question prevents safe execution.
+8. Report the output path or in-chat result and the handoff: `start-task` for an approved contract, with `qa-planning-checkpoint` first when its acceptance scenarios, boundary cases, or validation could change the solution.
 
 ## Open Questions
 
-If the allowed files, the test for a scenario, or the done command cannot be named yet, record it as an open question instead of guessing.
-
-Do not invent missing decisions. Record non-blocking unknowns honestly. When a high-impact unknown blocks a reliable specification, stop with `Needs clarification` and recommend returning to `grill-me` or `grill-mode`.
-
-## Boundaries
-
-- Do not re-interview the user during synthesis.
-- Do not publish to GitHub, Linear, Notion, or another tracker.
-- Do not begin implementation or mark the task approved.
-- Do not create a new-project file tree before `start-project` confirms the destination.
-- Do not produce an exhaustive document when a concise specification is sufficient.
+If the Allowed files, the test for a scenario, or the done command cannot be named yet, record it as an open question instead of guessing. When a high-impact unknown blocks a reliable specification, stop with `Needs clarification` and recommend returning to `grill-me` or `grill-mode`. Keep the specification as short as the work allows.

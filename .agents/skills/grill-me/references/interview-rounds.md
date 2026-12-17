@@ -1,6 +1,6 @@
 # Interview Rounds
 
-Shared interview procedure for `grill-me`, `grill-mode`, and the alignment steps of `start-project` and `start-task`. Each caller adds its own boundaries and completion rules.
+Shared interview procedure for `grill-me`, `grill-mode`, and the alignment steps of `start-project` and `start-task`. Each caller adds its own boundaries.
 
 ## Design Tree And Frontier
 
@@ -50,3 +50,19 @@ Do not hide scope, design, priority, acceptance, or documentation decisions insi
 ## Stop Condition
 
 Stop when the frontier holds no decision that blocks a reliable specification, task contract, project definition, or bounded next action. Record non-blocking unknowns as assumptions, working hypotheses, open questions, or deferred decisions instead of asking about them. Keep confirmed facts separate from assumptions and working hypotheses throughout.
+
+## Alignment Summary
+
+When the interview stops, summarize the goal and user value, confirmed decisions, expected behaviours, constraints and non-goals, assumptions, working hypotheses, open and deferred decisions, success criteria or validation ideas, and any documentation changed or proposed.
+
+- For project-level, architectural, cross-system, high-risk, expensive, or hard-to-reverse work, ask for explicit confirmation; never claim alignment before it.
+- For small, reversible work, say that the user's next execution instruction will count as confirmation.
+
+Then recommend turning the result into a specification, project definition, or task contract (`to-spec`) when the work should become durable.
+
+## Common Boundaries
+
+- Never ask for facts the environment can answer, and never make reversible implementation details into user decisions.
+- Never begin implementation or write a specification during the interview.
+- Never invent project facts, terminology, or decisions.
+- Do not treat every unclear detail as blocking; defer unknowns that do not affect a reliable next step.

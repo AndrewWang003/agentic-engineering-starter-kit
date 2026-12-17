@@ -1,4 +1,4 @@
-# Codex Engineering Starter Kit
+# AESK: Agentic Engineering Starter Kit
 
 A small set of Markdown templates, Skills, and Claude Code hooks for building small software projects with AI coding agents (Codex, Claude) with more structure than pure vibe coding:
 
@@ -88,6 +88,8 @@ Rules in Markdown are advice. In Claude Code, the hooks in `.claude/hooks/aes/` 
 
 A CI workflow template runs the same scope check and done command for agents without hooks (Codex, Gemini). Details, worktrees, subfolder projects, and known limits: `.agents/skills/start-project/references/enforcement.md`.
 
+File, command, and variable names (`.claude/hooks/aes/`, `aes-task.sh`, `tools/aes-upgrade.py`, `AES_HOOKS`) keep the `aes` prefix from the kit's earlier name, so projects that already use them keep working.
+
 ## Terminology
 
 Project-level terms (purpose, first-version scope, project definition, inputs and outputs, success criteria) describe a whole project. Task-level terms (goal, expected behaviour, deliverable, acceptance criteria, feature, bug fix, refactor, investigation) describe work inside one. A feature or algorithm change is not a new project's first version unless it creates a separate product.
@@ -101,7 +103,7 @@ The flow adapts ideas from AIHero's [Main Flow](https://www.aihero.dev/skills) a
 The kit is file-based and removable. Removing it does not touch the project's source code, and there is no database, server, or runtime to migrate. Work in this order:
 
 1. If the enforcement hooks are installed, run `bash .claude/hooks/aes/aes-task.sh clear` (it forgets the active task, kept in the Git folder), then `bash .claude/hooks/aes/aes-install.sh --uninstall`, and restart Claude Code. Uninstall before deleting any hook file: settings entries left behind make every session report a missing hook script.
-2. Delete what AES added for agents: `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt` if it exists, the `.claude/skills/<name>` links that point into `.agents/skills/`, `.agents/` (Skills, roles, and `aes-manifest.txt`), and `templates/`.
+2. Delete what AESK added for agents: `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt` if it exists, the `.claude/skills/<name>` links that point into `.agents/skills/`, `.agents/` (Skills, roles, and `aes-manifest.txt`), and `templates/`.
 3. Delete `.github/workflows/aes-task-check.yml` if it was added, and the issue and pull request templates under `.github/` if you no longer want them.
 4. Keep, archive, or delete the project documents, which may hold knowledge worth keeping: `AGENTIC_ENGINEERING.md`, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, `AGENTS.md`, and `tasks/`. In `CLAUDE.md`, remove the `@AGENTS.md` line if `AGENTS.md` goes, or the whole file if that line is all it holds.
 

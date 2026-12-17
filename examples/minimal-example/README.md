@@ -1,6 +1,6 @@
 # Minimal Example
 
-This example shows the smallest useful project structure created from the Codex Engineering Starter Kit.
+This example shows the smallest useful project structure created from AESK (Agentic Engineering Starter Kit).
 
 It contains:
 

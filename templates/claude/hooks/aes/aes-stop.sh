@@ -35,10 +35,10 @@ block() {
       printf '%s\n' "$1"
       [ -n "$2" ] && printf '\n```text\n%s\n```\n' "$2"
     } 2>/dev/null >"$AES_ROOT/$nd"
-    printf '{"systemMessage": "AES: %s is NOT done. The agent stopped after 3 failed attempts. Failed check: %s See %s."}\n' "$task" "$(printf '%s' "$1" | tr '\n' ' ' | sed 's/[\\"]/\\&/g')" "$nd"
+    printf '{"systemMessage": "AESK: %s is NOT done. The agent stopped after 3 failed attempts. Failed check: %s See %s."}\n' "$task" "$(printf '%s' "$1" | tr '\n' ' ' | sed 's/[\\"]/\\&/g')" "$nd"
     exit 0
   fi
-  echo "AES: you cannot finish yet. $1" >&2
+  echo "AESK: you cannot finish yet. $1" >&2
   [ -n "$2" ] && printf '%s\n' "$2" >&2
   exit 2
 }
@@ -89,7 +89,7 @@ EOF_CHANGED
 
 if [ -n "$paused" ]; then
   echo 0 >"$dir/retries"
-  printf '{"systemMessage": "AES: %s is paused, waiting for your answer: %s (see %s; the done command was not run)."}\n' "$task" "$(aes_pause_reason "$task" | sed 's/[\\"]/\\&/g')" "$pf"
+  printf '{"systemMessage": "AESK: %s is paused, waiting for your answer: %s (see %s; the done command was not run)."}\n' "$task" "$(aes_pause_reason "$task" | sed 's/[\\"]/\\&/g')" "$pf"
   exit 0
 fi
 
@@ -111,10 +111,10 @@ if (cd "$AES_ROOT" && bash -c "$done_cmd") >"$log" 2>&1; then
   n=$(( $(cat "$dir/announced" 2>/dev/null || echo 0) + 1 ))
   if [ "$n" -le 2 ]; then
     echo "$n" >"$dir/announced"
-    echo "AES: the done command passed ($done_cmd). Now give your final report and say that the done command passed." >&2
+    echo "AESK: the done command passed ($done_cmd). Now give your final report and say that the done command passed." >&2
     exit 2
   fi
-  printf '{"systemMessage": "AES: the done command passed for %s: %s"}\n' "$task" "$(printf '%s' "$done_cmd" | sed 's/[\\"]/\\&/g')"
+  printf '{"systemMessage": "AESK: the done command passed for %s: %s"}\n' "$task" "$(printf '%s' "$done_cmd" | sed 's/[\\"]/\\&/g')"
   exit 0
 fi
 printf 'failed on %s for %s: %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" "$task" "$done_cmd" >"$last" 2>/dev/null
