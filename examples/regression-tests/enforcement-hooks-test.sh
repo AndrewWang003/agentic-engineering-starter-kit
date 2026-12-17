@@ -62,6 +62,14 @@ cat >tasks/t1/TASK.md <<'MD'
 
 - Done command (one command whose passing output proves the task is done): `grep -q good src/a.txt`
 MD
+bash $h/aes-task.sh set tasks/t1 >/dev/null 2>&1; check "set: refused while no approval is recorded" 1 $?
+bash $h/aes-task.sh set tasks/t1 2>&1 | grep -q "aes-task.sh approve tasks/t1"; check "set: the refusal says how the user approves" 0 $?
+check "set: a refused task stays inactive" 2 "$(edit s1 "$repo/src/a.txt")"
+bash $h/aes-task.sh check tasks/t1 | grep -q "^Approval: not recorded"; check "check: reports a missing approval" 0 $?
+echo '- Execution: Authorized in chat' >>tasks/t1/TASK.md
+bash $h/aes-task.sh set tasks/t1 >/dev/null 2>&1; check "set: an approval line not written by approve is refused" 1 $?
+echo '- Execution: Authorized by t on 2026-12-17 00:00 UTC (aes-task.sh approve)' >>tasks/t1/TASK.md
+bash $h/aes-task.sh check tasks/t1 | grep -q "^Approval: Authorized by t on"; check "check: reports a recorded approval" 0 $?
 bash $h/aes-task.sh set tasks/t1 >/dev/null; check "set active task" 0 $?
 printf '{"session_id":"s2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "src/a.txt"; check "session start lists allowed files" 0 $?
 
@@ -158,6 +166,7 @@ cat >tasks/T012-login.md <<'MD'
 - Allowed files (one path or glob per line below; changing any other file is a scope expansion):
   - `src/b.txt`
 - Done command (one command whose passing output proves the task is done): `grep -q ok src/b.txt`
+- Execution: Authorized by t on 2026-12-17 00:00 UTC (aes-task.sh approve)
 MD
 bash $h/aes-task.sh set tasks/T012-login.md >/dev/null; check "complete flat task can be set" 0 $?
 check "flat task: allowed file" 0 "$(edit f3 "$repo/src/b.txt")"
@@ -237,13 +246,13 @@ cat >tasks/T015-approve.md <<'MD'
 
 Contract: Draft; Execution: Not authorized; Acceptance: Not submitted
 MD
-approve_tty() { # approve_tty <task> <answer>: runs approve in a pseudo-terminal, as a user would
-  python3 - "$h/aes-task.sh" "$1" "$2" <<'PY' >/dev/null 2>&1
+approve_tty() { # approve_tty <answer> <task>...: runs approve in a pseudo-terminal, as a user would
+  python3 - "$h/aes-task.sh" "$@" <<'PY' >/dev/null 2>&1
 import os, pty, sys
 pid, fd = pty.fork()
 if pid == 0:
-    os.execvp("bash", ["bash", sys.argv[1], "approve", sys.argv[2]])
-os.write(fd, (sys.argv[3] + "\n").encode())
+    os.execvp("bash", ["bash", sys.argv[1], "approve"] + sys.argv[3:])
+os.write(fd, (sys.argv[2] + "\n").encode())
 while True:
     try:
         if not os.read(fd, 1024): break
@@ -252,21 +261,33 @@ sys.exit(os.waitpid(pid, 0)[1] >> 8)
 PY
   echo $?
 }
-check "approve: refused while a choice is undecided" 1 "$(approve_tty tasks/T015-approve.md yes)"
+check "approve: refused while a choice is undecided" 1 "$(approve_tty yes tasks/T015-approve.md)"
 sed 's/^- Acceptance authority: User | Agent$/- Acceptance authority: User/' tasks/T015-approve.md >"$work/t15" && cat "$work/t15" >tasks/T015-approve.md
 bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null >/dev/null 2>&1; check "approve: refused without a terminal (agents)" 1 $?
 bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null 2>&1 | grep -q "Agents must not run it"; check "approve: the refusal says it is the user's step" 0 $?
-check "approve: answering no approves nothing" 1 "$(approve_tty tasks/T015-approve.md no)"
-check "approve: typing yes in a terminal approves" 0 "$(approve_tty tasks/T015-approve.md yes)"
+check "approve: answering no approves nothing" 1 "$(approve_tty no tasks/T015-approve.md)"
+check "approve: typing yes in a terminal approves" 0 "$(approve_tty yes tasks/T015-approve.md)"
 grep -q "^- Contract: Approved$" tasks/T015-approve.md && grep -q "^- Execution: Authorized by t on .* UTC (aes-task.sh approve)$" tasks/T015-approve.md \
   && grep -q "^Contract: Approved; Execution: Authorized; Acceptance: Not submitted$" tasks/T015-approve.md \
   && grep -q "^- Next gate before implementation or continuation: None; execution approved$" tasks/T015-approve.md \
   && grep -q "^- Checkpoint commits: Not authorized$" tasks/T015-approve.md
 check "approve: updates every approval field and records who and when" 0 $?
 check "approve: sets the active task" 0 "$(is [ "$(bash $h/aes-task.sh show | head -n 1)" = "tasks/T015-approve.md" ])"
-check "approve: an old task without approval fields gets an Approval section" 0 "$(approve_tty tasks/T012-login.md yes)"
-grep -q "^## Approval$" tasks/T012-login.md && grep -q "^- Execution: Authorized by t on" tasks/T012-login.md; check "approve: the Approval section records who and when" 0 $?
-git checkout -q -- tasks 2>/dev/null; rm -f tasks/T014-prose.md tasks/T015-approve.md
+bash $h/aes-task.sh clear >/dev/null
+bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null; check "set: accepts a task that approve approved" 0 $?
+for n in 16 17 18; do
+  printf '# T0%s\n\n- Allowed files (one path or glob per line below):\n  - `src/b.txt`\n- Done command (one command whose passing output proves the task is done): `true`\n' "$n" >tasks/T0$n-old.md
+done
+check "approve: an old task without approval fields gets an Approval section" 0 "$(approve_tty yes tasks/T016-old.md)"
+grep -q "^## Approval$" tasks/T016-old.md && grep -q "^- Execution: Authorized by t on" tasks/T016-old.md; check "approve: the Approval section records who and when" 0 $?
+bash $h/aes-task.sh clear >/dev/null
+check "approve: batch refused when one task is incomplete" 1 "$(approve_tty yes tasks/T017-old.md tasks/nope.md)"
+check "approve: a refused batch approves none of its tasks" 1 "$(is grep -q "aes-task.sh approve" tasks/T017-old.md)"
+check "approve: several tasks with one yes" 0 "$(approve_tty yes tasks/T017-old.md tasks/T018-old.md)"
+grep -q "(aes-task.sh approve)$" tasks/T017-old.md && grep -q "(aes-task.sh approve)$" tasks/T018-old.md; check "approve: a batch records approval in every task" 0 $?
+check "approve: a batch sets no active task" 0 "$(is [ "$(bash $h/aes-task.sh show | head -n 1)" = "No active task." ])"
+bash $h/aes-task.sh set tasks/T018-old.md >/dev/null; check "set: accepts a task approved in a batch" 0 $?
+git checkout -q -- tasks 2>/dev/null; rm -f tasks/T014-prose.md tasks/T015-approve.md tasks/T016-old.md tasks/T017-old.md tasks/T018-old.md
 bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
 
 # Worktrees: each one has its own active task.
@@ -275,6 +296,8 @@ wt_task="$(cd "$work/wt" && CLAUDE_PROJECT_DIR="$work/wt" bash .claude/hooks/aes
 check "a new worktree starts with no active task" 0 "$(is [ "$wt_task" = "No active task." ])"
 check "the main checkout keeps its task" 0 "$(edit f5 "$repo/src/b.txt")"
 check "the worktree blocks code edits until its own task is set" 2 "$(printf '{"session_id":"w1","tool_input":{"file_path":"%s"}}' "$work/wt/src/b.txt" | CLAUDE_PROJECT_DIR="$work/wt" bash "$work/wt/.claude/hooks/aes/aes-pre-tool-use.sh" 2>/dev/null; echo $?)"
+(cd "$work/wt" && CLAUDE_PROJECT_DIR="$work/wt" bash .claude/hooks/aes/aes-task.sh set tasks/T012-login.md >/dev/null); check "a worker sets the approved task committed on its branch" 0 $?
+check "the worker may then edit that task's Allowed files" 0 "$(printf '{"session_id":"w2","tool_input":{"file_path":"%s"}}' "$work/wt/src/b.txt" | CLAUDE_PROJECT_DIR="$work/wt" bash "$work/wt/.claude/hooks/aes/aes-pre-tool-use.sh" 2>/dev/null; echo $?)"
 
 # Uninstall removes only the AES entries.
 bash $h/aes-install.sh --uninstall >/dev/null

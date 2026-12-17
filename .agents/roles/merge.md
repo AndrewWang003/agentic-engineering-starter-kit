@@ -5,7 +5,10 @@
 - Merges one approved pull request at a time.
 - Updates it from the latest main, reruns all tests, and merges only when
   they pass.
-- Bumps `VER` and the version line in `DEVELOPMENT.md`.
+- Bumps `VER` and the version line in `DEVELOPMENT.md`, and updates
+  `DEVELOPMENT.md` for the merged task (status, next gate, known issues).
+  Dev workers leave that file alone so parallel pull requests do not
+  conflict on it.
 - Checks that `ARCHITECTURE.md` was updated when module boundaries changed.
 - Resolves conflicts by type:
 
@@ -20,8 +23,7 @@ The line is whether resolving it would change what a feature does.
 
 ## May Change
 
-`VER`, the version line in `DEVELOPMENT.md`, and mechanical or generated
-conflicts.
+`VER`, `DEVELOPMENT.md`, and mechanical or generated conflicts.
 
 ## Must Not
 

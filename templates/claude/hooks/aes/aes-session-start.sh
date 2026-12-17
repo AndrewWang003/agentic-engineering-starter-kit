@@ -17,7 +17,7 @@ mkdir -p "$dir" 2>/dev/null && aes_changed_snapshot >"$dir/baseline"
 task="$(aes_active_task)"
 
 if [ -z "$task" ]; then
-  echo "AES: no active task in this worktree. Edits outside tasks/ and DEVELOPMENT.md are blocked. For a change, use the start-task Skill; once the user approves execution, run: bash .claude/hooks/aes/aes-task.sh set tasks/<task-folder or task.md>"
+  echo "AES: no active task in this worktree. Edits outside tasks/ and DEVELOPMENT.md are blocked. For a change, use the start-task Skill; the user approves it by running aes-task.sh approve in their own terminal; for a task they already approved (for example one handed to you in a worktree), run: bash .claude/hooks/aes/aes-task.sh set tasks/<task-folder or task.md>"
   exit 0
 fi
 

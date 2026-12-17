@@ -5,7 +5,8 @@
 - Runs once a week.
 - Reads only official model and pricing pages from each provider. Blogs and
   news do not count.
-- Compares each model ID and effort level in the project's routing table
+- Compares each model ID and effort level in the Model Routing table of the
+  project's `AGENTS.md`
   with those pages: new models, renames, retirements, and changed
   recommendations.
 - For each change, opens one `type:routing` issue with the current value,

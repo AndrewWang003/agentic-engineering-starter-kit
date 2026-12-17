@@ -42,6 +42,17 @@ Status: Not yet defined
 - Relevant available Skills: Status: Not yet defined
 - Known capability gaps and unverified behaviour: Status: Not yet defined
 
+## Model Routing
+
+Optional. When several agents run through an orchestrator, the dispatcher (`.agents/roles/dispatcher.md`) uses this table to pick the agent for each issue's `model:*` label. The routing maintainer proposes changes in pull requests the user approves.
+
+| Label | Agent | Model | Effort | Use for |
+| --- | --- | --- | --- | --- |
+| `model:light` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Small, mechanical changes |
+| `model:std` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Ordinary features and fixes |
+| `model:hard` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Cross-module, risky, or ambiguous work |
+| Reviewer | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | A different model family from the dev worker |
+
 ## Allowed Working Behaviour
 
 - Inspect before editing.
@@ -49,7 +60,7 @@ Status: Not yet defined
 - Update task records for medium and large work.
 - Run relevant checks before declaring completion.
 - Create checkpoint commits only when the approved task contract authorizes them, and only after a complete vertical slice passes its required validation.
-- Keep `DEVELOPMENT.md` concise and current rather than chronological. Update it when task status, acceptance gates, known risks, verified checks, or next steps change; keep slice history in task records, durable evidence, Git, or `CHANGELOG.md`.
+- Keep `DEVELOPMENT.md` concise and current rather than chronological. Update it when task status, acceptance gates, known risks, verified checks, or next steps change; keep slice history in task records, durable evidence, Git, or `CHANGELOG.md`. When working as an orchestrated dev worker, leave `DEVELOPMENT.md` to the merge agent.
 
 ## Handoff Discipline
 

@@ -73,7 +73,7 @@ When the work cannot be one small change, split it into vertical slices that eac
 
 - Treat the approved task contract as the definition of what to build.
 - Change only the files listed under `Allowed files`. If another file must change, stop and ask before editing it.
-- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal, which records the approval and sets the active task. Never run `approve` yourself or edit the approval fields to approved. The hooks then enforce Allowed files and the done command.
+- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal (several tasks may be listed for one `yes`), which records the approval and, for one task, sets the active task. Never run `approve` yourself or edit the approval fields to approved. When a coordinator hands you a task that is already approved on your branch, run `bash .claude/hooks/aes/aes-task.sh set <task>`; if it refuses, ask the coordinator instead of editing the task file. The hooks then enforce Allowed files and the done command.
 - Do not reopen settled product decisions during implementation without new evidence.
 - Pause when a discovery requires a material contract change.
 - If implementation uncovers a real bug owned by another task or accepted behaviour boundary, update that owning task contract or add a bounded addendum before treating the repair as accepted scope.
