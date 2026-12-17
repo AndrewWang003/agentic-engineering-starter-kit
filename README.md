@@ -10,7 +10,7 @@ It helps with practical habits:
 - require verification evidence before calling work complete.
 - keep durable project assets distinct from rebuildable and temporary workspace output.
 
-This kit is intentionally small. It is not a multi-agent platform, workflow engine, project management app, database, memory system, or autonomous software factory.
+This kit is intentionally small. It is not a multi-agent platform, workflow engine, project management app, database, memory system, or autonomous software factory. It can describe how to run several agents through an external orchestrator such as Orca, but it does not run them itself.
 
 Its full path follows a compact chain:
 
@@ -355,7 +355,7 @@ The review does not automatically change global rules.
 
 ## Design Influence
 
-This lightweight flow adapts selected ideas from AIHero's [Main Flow](https://www.aihero.dev/skills): guided clarification, specification before implementation, tracer-bullet vertical slices, test-first feedback, and separate standards-versus-spec review. The Starter Kit keeps three core file-based workflows and adds three optional requirement-entry skills without requiring an issue tracker, plugin runtime, multi-agent setup, or extra infrastructure. The most recent adoption pass compared against `mattpocock/skills` commit `49dd158` (2026-10-09); see `tasks/2026-10-15-upstream-skills-refresh/`.
+This lightweight flow adapts selected ideas from AIHero's [Main Flow](https://www.aihero.dev/skills): guided clarification, specification before implementation, tracer-bullet vertical slices, test-first feedback, and separate standards-versus-spec review. The Starter Kit keeps three core file-based workflows and adds three optional requirement-entry skills without requiring an issue tracker, plugin runtime, multi-agent setup, or extra infrastructure. Running several agents through an external orchestrator is optional. The most recent adoption pass compared against `mattpocock/skills` commit `49dd158` (2026-10-09); see `tasks/2026-10-15-upstream-skills-refresh/`.
 
 | Main Flow skill | Starter Kit adaptation |
 | --- | --- |

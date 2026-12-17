@@ -8,7 +8,7 @@ These instructions apply to the Codex Engineering Starter Kit repository, which 
 - Keep the kit lightweight and understandable.
 - Prefer simple Markdown and small scripts over frameworks.
 - Avoid adding infrastructure without clear evidence.
-- Do not turn this kit into a multi-agent platform, runtime, workflow engine, database, or project management app.
+- Keep this kit to Markdown rules, templates, role files, and Skills. It may describe how to run several agents through an external orchestrator such as Orca, but it must not contain its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
 - Maintain clear terminology: project foundation, task contract, task review.
 - Run relevant checks before declaring completion.
 - Report assumptions and unverified work.
