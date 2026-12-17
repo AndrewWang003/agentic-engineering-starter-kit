@@ -11,7 +11,7 @@
 
 - Canonical project rules: `AGENTS.md`
 - Canonical local Skills: `.agents/skills/`
-- Agent roles for an external orchestrator: `.agents/roles/`
+- Running work on Orca: `.agents/roles/README.md`
 - Canonical templates: `templates/`
 - Project state: `PROJECT.md` and `DEVELOPMENT.md`
 - Module map: `ARCHITECTURE.md`
@@ -20,7 +20,7 @@
 
 ## Upgrade Policy
 
-Do not synchronize from a source kit automatically. Adopt a later system version only through an approved upgrade: run `tools/aes-upgrade.py plan` from the kit, show the plan, and apply it only after approval (`.agents/skills/start-project/references/upgrade.md`). `.agents/aes-manifest.txt` records which AESK files are unchanged, so later upgrades can update them safely.
+Do not synchronize from a source kit automatically. Adopt a later kit version only through an approved upgrade: compare the AESK-owned files with the kit, show the user what would change, and write only what they approve (Upgrading in `.agents/skills/start-project/references/onboarding.md`).
 
 ## Upgrade Record
 

@@ -1,10 +1,10 @@
 # AGENTS.md
 
-These instructions apply to the AESK (Agentic Engineering Starter Kit) repository, the portable source kit. It is not an application: it holds the Markdown rules, templates, Skills, and role files that managed projects copy, plus the enforcement hooks in `templates/claude/hooks/aes/` and the upgrade tool `tools/aes-upgrade.py`.
+These instructions apply to the AESK (Agentic Engineering Starter Kit) repository, the portable source kit. It is not an application: it holds the Markdown rules, templates, and Skills that managed projects copy, the Orca guidance in `.agents/roles/`, and one script, the task check `templates/github/scripts/aesk-task-check.sh`.
 
 ## Scope Of The Kit
 
-- Keep it lightweight and understandable: Markdown and small scripts, no frameworks, no infrastructure without clear evidence. It may describe how to run several agents through an external orchestrator such as Orca, but never contains its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
+- Keep it lightweight and understandable: Markdown and small scripts, no frameworks, no infrastructure without clear evidence. It may describe how to run work on Orca, but never repeats what Orca already does (worktrees, dependencies, ask and reply, reporting) and never contains its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
 - Use the terms project foundation, task contract, and task review consistently.
 - Do not add a rule because of one isolated incident.
 
@@ -20,7 +20,7 @@ For medium and large work read, in order: the current user request, this file, a
   - Behaviour change whose edge cases or validation could change the solution: `qa-planning-checkpoint` before implementing.
   - A compact diagram would reduce cognitive load: `show-me`.
   - Clear, small, safe request: do it directly, keeping requirement shaping, implementation, and review separate.
-- When an orchestrator assigns a role, also follow `.agents/roles/<role>.md`.
+- When work runs through Orca, follow `.agents/roles/README.md`.
 - When asked to create or onboard another project, act as a Bootstrap Agent with `start-project`. Do not overwrite a destination, create a nested Git repository or a remote, install anything, or begin the first task without the user's approval of the destination and project summary.
 - In a managed project, project knowledge decides what is true and the AESK process decides how work is done (the Precedence section of `templates/AGENTS.template.md`).
 
@@ -43,4 +43,4 @@ For medium and large work read, in order: the current user request, this file, a
 
 ## Approval Required
 
-Ask before adding a dependency; adding scripts or automation beyond the enforcement hooks and the upgrade tool, or giving either new powers; changing the three-workflow structure (project start, task start, task review) or expanding the kit beyond it; introducing a new Skill; or deleting user-created project material.
+Ask before adding a dependency; adding scripts or automation beyond the task check, or giving it new powers; changing the three-workflow structure (project start, task start, task review) or expanding the kit beyond it; introducing a new Skill; or deleting user-created project material.

@@ -19,8 +19,8 @@ Task: tasks/
 
 ## Self-Check
 
-- [ ] Only Allowed files from the issue or task contract changed.
-- [ ] VER and the version line in DEVELOPMENT.md are untouched; the merge agent owns them.
+- [ ] `bash .github/scripts/aesk-task-check.sh <task> <base>` passes (Allowed files, approval, done command).
+- [ ] VER and DEVELOPMENT.md are untouched when other pull requests run in parallel; they are updated after merge.
 - [ ] ARCHITECTURE.md is updated if a module or its boundaries changed.
 - [ ] No failures beyond the known-failures list.
 - [ ] The ui label is set if the user interface changed.

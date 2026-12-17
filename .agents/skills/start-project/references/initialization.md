@@ -6,9 +6,9 @@ Step 4 of `start-project`, for a new project only; an existing repository uses `
 
 Before writing anything, confirm the kit holds the complete portable set; if anything is missing, stop and report it, and never create a partial project:
 
-- `templates/`: `AGENTIC_ENGINEERING`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `PROJECT`, `TASK`, `TASK-SMALL`, and `REVIEW` templates; `claude/hooks/aes/` with the hook scripts and `aes-settings.json`; `github/` with `ISSUE_TEMPLATE/config.yml`, `feature.yml`, `bug.yml`, `change.yml`, `pull_request_template.md`, and `LABELS.md`.
+- `templates/`: `AGENTIC_ENGINEERING`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `PROJECT`, `TASK`, `TASK-SMALL`, and `REVIEW` templates; `github/` with `ISSUE_TEMPLATE/config.yml`, `feature.yml`, `bug.yml`, `change.yml`, `pull_request_template.md`, `LABELS.md`, `scripts/aesk-task-check.sh`, and `workflows/aesk-task-check.yml`.
 - `.agents/skills/`: `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`, each with its `SKILL.md` and every file under its `references/`.
-- `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`.
+- `.agents/roles/`: `README.md` (running on Orca) and `reviewer.md`.
 
 ## 2. Create The Foundation
 
@@ -17,10 +17,8 @@ Fill every file with what discovery agreed; record open and deferred decisions h
 - `AGENTIC_ENGINEERING.md` from its template: the source-kit identity and version or commit, the project as a managed instance, pointers only to local rules, Skills, templates, state, and task records, and that adopting a later kit version needs an approved upgrade.
 - `PROJECT.md`, `AGENTS.md`, `ARCHITECTURE.md` (modules, file ownership, and dependency order from discovery), `DEVELOPMENT.md`, and `README.md`.
 - `templates/`, `.agents/skills/`, and `.agents/roles/`, copied from the validated set; `tasks/` with `.gitkeep`.
-- `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md` from `templates/github/`.
-- `.claude/hooks/aes/` and its settings entries, as `enforcement.md` describes. Offer the CI workflow; add it only with approval.
+- `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md`, and `.github/scripts/aesk-task-check.sh` from `templates/github/`. Offer the CI workflow `.github/workflows/aesk-task-check.yml`; add it only with approval.
 - `CLAUDE.md` containing only `@AGENTS.md`, and for each Skill a relative symlink `.claude/skills/<name>` to `../../.agents/skills/<name>`.
-- `.agents/aes-manifest.txt`, by running `tools/aes-upgrade.py plan` and then `apply` from the kit once the files above exist.
 - A minimal `.gitignore` for the chosen technology when none exists, with what it excludes explained. No broad patterns that could hide user data.
 
 Never copy the kit's `tasks/`, `examples/`, `CHANGELOG.md`, `.git/`, absolute paths, remotes, or uncommitted changes, and never point generated files back at the kit. Do not create GitHub labels, a remote, or a GitHub Project; tell the user that `templates/github/LABELS.md` holds the label commands for later.

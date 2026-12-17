@@ -1,19 +1,15 @@
 # Role: Reviewer
 
-Use a different model family from the dev worker when one is available.
+A separate worker that reviews one pull request. Use a different model family
+from the worker that wrote it when one is available.
 
 ## Does
 
-- Runs `review-task`.
+- Runs `review-task` on the pull request's task.
 - First checks spec compliance: every scenario has a test or check that
-  passed, and only Allowed files changed.
+  passed, and `bash .github/scripts/aesk-task-check.sh <task> <base>` passes.
 - Then checks code quality.
-- Confirms that CI has no failures beyond the known-failures list.
 - Flags user interface changes that need the user's on-device check.
-
-## May Change
-
-Pull request comments only.
 
 ## Must Not
 

@@ -22,14 +22,14 @@ A non-expert or semi-technical user who wants an agent to build small projects w
 - Three core workflow Skills: `start-project`, `start-task`, `review-task`.
 - Optional Skills: requirement entry (`grill-me`, `grill-mode`, `to-spec`), QA planning (`qa-planning-checkpoint`), and visual explanation (`show-me`).
 - Conditional checkpoints inside the task workflow: source-evidence intake, a risk-and-delivery gate, tool-and-observability readiness, Git checkpoints for verified slices, workspace hygiene, and a localized manual acceptance handoff.
-- Claude Code enforcement hooks for a task's Allowed files and done command, with a CI backstop.
-- `tools/aes-upgrade.py` for upgrading managed projects.
-- Role files for running several agents through an external orchestrator such as Orca.
-- A minimal example and regression tests.
+- A task check script (Allowed files, approval, done command) that workers run before reporting and CI runs on every pull request.
+- One page on running work through Orca (worker brief, who decides) and a reviewer role.
+- A minimal example and a regression test for the task check.
 
 ## Intentionally Excluded
 
-- Our own multi-agent orchestration or agent runtime. Use an external orchestrator; the kit provides only the rules and role files it needs.
+- Our own multi-agent orchestration or agent runtime, or anything Orca already provides (worktrees, dependencies, ask and reply, reporting).
+- Per-edit enforcement hooks and an upgrade tool (removed 2026-12-18; scope is checked at pull request time).
 - Autonomous software factories.
 - Databases or vector search.
 - Web interfaces or API servers.

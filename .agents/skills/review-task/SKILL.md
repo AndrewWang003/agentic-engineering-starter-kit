@@ -28,15 +28,14 @@ Check the result against its contract and against project standards, as two sepa
 6. Record the commands run, unverified behaviour, scope deviations, remaining risks, and lessons, keeping lessons out of the two verdicts.
 7. Write the report and, when a person must confirm behaviour, the manual acceptance handoff (below).
 8. Decide acceptance:
-   - If the task's NOT-DONE file or PAUSED note exists (`NOT-DONE.md` or `PAUSED.md` in the task folder, or `<task>.NOT-DONE.md` or `<task>.PAUSED.md` beside a single-file task), do not accept; report its failed check or open question.
+   - If `Execution` is `Paused` or the task check fails, do not accept; report the open question or failed check.
    - Accept only when `Acceptance authority: Agent` is explicit and its conditions hold (Acceptance Authority in `start-task` `references/contract.md`): set `Acceptance: Accepted` and record the evidence. Otherwise set `Acceptance: Pending QA` until the user reports the manual result or accepts documented limitations.
-   - Once the task is accepted and `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh clear`.
 
 Resolve every actionable P0, P1, and P2 finding before acceptance unless the user explicitly defers it to a documented next gate. Never accept repeated unresolved failures, a skipped required security check or human-controlled delivery without a documented decision, or behaviour proven only by a build, test, or launch command whose result the agent could not observe.
 
 ## Output
 
-Write the report from `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or, for a single-file task, its id before the first `-` plus `-review.md` (for `tasks/T901-store-remove-test.md`: `tasks/T901-review.md`). The enforcement hooks allow these paths while the task is active. Where `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh show` before reporting and quote its last done command result.
+Write the report from `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or, for a single-file task, its id before the first `-` plus `-review.md` (for `tasks/T901-store-remove-test.md`: `tasks/T901-review.md`). The task check always allows these paths. Where `.github/scripts/aesk-task-check.sh` exists, run it before reporting and quote its result.
 
 ## Manual Acceptance Handoff
 

@@ -1,5 +1,6 @@
-# AESK task check: the CI backstop for agents that do not run Claude Code hooks (Codex, Gemini, people).
-# Copy to .github/workflows/ only with the user's approval. It needs .claude/hooks/aes/ in the repository.
+# AESK task check: on every pull request, the task's scope and done command are checked, whichever agent wrote it.
+# Copy to .github/workflows/ only with the user's approval, together with templates/github/scripts/aesk-task-check.sh
+# as .github/scripts/aesk-task-check.sh.
 # The pull request body must contain a line such as: Task: tasks/2026-12-17-login (or a single-file task: tasks/T012-login.md)
 # For a project in a subfolder of the repository, set PROJECT_DIR below to that folder (for example app); task paths are relative to it.
 name: AESK task check
@@ -33,4 +34,4 @@ jobs:
         env:
           TASK_DIR: ${{ steps.task.outputs.dir }}
           BASE_REF: origin/${{ github.base_ref }}
-        run: bash .claude/hooks/aes/aes-ci-check.sh "$TASK_DIR" "$BASE_REF"
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/aesk-task-check.sh" "$TASK_DIR" "$BASE_REF"

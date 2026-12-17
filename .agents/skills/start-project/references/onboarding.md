@@ -26,7 +26,7 @@ Project knowledge (domain facts, commands, code style, known pitfalls) stays as 
 
 - Source code, tests, build and dependency files, `.gitignore`, and CI configuration.
 - Existing memory, notes, and decision files, and Claude Code's own memory outside the repository.
-- Existing keys and hooks in `.claude/settings*.json`, existing files in `.claude/hooks/`, and any existing skill, command, agent, or rule file. AESK hooks go only in `.claude/hooks/aes/`, and their entries are added only by `aes-install.sh`, with approval.
+- Existing keys and hooks in `.claude/settings*.json`, existing files in `.claude/hooks/`, and any existing skill, command, agent, or rule file.
 - GitHub labels, remotes, and Projects.
 
 ## 4. Rules Per Path
@@ -36,11 +36,10 @@ Project knowledge (domain facts, commands, code style, known pitfalls) stays as 
 | `CLAUDE.md` | Keep every line. Add `@AGENTS.md` as the first line only if it is not already imported. Do not move its content. | Create with only `@AGENTS.md`. |
 | `AGENTS.md` | Keep every line. Append the `## Agentic Engineering Starter Kit` and `## Precedence` sections from `templates/AGENTS.template.md`. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
 | `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md` | Leave it. If an equivalent document exists under another name, point to it from `AGENTS.md` instead of duplicating it. | Create from the template with facts from the inventory; mark unknowns as open. |
-| `AGENTIC_ENGINEERING.md` | The project is already onboarded: stop and follow `references/upgrade.md`. | Create from the template. |
-| AESK-owned files: `.agents/skills/`, `.agents/roles/`, `templates/`, `.claude/skills/<name>` links, `.github/` issue and PR templates | Run `tools/aes-upgrade.py plan` from the kit, as in `references/upgrade.md`. It adds only free paths and lists every collision for the user; existing files stay. | The same tool adds them. |
+| `AGENTIC_ENGINEERING.md` | The project is already onboarded: stop and follow Upgrading below. | Create from the template. |
+| AESK-owned files: `.agents/skills/`, `.agents/roles/`, `templates/`, `.claude/skills/<name>` links, `.github/` issue and PR templates, `.github/scripts/aesk-task-check.sh` | Leave it and list the collision for the user. | Copy from the kit. |
 | `tasks/` | Leave it. | Create with `.gitkeep`. |
-| `.claude/hooks/` and hook entries in `.claude/settings.json` | Follow `references/enforcement.md`. | Follow `references/enforcement.md`. |
-| `.github/workflows/aes-task-check.yml` | Leave it. | Offer it; copy only with separate approval. |
+| `.github/workflows/aesk-task-check.yml` | Leave it. | Offer it; copy only with separate approval. |
 
 ## 5. Propose, Then Write
 
@@ -48,7 +47,7 @@ Show one table of every path with its action (`create`, `append`, `add line`, `s
 
 ## 6. Record And Verify
 
-Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date, source-kit commit, and the created, appended, and skipped paths. The tool's `apply` step records `.agents/aes-manifest.txt`, which later upgrades rely on.
+Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date, source-kit commit, and the created, appended, and skipped paths.
 
 Then verify and report:
 
@@ -58,3 +57,14 @@ Then verify and report:
 - no source, test, or memory file changed.
 
 After onboarding, recommend `start-task` for the actual requested change.
+
+## Upgrading
+
+For a project that already has `AGENTIC_ENGINEERING.md`, an upgrade touches only the AESK-owned files in the table above, on a new branch in a clean worktree:
+
+1. For each AESK-owned file, compare the project's copy with the kit's (`git diff --no-index <project>/<path> <kit>/<path>`), and list files the kit added or removed.
+2. Show the user a short table: path, `add`, `update`, `remove`, or `unchanged`, and whether the project changed its copy. Write only the rows the user approves; never delete without a yes.
+3. Suggest additions to project-owned files (such as a new `AGENTS.md` section) and make only the approved ones.
+4. Add an entry under `## Upgrade Record` in `AGENTIC_ENGINEERING.md`: date, kit commit, and the paths changed. Commit only with approval.
+
+A project that has the older enforcement hooks keeps them until the user removes them: run `bash .claude/hooks/aes/aes-install.sh --uninstall` first, then delete `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt`, and `.agents/aes-manifest.txt`.
