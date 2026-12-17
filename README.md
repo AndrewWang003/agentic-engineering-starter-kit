@@ -165,7 +165,7 @@ The workflow begins with routing. Codex should first classify whether the reques
 
 If the user wants a feature, bug fix, refactor, investigation, algorithm improvement, migration, or release inside an existing repository, `start-project` should stop and recommend `start-task`.
 
-If the user wants to apply the Starter Kit to an existing repository that lacks project-level Codex instructions, `start-project` may offer lightweight onboarding. It should not treat the repository as a new project or suggest a nested project by default.
+If the user wants to apply the Starter Kit to an existing repository, `start-project` offers onboarding. It does not treat the repository as a new project or suggest a nested project. It keeps the existing `CLAUDE.md`, `AGENTS.md`, and memory or notes files (adding only an `@AGENTS.md` line and an appended section), never touches source code, and writes only the paths the user approves.
 
 For a true new project, the workflow continues with project discovery. Codex should not create files immediately.
 

@@ -21,9 +21,9 @@ Before detailed discovery, classify the request: does a repository already repre
 
 - `Route A: New project`: no repository exists for the idea, or the destination is empty or not yet created. Continue with discovery below.
 - `Route B: Existing project change`: a repository already represents the project and the user wants a feature, fix, refactor, investigation, migration, or release inside it. Stop `start-project` and recommend `start-task`. Do not create a new or nested project foundation.
-- `Route C: Existing project onboarding`: a repository exists and the user wants to adopt this kit. Propose a minimal foundation, with approval before writing, then recommend `start-task`.
+- `Route C: Existing project onboarding`: a repository exists and the user wants to adopt this kit. Keep its existing instructions and memory, propose every change, write only what is approved, then recommend `start-task`.
 
-For Route B or Route C, or when the route is unclear, read `references/routing.md` before acting.
+For Route B or Route C, or when the route is unclear, read `references/routing.md` before acting. For Route C, also read `references/onboarding.md` before proposing anything.
 
 ## Phase 1: Begin Project Discovery
 
