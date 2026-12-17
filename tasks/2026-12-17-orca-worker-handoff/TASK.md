@@ -132,8 +132,8 @@ Two small hook changes (`set` approval check, one-shot `pause`) plus role-file a
 | Slice | Complete Behaviour | Acceptance Criteria | Blocked By | Status | Checkpoint |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `set` requires approval | S1 to S3 pass; `enforcement.md` and `upgrade.md` describe it | None | Verified: both regression scripts pass | `46af7db` |
-| 2 | One-shot `pause` | S4 to S7 pass; `enforcement.md` describes it | 1 | Verified: both regression scripts pass | Commit `Add a one-shot pause to the Stop hook` |
-| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Draft | Not yet verified or committed |
+| 2 | One-shot `pause` | S4 to S7 pass; `enforcement.md` describes it | 1 | Verified: both regression scripts pass | `9b83dc6` |
+| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Verified: done command passes; S8 grep reviewed | Commit `Describe the orchestrated worker path in role files` |
 
 ## Allowed Scope
 

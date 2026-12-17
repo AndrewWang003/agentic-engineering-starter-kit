@@ -2,11 +2,15 @@
 
 ## Does
 
-- Implements exactly one issue in its own worktree, using `start-task`.
+- Implements exactly one issue in its own worktree, using `start-task` and
+  the approved task contract named in its brief.
 - When `.claude/hooks/aes/` exists, first runs
-  `bash .claude/hooks/aes/aes-task.sh set <task>` for the task contract it was
-  given. If `set` refuses, asks the dispatcher and waits; never edits the
+  `bash .claude/hooks/aes/aes-task.sh set <task>` for that task contract. If
+  `set` refuses, reports that to the dispatcher and stops; never edits the
   approval fields.
+- Before ending a turn to wait for an answer mid-task, runs
+  `bash .claude/hooks/aes/aes-task.sh pause "<question>"`, so the stop is
+  recorded as paused rather than failed.
 - Writes the tests named in the spec first, sees them fail, then makes them
   pass.
 - Runs the done command and the other required checks.
@@ -19,7 +23,9 @@ Only the Allowed files listed in the issue or task contract.
 
 ## Must Not
 
-- Change any other file. Ask the dispatcher instead.
+- Change any other file. Ask the dispatcher instead, pause, and wait: a
+  wider scope takes effect only in a new session.
+- Use `pause` to finish a task.
 - Change `VER` or `DEVELOPMENT.md`. Record progress in the task's own files
   and the pull request; the merge agent updates `DEVELOPMENT.md`.
 - Merge, or mark the work done without command output.

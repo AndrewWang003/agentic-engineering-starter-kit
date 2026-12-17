@@ -12,6 +12,7 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 - Portable source kit: managed-project manifest, local Skills as the source of truth, and the project-factory regression scenario.
 - Pull requests #1 to #10 (2026-12): Claude Code loading files; external-orchestrator scope rule; Allowed files and done command in task contracts; `ARCHITECTURE.md` and GitHub templates; role files; on-demand references to cut context; safe onboarding of existing projects; enforcement hooks; the upgrade route; and task usability (`check`, `approve`, small task template). See `CHANGELOG.md`.
 - Orca parallel readiness (this branch): `set` requires recorded approval, `approve` takes several tasks, roles match what the hooks allow, roles map to Orca, and a Model Routing table template.
+- Orca worker handoff (branch `orca-worker-handoff`, on top of parallel readiness): one-shot `pause` so a worker waiting for an answer is recorded as paused, not failed; roles say a scope change continues in a new session in the same worktree.
 
 ## Key Decisions
 
@@ -47,6 +48,8 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 - `bash examples/regression-tests/aes-upgrade-test.sh`: all checks pass on the same branch.
 - Older per-task validation evidence lives in each task's `REVIEW.md`.
 
+- Orca worker handoff: `enforcement-hooks-test.sh` (including new approval, worktree self-activation, and pause checks) and `aes-upgrade-test.sh` pass.
+
 ## Known Issues
 
 - Four task records still show `Acceptance: Pending QA` (`2026-09-09-source-evidence-risk-delivery-gates`, `2026-09-14-git-observability-demo-manual-qa`, `2026-09-19-portable-project-factory`, `2026-10-15-upstream-skills-refresh`), although their work is merged. Only the user can accept them or record documented limitations.
@@ -56,7 +59,8 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 
 ## Next Steps
 
-- User: review and accept `2026-12-17-orca-parallel-readiness`, then decide on push and a pull request.
+- User: review and merge pull request #11 (`2026-12-17-orca-parallel-readiness`).
+- User: accept or send back `2026-12-17-orca-worker-handoff` (`pause` and role wording), rebased on #11; then decide on push and a pull request.
 - User: accept, or accept with limitations, the four pending task records.
 - Try one small multi-worker Orca Run in a managed project and record what breaks.
 - Consider archiving `development log.md` after user approval.

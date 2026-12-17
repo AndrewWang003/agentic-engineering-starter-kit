@@ -27,7 +27,7 @@ The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/ho
 
 - The active task is stored inside each worktree's own Git folder, so every worktree has its own task, or none. Setting a task in one worktree changes nothing in another; a new worktree starts with no active task.
 - The hooks run from the worktree's own `.claude/hooks/aes/` and `.claude/settings.json`. Commit both so every branch and worktree has them. If `.claude/` is ignored by Git, the hooks exist only in the checkout where they were installed.
-- To hand approved tasks to parallel workers (for example through Orca), the user approves them together with `approve`, commits the task files on the base branch, and only then are the worktrees created. Each worker runs `set <its task>` in its own worktree. A task approved after its worktree was created is not on that branch, so `set` refuses it there.
+- To hand approved tasks to parallel workers (for example through Orca), the user approves them together with `approve`, commits the task files on the base branch, and only then are the worktrees created. Each worker runs `set <its task>` in its own worktree. A task approved after its worktree was created is not on that branch, so `set` refuses it there. A worker that ends its turn to wait for an answer runs `aes-task.sh pause "<question>"` first. A wider scope needs the user's approval and a new session in that worktree. `.agents/roles/dispatcher.md` and `dev-worker.md` give the same steps.
 - If worktrees are created inside the project folder (for example `.claude/worktrees/`), add that folder to `.gitignore`; otherwise the main checkout's `Stop` hook counts a new worktree as a changed file outside the task.
 
 Known limits:
