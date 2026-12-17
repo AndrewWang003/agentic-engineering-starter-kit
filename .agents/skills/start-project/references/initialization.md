@@ -14,7 +14,7 @@ Before writing the destination, validate that this source kit contains the compl
 - `templates/DEVELOPMENT.template.md`
 - `templates/PROJECT.template.md`
 - `templates/REVIEW.template.md`
-- `templates/claude/hooks/`, with the hook scripts and `settings.hooks.json`
+- `templates/claude/hooks/aes/`, with the hook scripts and `aes-settings.json`
 - `templates/github/`, with `ISSUE_TEMPLATE/config.yml`, `ISSUE_TEMPLATE/feature.yml`, `ISSUE_TEMPLATE/bug.yml`, `ISSUE_TEMPLATE/change.yml`, `pull_request_template.md`, and `LABELS.md`
 - the local Skill directories `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`;
 - the role files in `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`;
@@ -34,7 +34,8 @@ Create the managed project foundation:
 - `.agents/skills/`, containing the complete local Skill set and its metadata or references
 - `tasks/`, with `.gitkeep` while it is otherwise empty
 - `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`, copied from `templates/github/`
-- `.claude/hooks/` and the hook entries in `.claude/settings.json`, installed as `references/enforcement.md` describes; offer the CI workflow there, but do not add it without approval
+- `.claude/hooks/aes/` and the hook entries in `.claude/settings.json`, installed as `references/enforcement.md` describes; offer the CI workflow there, but do not add it without approval
+- `.agents/aes-manifest.txt`, recorded by running `tools/aes-upgrade.py plan` and then `apply` from the kit once the files above exist, so later upgrades know which files are unchanged AES files
 - `CLAUDE.md`, containing only `@AGENTS.md`, and `.claude/skills/<name>` as a relative symlink to `../../.agents/skills/<name>` for each local Skill, so Claude Code loads the same rules and Skills
 
 Also establish a minimal `.gitignore` appropriate to the selected technology

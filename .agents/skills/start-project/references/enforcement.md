@@ -1,20 +1,27 @@
 # Enforcement Hooks
 
-Read this when initializing a project (Route A) or onboarding one (Route C). Rules in Markdown are advice; these hooks make the core task rules hold in Claude Code.
+Read this when initializing a project (Route A), onboarding one (Route C), or upgrading one (`references/upgrade.md`). Rules in Markdown are advice; these hooks make the core task rules hold in Claude Code.
 
 ## What They Do
 
-The hooks live in `templates/claude/hooks/` and are copied to `.claude/hooks/`.
+The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/hooks/aes/`. Every file name starts with `aes-`, so they sit beside the project's own hooks without replacing any.
 
 | Hook | Effect |
 | --- | --- |
 | `SessionStart` | Tells the agent the active task, its Allowed files, and its done command, or that no task is active. |
-| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own folder and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/` and `DEVELOPMENT.md` may be edited. |
-| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes. After three failed attempts it stops blocking, writes `<task>/NOT-DONE.md` with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
+| `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own files and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/` and `DEVELOPMENT.md` may be edited. |
+| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes. After three failed attempts it stops blocking, writes a NOT-DONE file with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
 
-- The active task is set with `bash .claude/hooks/aes-task.sh set tasks/<task-folder>` and stored inside `.git`, so it is per worktree and never committed.
+- A task is a folder with `TASK.md` (`tasks/2026-12-17-login`) or a single file (`tasks/T012-login.md`). Its NOT-DONE file is `<folder>/NOT-DONE.md` or `tasks/T012-login.NOT-DONE.md`.
+- Set the active task with `bash .claude/hooks/aes/aes-task.sh set <task>`. It refuses a task without an `Allowed files` list or a `Done command` and says what to add. If such a task is active anyway, every edit outside the task's own file is blocked: the hooks fail closed.
 - The scope is frozen per session. If the task's Allowed files or done command change, edits are blocked until the user starts a new session.
 - Only the user can turn the hooks off, by starting Claude Code with `AES_HOOKS=off`.
+
+## Worktrees
+
+- The active task is stored inside each worktree's own Git folder, so every worktree has its own task, or none. Setting a task in one worktree changes nothing in another; a new worktree starts with no active task.
+- The hooks run from the worktree's own `.claude/hooks/aes/` and `.claude/settings.json`. Commit both so every branch and worktree has them. If `.claude/` is ignored by Git, the hooks exist only in the checkout where they were installed.
+- If worktrees are created inside the project folder (for example `.claude/worktrees/`), add that folder to `.gitignore`; otherwise the main checkout's `Stop` hook counts a new worktree as a changed file outside the task.
 
 Known limits:
 
@@ -22,12 +29,14 @@ Known limits:
 - Files outside the project folder, including Claude Code's own memory, are not checked.
 - Outside a Git repository, the hooks do nothing and say so at session start.
 
-## Install
+## Install And Uninstall
 
-Ask for approval first and show what will change.
+Ask for approval first and show what will change. In a managed project, `tools/aes-upgrade.py` in the kit copies the files when run with `--hooks` and adds the settings entries (`references/upgrade.md`). By hand:
 
-1. Copy `templates/claude/hooks/` to `.claude/hooks/`, unless that folder already exists; then report it and stop.
-2. From the project root, run `bash .claude/hooks/install-hooks.sh`. It adds the three hook entries to `.claude/settings.json` and keeps every existing key and hook. Running it twice changes nothing.
+1. Copy `templates/claude/hooks/aes/` to `.claude/hooks/aes/`. Never write any other file in `.claude/hooks/`.
+2. From the project root, run `bash .claude/hooks/aes/aes-install.sh`. It adds the three AES hook entries to `.claude/settings.json` and keeps every other key and hook. Running it twice changes nothing.
 3. Tell the user to restart Claude Code so the hooks load.
+
+`bash .claude/hooks/aes/aes-install.sh --uninstall` removes only the entries that run a script in `.claude/hooks/aes/`; deleting that folder afterwards is up to the user.
 
 For agents that do not run Claude Code hooks (Codex, Gemini), offer `templates/github/workflows/aes-task-check.yml` as `.github/workflows/aes-task-check.yml`. It runs the same scope check and done command on each pull request. Copy it only with separate approval, and only when no workflow with that name exists.

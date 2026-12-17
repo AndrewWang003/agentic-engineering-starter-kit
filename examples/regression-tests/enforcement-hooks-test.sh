@@ -6,6 +6,7 @@ set -u
 kit="$(cd "$(dirname "$0")/../.." && pwd)"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 fail=0
+is() { "$@"; echo $?; }   # exit status of a test, e.g. "$(is [ -f x ])"
 check() { # check <name> <expected exit> <actual exit>
   if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1 (expected $2, got $3)"; fail=1; fi
 }
@@ -13,29 +14,34 @@ check() { # check <name> <expected exit> <actual exit>
 repo="$work/project"; mkdir -p "$repo/.claude" "$repo/src" "$repo/tasks/t1"
 cd "$repo" || exit 1
 git init -q && git checkout -q -b main && git config user.email t@example.com && git config user.name t
-echo '{"permissions": {"allow": ["Bash(npm test)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo existing"}]}]}}' >.claude/settings.json
+echo '{"permissions": {"allow": ["Bash(npm test)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo existing"}]}], "SessionStart": [{"hooks": [{"type": "command", "command": "bash .claude/hooks/session-start.sh"}]}]}}' >.claude/settings.json
+mkdir -p .claude/hooks && printf '#!/bin/sh\n# project-owned hook\n' >.claude/hooks/session-start.sh
 echo 'keep me' >CLAUDE.md
 echo 'a' >src/a.txt; echo 'b' >src/b.txt; echo 'notes' >NOTES.md
 git add -A && git commit -qm base
-cp -R "$kit/templates/claude/hooks" .claude/hooks
+cp -R "$kit/templates/claude/hooks/aes" .claude/hooks/aes
+own_hook="$(cat .claude/hooks/session-start.sh)"
 
-bash .claude/hooks/install-hooks.sh >/dev/null
-bash .claude/hooks/install-hooks.sh | grep -q "nothing changed"; check "install is idempotent" 0 $?
+bash .claude/hooks/aes/aes-install.sh >/dev/null
+bash .claude/hooks/aes/aes-install.sh | grep -q "Nothing to change"; check "install is idempotent" 0 $?
 python3 - <<'PY'
 import json
 s = json.load(open(".claude/settings.json"))
 assert s["permissions"]["allow"] == ["Bash(npm test)"]
 cmds = [h["command"] for g in s["hooks"]["Stop"] for h in g["hooks"]]
-assert "echo existing" in cmds and any("stop.sh" in c for c in cmds)
+assert "echo existing" in cmds and any("/.claude/hooks/aes/aes-stop.sh" in c for c in cmds)
+starts = [h["command"] for g in s["hooks"]["SessionStart"] for h in g["hooks"]]
+assert "bash .claude/hooks/session-start.sh" in starts and len(starts) == 2
 assert len(s["hooks"]["PreToolUse"]) == 1
 PY
 check "install keeps existing settings and hooks" 0 $?
+check "the project's own session-start.sh is untouched" 0 "$(is [ "$(cat .claude/hooks/session-start.sh)" = "$own_hook" ])"
 git add -A && git commit -qm hooks
 
 export CLAUDE_PROJECT_DIR="$repo"
-h=".claude/hooks"
-edit() { printf '{"session_id":"%s","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1" "$2" | bash $h/pre-tool-use.sh 2>/dev/null; echo $?; }
-stop() { printf '{"session_id":"%s","stop_hook_active":%s}' "$1" "$2" | bash $h/stop.sh >/dev/null 2>&1; echo $?; }
+h=".claude/hooks/aes"
+edit() { printf '{"session_id":"%s","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1" "$2" | bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?; }
+stop() { printf '{"session_id":"%s","stop_hook_active":%s}' "$1" "$2" | bash $h/aes-stop.sh >/dev/null 2>&1; echo $?; }
 
 check "no task: edit to src blocked" 2 "$(edit s1 "$repo/src/a.txt")"
 check "no task: edit to tasks allowed" 0 "$(edit s1 "$repo/tasks/t1/TASK.md")"
@@ -54,7 +60,7 @@ cat >tasks/t1/TASK.md <<'MD'
 - Done command (one command whose passing output proves the task is done): `grep -q good src/a.txt`
 MD
 bash $h/aes-task.sh set tasks/t1 >/dev/null; check "set active task" 0 $?
-printf '{"session_id":"s2","source":"startup"}' | bash $h/session-start.sh | grep -q "src/a.txt"; check "session start lists allowed files" 0 $?
+printf '{"session_id":"s2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "src/a.txt"; check "session start lists allowed files" 0 $?
 
 check "allowed file" 0 "$(edit s2 "$repo/src/a.txt")"
 check "glob match" 0 "$(edit s2 "$repo/docs/x/y.md")"
@@ -73,12 +79,12 @@ echo changed >src/b.txt
 check "stop blocked: change outside scope (e.g. via Bash)" 2 "$(stop s2 false)"
 check "retry 2" 2 "$(stop s2 true)"
 check "retry 3" 2 "$(stop s2 true)"
-out="$(printf '{"session_id":"s2","stop_hook_active":true}' | bash $h/stop.sh 2>/dev/null)"; rc=$?
+out="$(printf '{"session_id":"s2","stop_hook_active":true}' | bash $h/aes-stop.sh 2>/dev/null)"; rc=$?
 check "gives up after 3 attempts" 0 "$rc"
 printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "NOT done" in m and "outside the Allowed files" in m'; check "tells the user the task is NOT done and why" 0 $?
 grep -q "outside the Allowed files" tasks/t1/NOT-DONE.md; check "giving up writes NOT-DONE.md with the failed check" 0 $?
 check "agent cannot edit NOT-DONE.md" 2 "$(edit s2 "$repo/tasks/t1/NOT-DONE.md")"
-printf '{"session_id":"s2b","source":"startup"}' | bash $h/session-start.sh | grep -q "NOT-DONE.md"; check "next session is warned" 0 $?
+printf '{"session_id":"s2b","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "NOT-DONE.md"; check "next session is warned" 0 $?
 git checkout -q src/b.txt
 check "stop passes once fixed" 0 "$(stop s2 false)"
 gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "passing removes NOT-DONE.md" 1 "$gone"
@@ -87,17 +93,17 @@ python3 -c 'import sys; p="tasks/t1/TASK.md"; s=open(p).read(); open(p,"w").writ
 check "widened scope blocked in same session" 2 "$(edit s2 "$repo/src/b.txt")"
 check "widened scope loads in new session" 0 "$(edit s3 "$repo/src/b.txt")"
 
-check "escape hatch" 0 "$(printf '{"session_id":"s4","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | AES_HOOKS=off bash $h/pre-tool-use.sh 2>/dev/null; echo $?)"
+check "escape hatch" 0 "$(printf '{"session_id":"s4","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | AES_HOOKS=off bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?)"
 
 nojq="$work/nojq"; mkdir -p "$nojq"
 for t in git bash sed awk cat cksum cut tr head id mkdir grep tail dirname rm printf python3; do
   p="$(command -v $t)" && ln -sf "$p" "$nojq/$t"
 done
-check "works without jq (python3)" 2 "$(printf '{"session_id":"s5","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/pre-tool-use.sh 2>/dev/null; echo $?)"
+check "works without jq (python3)" 2 "$(printf '{"session_id":"s5","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?)"
 rm -f "$nojq/python3"
-check "works without jq or python3" 2 "$(printf '{"session_id":"s6","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/pre-tool-use.sh 2>/dev/null; echo $?)"
+check "works without jq or python3" 2 "$(printf '{"session_id":"s6","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?)"
 
-start() { printf '{"session_id":"%s","source":"startup"}' "$1" | bash $h/session-start.sh >/dev/null; }
+start() { printf '{"session_id":"%s","source":"startup"}' "$1" | bash $h/aes-session-start.sh >/dev/null; }
 start s8                       # src/a.txt is already changed (in scope) when this session starts
 echo bad >src/a.txt
 check "resumed task: re-editing an already-changed file to a failing state blocks" 2 "$(stop s8 false)"
@@ -121,15 +127,73 @@ git add -A && git commit -qm fixed
 
 echo bad >src/a.txt && git add -A && git commit -qm task && git checkout -q -b feature
 echo good >src/a.txt && git commit -qam ok
-bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: in scope and done passes" 0 $?
+bash $h/aes-ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: in scope and done passes" 0 $?
 echo x >NOTES.md && git commit -qam out
-bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: out-of-scope file fails" 1 $?
-bash $h/ci-check.sh tasks/t1 no-such-branch >/dev/null 2>&1; check "ci: unknown base fails closed" 1 $?
+bash $h/aes-ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: out-of-scope file fails" 1 $?
+bash $h/aes-ci-check.sh tasks/t1 no-such-branch >/dev/null 2>&1; check "ci: unknown base fails closed" 1 $?
 git checkout -q HEAD~1 -- NOTES.md && git commit -qm back && echo x >tasks/t1/NOT-DONE.md && git add -A && git commit -qm notdone
-bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: NOT-DONE.md fails" 1 $?
+bash $h/aes-ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: NOT-DONE.md fails" 1 $?
 
 bash $h/aes-task.sh clear >/dev/null
 check "cleared task blocks src again" 2 "$(edit s7 "$repo/src/a.txt")"
+
+# Single-file tasks (tasks/<id>.md), as in projects with a flat task list.
+git checkout -q main
+printf '# T012 login\n\nNo scope yet.\n' >tasks/T012-login.md
+bash $h/aes-task.sh set tasks/T012-login.md >/dev/null 2>&1; check "flat task without Allowed files or done command is refused" 1 $?
+bash $h/aes-task.sh set tasks/T012-login.md 2>&1 | grep -q "Allowed files"; check "the refusal says what to add" 0 $?
+echo tasks/T012-login.md >"$(git rev-parse --absolute-git-dir)/aes-active-task"   # set by hand, skipping that check
+check "incomplete flat task: other edits blocked" 2 "$(edit f1 "$repo/src/a.txt")"
+printf '{"session_id":"f1x","tool_input":{"file_path":"%s"}}' "$repo/src/a.txt" | bash $h/aes-pre-tool-use.sh 2>&1 | grep -q "cannot be enforced"; check "incomplete flat task: the block says why" 0 $?
+check "incomplete flat task: its own file may be edited" 0 "$(edit f1 "$repo/tasks/T012-login.md")"
+start f2; echo y >src/b.txt
+check "incomplete flat task: finishing with changes is blocked" 2 "$(stop f2 false)"
+git checkout -q src/b.txt
+cat >tasks/T012-login.md <<'MD'
+# T012 login
+
+- Allowed files (one path or glob per line below; changing any other file is a scope expansion):
+  - `src/b.txt`
+- Done command (one command whose passing output proves the task is done): `grep -q ok src/b.txt`
+MD
+bash $h/aes-task.sh set tasks/T012-login.md >/dev/null; check "complete flat task can be set" 0 $?
+check "flat task: allowed file" 0 "$(edit f3 "$repo/src/b.txt")"
+check "flat task: other file blocked" 2 "$(edit f3 "$repo/src/a.txt")"
+check "flat task: another task's file blocked" 2 "$(edit f3 "$repo/tasks/t1/TASK.md")"
+check "flat task: NOT-DONE file blocked" 2 "$(edit f3 "$repo/tasks/T012-login.NOT-DONE.md")"
+start f4; echo bad >src/b.txt
+for a in false true true true; do stop f4 $a >/dev/null; done
+check "flat task: giving up writes tasks/T012-login.NOT-DONE.md" 0 "$(is [ -f tasks/T012-login.NOT-DONE.md ])"
+echo ok >src/b.txt
+check "flat task: passes once fixed" 0 "$(stop f4 false)"
+gone=0; [ -f tasks/T012-login.NOT-DONE.md ] || gone=1; check "flat task: NOT-DONE file removed once fixed" 1 "$gone"
+bash $h/aes-ci-check.sh tasks/T012-login.md HEAD >/dev/null 2>&1; check "ci: flat task passes" 0 $?
+echo tasks/nope.md >"$(git rev-parse --absolute-git-dir)/aes-active-task"
+printf '{"session_id":"f6","tool_input":{"file_path":"%s"}}' "$repo/src/a.txt" | bash $h/aes-pre-tool-use.sh 2>&1 | grep -q "does not exist"; check "missing task file: edits blocked and the block says why" 0 $?
+bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
+printf '# T013\n' >tasks/T013-old.md
+bash $h/aes-ci-check.sh tasks/T013-old.md HEAD >/dev/null 2>&1; check "ci: incomplete flat task fails closed" 1 $?
+
+# Worktrees: each one has its own active task.
+git add -A && git commit -qm flat && git worktree add -q "$work/wt" -b wt-branch
+wt_task="$(cd "$work/wt" && CLAUDE_PROJECT_DIR="$work/wt" bash .claude/hooks/aes/aes-task.sh show)"
+check "a new worktree starts with no active task" 0 "$(is [ "$wt_task" = "No active task." ])"
+check "the main checkout keeps its task" 0 "$(edit f5 "$repo/src/b.txt")"
+check "the worktree blocks code edits until its own task is set" 2 "$(printf '{"session_id":"w1","tool_input":{"file_path":"%s"}}' "$work/wt/src/b.txt" | CLAUDE_PROJECT_DIR="$work/wt" bash "$work/wt/.claude/hooks/aes/aes-pre-tool-use.sh" 2>/dev/null; echo $?)"
+
+# Uninstall removes only the AES entries.
+bash $h/aes-install.sh --uninstall >/dev/null
+python3 - <<'PY2'
+import json
+s = json.load(open(".claude/settings.json"))
+cmds = [h["command"] for ev in s["hooks"].values() for g in ev for h in g["hooks"]]
+assert not any("/.claude/hooks/aes/" in c for c in cmds), cmds
+assert "echo existing" in cmds and "bash .claude/hooks/session-start.sh" in cmds
+assert s["permissions"]["allow"] == ["Bash(npm test)"] and "PreToolUse" not in s["hooks"]
+PY2
+check "uninstall removes only the AES entries" 0 $?
+bash $h/aes-install.sh --uninstall | grep -q "Nothing to change"; check "uninstalling twice changes nothing" 0 $?
+check "the project's own hook survives uninstall" 0 "$(is [ "$(cat .claude/hooks/session-start.sh)" = "$own_hook" ])"
 
 [ "$fail" -eq 0 ] && echo "All enforcement hook checks passed." || echo "Some checks failed."
 exit "$fail"

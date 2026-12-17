@@ -20,4 +20,8 @@
 
 ## Upgrade Policy
 
-Do not synchronize from a source kit automatically. Adopt a later system version only through an approved task in this project that records the proposed source identity, affected files, validation, and acceptance result.
+Do not synchronize from a source kit automatically. Adopt a later system version only through an approved upgrade: run `tools/aes-upgrade.py plan` from the kit, show the plan, and apply it only after approval (`.agents/skills/start-project/references/upgrade.md`). `.agents/aes-manifest.txt` records which AES files are unchanged, so later upgrades can update them safely.
+
+## Upgrade Record
+
+- None yet.

@@ -35,16 +35,31 @@ aes_off() { [ "${AES_HOOKS:-on}" = "off" ]; }
 
 aes_git_dir() { git -C "$AES_ROOT" rev-parse --absolute-git-dir 2>/dev/null; }
 
-# Active task folder, relative to the project root, e.g. tasks/2026-12-17-login. Stored per worktree, never committed.
+# Active task, relative to the project root. Stored per worktree, never committed. A task is either a folder
+# holding TASK.md (tasks/2026-12-17-login) or a single Markdown file (tasks/T012-login.md).
 aes_active_task() {
   local g
   g="$(aes_git_dir)" || return 0
   [ -f "$g/aes-active-task" ] && head -n 1 "$g/aes-active-task" | tr -d '\r'
 }
 
-# Allowed files of a task: the indented list under "- Allowed files" in TASK.md, one path or glob per line.
+# The file holding the task contract, or nothing if it does not exist.
+aes_task_file() {
+  case "$1" in
+    *.md) [ -f "$AES_ROOT/$1" ] && printf '%s\n' "$1" ;;
+    *) [ -f "$AES_ROOT/$1/TASK.md" ] && printf '%s\n' "$1/TASK.md" ;;
+  esac
+  return 0
+}
+
+# Where the Stop hook records that a task is not done.
+aes_not_done_file() {
+  case "$1" in *.md) printf '%s\n' "${1%.md}.NOT-DONE.md" ;; *) printf '%s\n' "$1/NOT-DONE.md" ;; esac
+}
+
+# Allowed files of a task: the indented list under "- Allowed files", one path or glob per line.
 aes_allowed() {
-  [ -f "$AES_ROOT/$1/TASK.md" ] || return 0
+  local f; f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
   awk '
     /^- Allowed files/ { inlist = 1; next }
     inlist && /^[[:space:]]+- / {
@@ -53,12 +68,12 @@ aes_allowed() {
       next
     }
     inlist { exit }
-  ' "$AES_ROOT/$1/TASK.md"
+  ' "$AES_ROOT/$f"
 }
 
-# Done command of a task: the text after "): " on the "- Done command" line of TASK.md.
+# Done command of a task: the text after "): " on the "- Done command" line.
 aes_done_cmd() {
-  [ -f "$AES_ROOT/$1/TASK.md" ] || return 0
+  local f; f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
   awk '
     /^- Done command/ {
       i = index($0, "): "); if (i == 0) exit
@@ -66,14 +81,42 @@ aes_done_cmd() {
       if (v !~ /^Status:/) print v
       exit
     }
-  ' "$AES_ROOT/$1/TASK.md"
+  ' "$AES_ROOT/$f"
 }
 
-# aes_path_allowed <relative path> <task dir> <patterns, one per line>. A pattern's * also matches /.
-# The task's own folder and DEVELOPMENT.md (the project status file) are always allowed.
+# What a task still needs before the hooks can enforce it, or nothing. Hooks fail closed while this prints.
+aes_task_problem() {
+  local f; f="$(aes_task_file "$1")"
+  if [ -z "$f" ]; then
+    f="$1/TASK.md"
+    case "$1" in *.md) f="$1" ;; esac
+    printf 'The task contract %s does not exist.' "$f"
+    return 0
+  fi
+  [ -n "$(aes_allowed "$1")" ] || { printf '%s has no Allowed files. %s' "$f" "$AES_CONTRACT_HELP"; return 0; }
+  [ -n "$(aes_done_cmd "$1")" ] || printf '%s has no done command. %s' "$f" "$AES_CONTRACT_HELP"
+  return 0
+}
+
+# shellcheck disable=SC2034
+AES_CONTRACT_HELP='Ask the user to add these two items to the task file, then start a new session:
+- Allowed files (one path or glob per line below; changing any other file is a scope expansion):
+  - `path/or/glob`
+- Done command (one command whose passing output proves the task is done): `the command`'
+
+# The task's own files and DEVELOPMENT.md (the project status file) are always allowed.
+aes_always_allowed() {
+  case "$2" in
+    *.md) case "$1" in "$2" | "${2%.md}.NOT-DONE.md" | DEVELOPMENT.md) return 0 ;; esac ;;
+    *) case "$1" in "$2"/* | DEVELOPMENT.md) return 0 ;; esac ;;
+  esac
+  return 1
+}
+
+# aes_path_allowed <relative path> <task> <patterns, one per line>. A pattern's * also matches /.
 aes_path_allowed() {
   local rel="$1" task="$2" p
-  case "$rel" in "$task"/* | DEVELOPMENT.md) return 0 ;; esac
+  aes_always_allowed "$rel" "$task" && return 0
   while IFS= read -r p; do
     [ -z "$p" ] && continue
     p="${p%/}"

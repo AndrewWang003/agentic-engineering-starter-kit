@@ -12,6 +12,9 @@ Run `bash examples/regression-tests/enforcement-hooks-test.sh` from the source-k
 - Widening the scope mid-session is blocked until a new session.
 - `AES_HOOKS=off` turns enforcement off; the hooks work without `jq` or `python3`.
 - The CI check fails on an out-of-scope file, an unknown base, or a `NOT-DONE.md`, and passes otherwise.
+- The project's own `.claude/hooks/session-start.sh` and its settings entry survive install and uninstall; uninstall removes only the AES entries and is idempotent.
+- A single-file task (`tasks/T012-login.md`) without Allowed files or a done command cannot be set; if it is active anyway, every edit outside its own file is blocked with the reason, and so is finishing. A complete one works like a folder task, with its NOT-DONE file at `tasks/T012-login.NOT-DONE.md`. A missing task file blocks edits too.
+- A new worktree starts with no active task; the main checkout keeps its own.
 
 ## Failure Result
 

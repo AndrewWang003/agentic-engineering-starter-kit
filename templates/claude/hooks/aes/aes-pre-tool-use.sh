@@ -12,7 +12,7 @@ file="$(aes_json .tool_input.file_path)"
 case "$file" in /*) ;; *) file="$AES_ROOT/$file" ;; esac
 case "$file" in "$AES_ROOT"/*) rel="${file#"$AES_ROOT"/}" ;; *) exit 0 ;; esac
 
-case "$rel" in tasks/*/NOT-DONE.md)
+case "$rel" in tasks/*NOT-DONE.md)
   echo "AES: blocked edit to $rel. Only the Stop hook writes or removes it, once the done command passes." >&2
   exit 2 ;;
 esac
@@ -20,7 +20,7 @@ esac
 task="$(aes_active_task)"
 if [ -z "$task" ]; then
   case "$rel" in tasks/* | DEVELOPMENT.md) exit 0 ;; esac
-  echo "AES: blocked edit to $rel. There is no active task, so only tasks/ and DEVELOPMENT.md may change. Use the start-task Skill; once the user approves execution, run: bash .claude/hooks/aes-task.sh set tasks/<task-folder>" >&2
+  echo "AES: blocked edit to $rel. There is no active task, so only tasks/ and DEVELOPMENT.md may change. Use the start-task Skill; once the user approves execution, run: bash .claude/hooks/aes/aes-task.sh set tasks/<task-folder or task.md>" >&2
   exit 2
 fi
 
@@ -29,11 +29,18 @@ if ! aes_check_frozen_scope "$(aes_state_dir)" "$task"; then
   exit 2
 fi
 
+aes_always_allowed "$rel" "$task" && exit 0
+problem="$(aes_task_problem "$task")"
+if [ -n "$problem" ]; then
+  printf 'AES: blocked edit to %s. The active task %s cannot be enforced yet, so every other file is blocked. %s\n' "$rel" "$task" "$problem" >&2
+  exit 2
+fi
+
 allowed="$(aes_allowed "$task")"
 aes_path_allowed "$rel" "$task" "$allowed" && exit 0
 {
   echo "AES: blocked edit to $rel. It is not in the Allowed files of $task:"
   printf '%s\n' "$allowed" | sed 's/^/- /'
-  echo "If this file must change, stop and ask the user to approve a scope change in $task/TASK.md."
+  echo "If this file must change, stop and ask the user to approve a scope change in $(aes_task_file "$task")."
 } >&2
 exit 2
