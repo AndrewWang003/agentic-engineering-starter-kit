@@ -45,7 +45,7 @@ Status: Not yet defined
 
 ## Handoff Discipline
 
-- For medium and large work, read in this order before planning: current user instruction, `AGENTS.md`, accepted task contract and ADRs, `PROJECT.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`.
+- For medium and large work, read in this order before planning: current user instruction, `AGENTS.md`, accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`.
 - If these sources conflict about scope, status, or permission to proceed, stop and ask instead of guessing.
 - Keep task contract acceptance separate from execution authorization. A draft, accepted contract, test result, later commit, or detailed implementation is not permission to begin a later task or broaden scope.
 - A single explicit approval may cover a task contract, its execution scope, checkpoint policy, and acceptance authority when all four are stated clearly. Do not re-request approval for ordinary work inside that envelope.

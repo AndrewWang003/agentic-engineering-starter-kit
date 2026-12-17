@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `start-project` now creates `ARCHITECTURE.md`, GitHub issue and pull request templates, and Claude Code loading files (`CLAUDE.md`, `.claude/skills/`); label commands live in `templates/github/LABELS.md`.
 - Task contracts now name allowed files as an explicit path list, one test or check per acceptance scenario, and one done command; `to-spec`, `start-task`, and the review template check them.
 - Narrowed the multi-agent scope rule: the kit still contains no runtime, scheduler, or queue of its own, but may describe how to run several agents through an external orchestrator such as Orca.
 - Refreshed against `mattpocock/skills` `49dd158`: interviews now ask the decision frontier in numbered rounds with recommended answers, from one shared `grill-me/references/interview-rounds.md`.
