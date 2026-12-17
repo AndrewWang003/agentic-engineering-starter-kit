@@ -13,7 +13,7 @@ Run the tool from the AES kit clone, on the commit the user wants to adopt. It r
 
 1. In the project, start from a clean Git worktree on a new branch.
 2. Plan, read only: `python3 <kit>/tools/aes-upgrade.py plan <project>`. If the project has no manifest and `AGENTIC_ENGINEERING.md` records an AES commit, the plan says so; rerun with `--from <that commit>` so files identical to that version count as unchanged. Add `--hooks` only if the user wants the enforcement hooks and they are not installed yet.
-3. Show the user the plan in short: counts per group, every file under "Needs the user's decision" and "No longer in AES", and the project-file suggestions. Mention that installing hooks blocks edits outside an active task.
+3. Show the user the plan in short: counts per group, every file under "Needs the user's decision" and "No longer in AES", every line under "Warnings", and the project-file suggestions. The warnings say when `.gitignore` hides paths the upgrade writes, how many tasks the hooks would block for lacking `Allowed files` or a `Done command`, and which new `.github/` files are visible on GitHub.
 4. After the user approves, run the `apply` command the plan prints, with the same plan id and flags. It refuses if anything changed since the plan.
 5. For each file waiting for a decision, show `git diff --no-index <project>/<path> <kit>/<path>` in short and let the user choose:
    - `python3 <kit>/tools/aes-upgrade.py keep <project> <path>`: keep the project's version; asked again only if AES changes it later.
@@ -22,7 +22,7 @@ Run the tool from the AES kit clone, on the commit the user wants to adopt. It r
 6. Apply approved project-file suggestions by hand, adding only, as `references/onboarding.md` describes (for example the `## Precedence` section of `AGENTS.md`).
 7. Add an entry under `## Upgrade Record` in `AGENTIC_ENGINEERING.md`: date, AES commit, and the paths added, updated, kept, and taken. Commit only with the user's approval.
 
-Running `plan` and `apply` again changes nothing. The tool never deletes a file.
+`apply` and every later `plan` list the manual items still open. Running `plan` and `apply` again changes nothing. The tool never deletes a file.
 
 ## Tasks In An Older Format
 

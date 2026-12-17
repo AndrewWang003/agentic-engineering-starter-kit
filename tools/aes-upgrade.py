@@ -232,6 +232,83 @@ def build(dest, opts):
             "id": plan_id, "hooks_on": hooks_on}
 
 
+def task_fields(text):
+    """Return (has Allowed files, has Done command), read the same way the hooks read them."""
+    allowed, done, inlist, seen = False, False, False, False
+    for line in text.splitlines():
+        if line.startswith("- Allowed files"):
+            inlist = True
+            continue
+        if inlist:
+            m = re.match(r"^\s+- (.*)$", line)
+            if m:
+                v = m.group(1).replace("`", "").strip()
+                if v and not v.startswith("Status:"):
+                    allowed = True
+                continue
+            inlist = False
+        if line.startswith("- Done command") and not seen:
+            seen = True
+            i = line.find("): ")
+            if i >= 0:
+                v = line[i + 3:].strip()
+                v = v[1:] if v.startswith("`") else v
+                v = v[:-1] if v.endswith("`") else v
+                done = bool(v) and not v.startswith("Status:")
+    return allowed, done
+
+
+def task_contracts(dest):
+    """Task contracts the hooks could make active: tasks/*.md and tasks/*/TASK.md."""
+    root = os.path.join(dest, "tasks")
+    out = []
+    if not os.path.isdir(root):
+        return out
+    for name in sorted(os.listdir(root)):
+        full = os.path.join(root, name)
+        if os.path.isdir(full) and os.path.isfile(os.path.join(full, "TASK.md")):
+            out.append(os.path.join("tasks", name, "TASK.md"))
+        elif (os.path.isfile(full) and name.endswith(".md") and not name.endswith("NOT-DONE.md")
+              and name.upper() != "README.MD"):
+            out.append(os.path.join("tasks", name))
+    return out
+
+
+def ignored_paths(dest, paths):
+    if not paths or git("rev-parse", "--is-inside-work-tree", cwd=dest, check=False) is None:
+        return []
+    out = git("check-ignore", "--", *paths, cwd=dest, check=False) or b""
+    return out.decode().splitlines()
+
+
+def warnings(dest, state):
+    out = []
+    written = [p for s, p, _, _, _ in state["items"] if s in ("add", "update", "link")]
+    if any(s == "settings" for s, _, _, _, _ in state["items"]):
+        written.append(".claude/settings.json")
+    written.append(MANIFEST)
+    hidden = ignored_paths(dest, written)
+    if hidden:
+        links = [p for p in hidden if p.startswith(".claude/skills/")]
+        rest = [p for p in hidden if not p.startswith(".claude/skills/")]
+        shown = rest + (["the .claude/skills links (%d)" % len(links)] if links else [])
+        out.append("The project's .gitignore hides %d of the paths apply writes, so they exist only in this "
+                   "checkout; other worktrees, clones and cloud sessions will not have them: %s."
+                   % (len(hidden), ", ".join(shown)))
+    if state["hooks_on"]:
+        tasks = task_contracts(dest)
+        missing = [t for t in tasks if not all(task_fields(open(os.path.join(dest, t), errors="replace").read()))]
+        if missing:
+            out.append("%d of %d tasks have no Allowed files or no Done command. Once the AES hooks are committed, "
+                       "every session, worktree and cloud session blocks source edits until the active task has both. "
+                       "First: %s." % (len(missing), len(tasks), ", ".join(missing[:3])))
+    github = [p for s, p, _, _, _ in state["items"] if s == "add" and p.startswith(".github/")]
+    if github:
+        out.append("%d new files under .github/ are visible to anyone who can see the repository on GitHub "
+                   "(issue and pull request forms): %s." % (len(github), ", ".join(github)))
+    return out
+
+
 def suggestions(dest, state):
     out = []
 
@@ -259,9 +336,19 @@ def suggestions(dest, state):
     if not state["hooks_on"]:
         out.append("Enforcement hooks are not installed. Rerun with --hooks to include them. Once installed, "
                    "edits outside an active task's Allowed files are blocked, so tasks need Allowed files and a done command.")
-    out.append("After apply, add an entry to the Upgrade Record in AGENTIC_ENGINEERING.md: date, AES commit "
-               + state["head"][:7] + ", and what was added, updated, kept, or taken.")
+    if not has("AGENTIC_ENGINEERING.md", state["head"][:7]):
+        out.append("Add an entry to the Upgrade Record in AGENTIC_ENGINEERING.md: date, AES commit "
+                   + state["head"][:7] + ", and what was added, updated, kept, or taken.")
     return out
+
+
+def print_suggestions(dest, state):
+    todo = suggestions(dest, state)
+    print("\nProject files, never written by this tool (still to do by hand):")
+    for t in todo:
+        print("  - " + t)
+    if not todo:
+        print("  - None.")
 
 
 def dirty_paths(dest, paths):
@@ -299,9 +386,12 @@ def show(state, dest, opts):
     same = sum(1 for i in items if i[0] == "same")
     kept = sum(1 for i in items if i[0] == "kept")
     print("\nAlready current: %d files. Kept as the project's own: %d files." % (same, kept))
-    print("\nProject files, never written by this tool (suggestions):")
-    for s in suggestions(dest, state):
-        print("  - " + s)
+    warn = warnings(dest, state)
+    if warn:
+        print("\nWarnings (read before approving):")
+        for w in warn:
+            print("  - " + w)
+    print_suggestions(dest, state)
     updates = [p for s, p, _, _, _ in items if s == "update"]
     blocked = dirty_paths(dest, updates) if updates else []
     if blocked:
@@ -366,6 +456,7 @@ def apply(dest, state, opts):
           % (done["add"], done["update"], done["link"], MANIFEST, state["head"][:7]))
     if asks:
         print("Still waiting for the user's decision (%d): %s" % (len(asks), ", ".join(asks)))
+    print_suggestions(dest, state)
 
 
 def decide(dest, state, paths, how):
