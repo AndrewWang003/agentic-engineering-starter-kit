@@ -37,7 +37,7 @@ Use this route when:
 
 - an existing repository already exists;
 - the user wants to use this Starter Kit with it;
-- the repository lacks sufficient project-level documentation or Codex working instructions.
+- this applies whether or not the repository already has its own agent instructions, such as `CLAUDE.md` or `AGENTS.md`.
 
 In this route:
 
