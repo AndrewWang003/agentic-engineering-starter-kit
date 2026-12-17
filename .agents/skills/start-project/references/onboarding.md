@@ -26,7 +26,7 @@ Project knowledge (domain facts, commands, code style, known pitfalls) stays as 
 
 - Source code, tests, build and dependency files, `.gitignore`, and CI configuration.
 - Existing memory, notes, and decision files, and Claude Code's own memory outside the repository.
-- Existing keys and hooks in `.claude/settings*.json`, and any existing skill, command, agent, or rule file. The AES hook entries are added only by `install-hooks.sh`, with approval.
+- Existing keys and hooks in `.claude/settings*.json`, existing files in `.claude/hooks/`, and any existing skill, command, agent, or rule file. AES hooks go only in `.claude/hooks/aes/`, and their entries are added only by `aes-install.sh`, with approval.
 - GitHub labels, remotes, and Projects.
 
 ## 4. Rules Per Path
@@ -36,10 +36,8 @@ Project knowledge (domain facts, commands, code style, known pitfalls) stays as 
 | `CLAUDE.md` | Keep every line. Add `@AGENTS.md` as the first line only if it is not already imported. Do not move its content. | Create with only `@AGENTS.md`. |
 | `AGENTS.md` | Keep every line. Append the `## Agentic Engineering System` and `## Precedence` sections from `templates/AGENTS.template.md`. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
 | `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md` | Leave it. If an equivalent document exists under another name, point to it from `AGENTS.md` instead of duplicating it. | Create from the template with facts from the inventory; mark unknowns as open. |
-| `AGENTIC_ENGINEERING.md` | Stop and ask; the project may already be onboarded. | Create from the template. |
-| `.agents/skills/`, `.agents/roles/`, `templates/` | Copy only files whose path is free. Report each collision and leave the existing file. | Copy the validated kit set. |
-| `.claude/skills/<name>` | Leave it and report the collision. | Add a relative symlink to `../../.agents/skills/<name>`. |
-| `.github/` issue and PR templates | Leave them; the kit copies stay in `templates/github/` for the user to adopt later. | Copy from `templates/github/`. |
+| `AGENTIC_ENGINEERING.md` | The project is already onboarded: stop and follow `references/upgrade.md`. | Create from the template. |
+| AES-owned files: `.agents/skills/`, `.agents/roles/`, `templates/`, `.claude/skills/<name>` links, `.github/` issue and PR templates | Run `tools/aes-upgrade.py plan` from the kit, as in `references/upgrade.md`. It adds only free paths and lists every collision for the user; existing files stay. | The same tool adds them. |
 | `tasks/` | Leave it. | Create with `.gitkeep`. |
 | `.claude/hooks/` and hook entries in `.claude/settings.json` | Follow `references/enforcement.md`. | Follow `references/enforcement.md`. |
 | `.github/workflows/aes-task-check.yml` | Leave it. | Offer it; copy only with separate approval. |
@@ -50,7 +48,7 @@ Show one table of every path with its action (`create`, `append`, `add line`, `s
 
 ## 6. Record And Verify
 
-Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date, source-kit commit, and the created, appended, and skipped paths.
+Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date, source-kit commit, and the created, appended, and skipped paths. The tool's `apply` step records `.agents/aes-manifest.txt`, which later upgrades rely on.
 
 Then verify and report:
 

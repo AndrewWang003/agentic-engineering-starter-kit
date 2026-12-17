@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # CI backstop for agents without Claude Code hooks (Codex, Gemini, people).
-# Usage: bash .claude/hooks/ci-check.sh tasks/<task-folder> <base-ref>
-# Fails if a changed file is outside the task's Allowed files, the task has NOT-DONE.md, or the done command fails.
+# Usage: bash .claude/hooks/aes/aes-ci-check.sh tasks/<task-folder or task.md> <base-ref>
+# Fails if the task contract is incomplete, a changed file is outside its Allowed files, the task is marked
+# NOT done, or the done command fails.
 . "$(dirname "$0")/aes-lib.sh"
-task="${1%/}"; base="$2"
-[ -n "$task" ] && [ -n "$base" ] || { echo "Usage: ci-check.sh tasks/<task-folder> <base-ref>" >&2; exit 1; }
-[ -f "$AES_ROOT/$task/TASK.md" ] || { echo "No TASK.md in $task." >&2; exit 1; }
+task="${1%/}"; task="${task#./}"; base="$2"
+[ -n "$task" ] && [ -n "$base" ] || { echo "Usage: aes-ci-check.sh tasks/<task-folder or task.md> <base-ref>" >&2; exit 1; }
+problem="$(aes_task_problem "$task")"
+[ -z "$problem" ] || { printf '%s\n' "$problem" >&2; exit 1; }
 allowed="$(aes_allowed "$task")"
 done_cmd="$(aes_done_cmd "$task")"
-[ -n "$allowed" ] || { echo "$task/TASK.md lists no Allowed files." >&2; exit 1; }
-[ -n "$done_cmd" ] || { echo "$task/TASK.md has no done command." >&2; exit 1; }
 
 status=0
-[ ! -f "$AES_ROOT/$task/NOT-DONE.md" ] || { echo "$task/NOT-DONE.md exists: an agent stopped without finishing this task."; status=1; }
+nd="$(aes_not_done_file "$task")"
+[ ! -f "$AES_ROOT/$nd" ] || { echo "$nd exists: an agent stopped without finishing this task."; status=1; }
 changed="$(git -C "$AES_ROOT" diff --name-only "$base"...HEAD)" || { echo "Cannot diff against $base." >&2; exit 1; }
 outside="$(printf '%s\n' "$changed" | while IFS= read -r f; do
   [ -z "$f" ] || aes_path_allowed "$f" "$task" "$allowed" || echo "$f"

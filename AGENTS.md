@@ -8,7 +8,7 @@ These instructions apply to the Codex Engineering Starter Kit repository, which 
 - Keep the kit lightweight and understandable.
 - Prefer simple Markdown and small scripts over frameworks.
 - Avoid adding infrastructure without clear evidence.
-- Keep this kit to Markdown rules, templates, role files, Skills, and the small enforcement hooks in `templates/claude/hooks/`. It may describe how to run several agents through an external orchestrator such as Orca, but it must not contain its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
+- Keep this kit to Markdown rules, templates, role files, Skills, the small enforcement hooks in `templates/claude/hooks/aes/`, and the upgrade tool `tools/aes-upgrade.py`. It may describe how to run several agents through an external orchestrator such as Orca, but it must not contain its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
 - Maintain clear terminology: project foundation, task contract, task review.
 - Run relevant checks before declaring completion.
 - Report assumptions and unverified work.
@@ -61,7 +61,7 @@ For medium and large tasks, `start-task` loads the detailed controls for source 
 Ask before:
 
 - adding a dependency;
-- adding scripts or automation beyond the enforcement hooks in `templates/claude/hooks/`, or giving those hooks new powers;
+- adding scripts or automation beyond the enforcement hooks in `templates/claude/hooks/aes/` and `tools/aes-upgrade.py`, or giving either new powers;
 - changing the three-workflow structure;
 - introducing a new Skill;
 - deleting user-created project material;

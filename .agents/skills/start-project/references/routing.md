@@ -43,6 +43,7 @@ In this route:
 
 - do not treat the repository as a new project;
 - do not redesign or reorganize the repository;
-- read `references/onboarding.md` and follow it: inventory first, keep every existing instruction and memory file, propose every path change, and write only what the user approves.
+- read `references/onboarding.md` and follow it: inventory first, keep every existing instruction and memory file, propose every path change, and write only what the user approves;
+- if the project already has `AGENTIC_ENGINEERING.md` or `.agents/aes-manifest.txt`, it is already onboarded: read `references/upgrade.md` instead.
 
 After onboarding, recommend `start-task` for the actual requested change.
