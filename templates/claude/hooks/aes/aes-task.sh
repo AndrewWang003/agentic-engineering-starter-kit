@@ -5,12 +5,13 @@
 #   bash .claude/hooks/aes/aes-task.sh approve tasks/T012-login.md   # the user, in a terminal: approve + set
 #   bash .claude/hooks/aes/aes-task.sh approve tasks/T012 tasks/T013 # the user: approve several with one yes; sets none
 #   bash .claude/hooks/aes/aes-task.sh set tasks/2026-12-17-login    # set a task that approve has approved
+#   bash .claude/hooks/aes/aes-task.sh pause "asked the dispatcher whether src/api.ts may change"   # next stop only
 #   bash .claude/hooks/aes/aes-task.sh show
 #   bash .claude/hooks/aes/aes-task.sh clear
 . "$(dirname "$0")/aes-lib.sh"
 g="$(aes_git_dir)" || { echo "Not a Git repository." >&2; exit 1; }
 [ -n "$g" ] || { echo "Not a Git repository." >&2; exit 1; }
-usage="Usage: aes-task.sh check|set tasks/<task-folder or task.md> | approve tasks/<task> [tasks/<task> ...] | show | clear"
+usage="Usage: aes-task.sh check|set tasks/<task-folder or task.md> | approve tasks/<task> [tasks/<task> ...] | pause \"<reason>\" | show | clear"
 t="${2%/}"; t="${t#./}"
 
 need_task() { [ -n "$t" ] || { echo "$usage" >&2; exit 1; }; }
@@ -104,10 +105,20 @@ case "$1" in
     echo "$t" >"$g/aes-active-task"
     echo "Active task: $t. Edits are now limited to its Allowed files."
     ;;
+  pause)
+    # One-shot: the next Stop skips the done command, for a worker that ends its turn to wait for an answer.
+    shift; reason="$(printf '%s' "$*" | tr '\n\t\r' '   ')"
+    cur="$(aes_active_task)"
+    [ -n "$cur" ] || { echo "Not paused. There is no active task in this worktree." >&2; exit 1; }
+    [ -n "$(printf '%s' "$reason" | tr -d '[:space:]')" ] || {
+      echo "Not paused. Give the reason, for example: aes-task.sh pause \"asked the dispatcher whether src/api.ts may change\"" >&2; exit 1; }
+    printf '%s\n' "$reason" >"$g/aes-pause"
+    echo "Paused $cur for your next stop only: it skips the done command and tells the user the task is paused, not done. Changes outside the Allowed files still block."
+    ;;
   show)
     cur="$(aes_active_task)"; echo "${cur:-No active task.}"
     [ -f "$g/aes-last-done" ] && echo "Last done command: $(cat "$g/aes-last-done")"
     ;;
-  clear) rm -f "$g/aes-active-task" "$g/aes-last-done"; echo "No active task." ;;
+  clear) rm -f "$g/aes-active-task" "$g/aes-last-done" "$g/aes-pause"; echo "No active task." ;;
   *) echo "$usage" >&2; exit 1 ;;
 esac

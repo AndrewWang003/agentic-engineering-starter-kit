@@ -4,14 +4,15 @@
 
 The kit is a file-based, portable workflow for starting projects, contracting and implementing tasks, and reviewing them with evidence. It keeps three core workflows (`start-project`, `start-task`, `review-task`) plus optional requirement-entry, QA-planning, and visual-explanation Skills. Claude Code hooks enforce each task's Allowed files and done command, `tools/aes-upgrade.py` upgrades managed projects, and `.agents/roles/` describes how to run several agents through an external orchestrator such as Orca.
 
-`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is implemented on branch `orca-parallel-readiness` and awaits user acceptance.
+`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is merged (pull request #11, 2026-12-18); its task record still awaits user acceptance. Task `2026-12-17-orca-worker-handoff` is merged (pull request #12, 2026-12-18) at the user's request before the user ran the acceptance checks; its task record still awaits user acceptance.
 
 ## Completed Work
 
 - Core kit: project, task, review, and development templates; requirement-entry, QA-planning, and `show-me` Skills; source-evidence intake, risk-and-delivery gate, Git checkpoints, tool-and-observability readiness, and acceptance authority (task records in `tasks/2026-09-*` and `tasks/2026-10-15-*`).
 - Portable source kit: managed-project manifest, local Skills as the source of truth, and the project-factory regression scenario.
 - Pull requests #1 to #10 (2026-12): Claude Code loading files; external-orchestrator scope rule; Allowed files and done command in task contracts; `ARCHITECTURE.md` and GitHub templates; role files; on-demand references to cut context; safe onboarding of existing projects; enforcement hooks; the upgrade route; and task usability (`check`, `approve`, small task template). See `CHANGELOG.md`.
-- Orca parallel readiness (this branch): `set` requires recorded approval, `approve` takes several tasks, roles match what the hooks allow, roles map to Orca, and a Model Routing table template.
+- Orca parallel readiness (pull request #11): `set` requires recorded approval, `approve` takes several tasks, roles match what the hooks allow, roles map to Orca, and a Model Routing table template.
+- Orca worker handoff (branch `orca-worker-handoff`, on top of parallel readiness): one-shot `pause` so a worker waiting for an answer is recorded as paused, not failed; roles say a scope change continues in a new session in the same worktree.
 
 ## Key Decisions
 
@@ -43,9 +44,11 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 
 ## Test Results
 
-- `bash examples/regression-tests/enforcement-hooks-test.sh`: all checks pass on branch `orca-parallel-readiness` (2026-12-17).
+- `bash examples/regression-tests/enforcement-hooks-test.sh`: all checks pass on branch `orca-worker-handoff`, which contains #11 (126 checks, 2026-12-17).
 - `bash examples/regression-tests/aes-upgrade-test.sh`: all checks pass on the same branch.
 - Older per-task validation evidence lives in each task's `REVIEW.md`.
+
+- Orca worker handoff: `enforcement-hooks-test.sh` (including new approval, worktree self-activation, and pause checks) and `aes-upgrade-test.sh` pass.
 
 ## Known Issues
 
@@ -56,7 +59,8 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 
 ## Next Steps
 
-- User: review and accept `2026-12-17-orca-parallel-readiness`, then decide on push and a pull request.
+- User: accept, or accept with limitations, `2026-12-17-orca-parallel-readiness` (merged in #11).
+- User: run the acceptance checks in `tasks/2026-12-17-orca-worker-handoff/REVIEW.md` (regression script, role wording, the two behaviour changes), then accept, accept with limitations, or send back `2026-12-17-orca-worker-handoff`; it is already merged in #12.
 - User: accept, or accept with limitations, the four pending task records.
 - Try one small multi-worker Orca Run in a managed project and record what breaks.
 - Consider archiving `development log.md` after user approval.
