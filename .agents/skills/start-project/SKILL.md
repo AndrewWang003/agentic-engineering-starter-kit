@@ -17,98 +17,23 @@ Do not create files until discovery is sufficient, the user has approved the pro
 
 ## Phase 0: Route The Request
 
-Before detailed discovery, classify the user's situation.
+Before detailed discovery, classify the request: does a repository already represent the project, is the user defining the whole project or changing something inside it, do they want to adopt this kit in an existing repository, and is a destination already identified? Route without questions when the answer is evident; otherwise ask at most two focused questions.
 
-Determine whether the request is:
+- `Route A: New project`: no repository exists for the idea, or the destination is empty or not yet created. Continue with discovery below.
+- `Route B: Existing project change`: a repository already represents the project and the user wants a feature, fix, refactor, investigation, migration, or release inside it. Stop `start-project` and recommend `start-task`. Do not create a new or nested project foundation.
+- `Route C: Existing project onboarding`: a repository exists and the user wants to adopt this kit. Propose a minimal foundation, with approval before writing, then recommend `start-task`.
 
-- `Route A: New project`
-- `Route B: Existing project change`
-- `Route C: Existing project onboarding`
-
-Keep this routing step short. Determine:
-
-- whether an existing repository already represents the software project;
-- whether the user is defining the whole project or changing something inside it;
-- whether the user wants to initialize project-level Codex instructions for an existing repository;
-- whether a destination path or repository has already been identified.
-
-If the route is evident from the user request and repository context, route without unnecessary questions.
-
-If uncertain, ask no more than two focused clarification questions before routing.
-
-### Route A: New Project
-
-Use this route when:
-
-- no existing repository or project exists for the idea;
-- the user is creating a new application, plugin, tool, or system;
-- the destination is empty or has not yet been created.
-
-Then continue with the normal project discovery and initialization workflow below.
-
-### Route B: Existing Project Change
-
-Use this route when:
-
-- an existing repository already represents the software project;
-- the user wants to add, change, investigate, fix, or improve something inside it;
-- the requested work is a feature, bug fix, refactor, algorithm improvement, migration, or release.
-
-In this route:
-
-- do not create a new project;
-- do not create a nested project foundation;
-- do not create a separate planning repository by default;
-- stop the `start-project` workflow;
-- explain briefly why the request belongs to `start-task`;
-- recommend switching to the `start-task` skill.
-
-Do not continue detailed task discovery inside `start-project`.
-
-### Route C: Existing Project Onboarding
-
-Use this route when:
-
-- an existing repository already exists;
-- the user wants to use this Starter Kit with it;
-- the repository lacks sufficient project-level documentation or Codex working instructions.
-
-In this route:
-
-- do not treat the repository as a new project;
-- do not redesign or reorganize the repository;
-- inspect only what is needed to propose a lightweight onboarding;
-- propose a minimal `PROJECT.md`, if missing;
-- propose a minimal `AGENTS.md`, if missing;
-- identify basic development and test commands when they are obvious;
-- propose a `tasks/` directory, if useful;
-- require user approval before writing files.
-
-After onboarding, recommend `start-task` for the actual requested change.
+For Route B or Route C, or when the route is unclear, read `references/routing.md` before acting.
 
 ## Phase 1: Begin Project Discovery
 
-When invoked, clearly state that project discovery is starting.
-
-Also state that no files will be created until:
-
-- enough information has been collected;
-- the user approves the project summary;
-- the destination path is confirmed.
+When invoked, state that project discovery is starting and that no files will be created until enough information is collected, the user approves the project summary, and the destination is confirmed.
 
 If `to-spec` already produced a Project Definition Draft, verify and reuse it. Do not repeat questions that `grill-me` or `grill-mode` already resolved.
 
 ## Ask About
 
-Ask only for information needed to begin:
-
-- problem;
-- intended user;
-- first version;
-- main inputs and outputs;
-- important constraints;
-- non-goals;
-- success criteria.
+Ask only for information needed to begin: problem, intended user, first version, main inputs and outputs, important constraints, non-goals, and success criteria.
 
 Do not ask all questions as one large questionnaire. Use a guided conversation with small groups of questions.
 
@@ -120,61 +45,13 @@ Do not ask all questions as one large questionnaire. Use a guided conversation w
 - Record hard-to-reverse decisions under `Confirmed Decisions`; do not create extra decision documents by default.
 - Do not turn reversible implementation details into approval gates.
 
-## Demo Decision
+## Discovery Controls
 
-Mention a Demo only when a visual or interactive prototype could materially reduce uncertainty or expensive rework. Typical signals are unclear interaction, competing product directions, costly backend implementation, or a need for the user to experience the flow before committing to it.
-
-When those signals exist, recommend whether to make a Demo and ask the user to decide. Record:
-
-- the question the Demo should answer;
-- whether it is visual, interactive, or a technical spike;
-- whether it uses fake, sample, or real data;
-- whether it is throwaway or an approved production seed;
-- what is deliberately not implemented.
-
-Do not create a Demo without approval, present one as a finished product, or let throwaway code silently become production code. Skip the question when a Demo would not change a consequential decision.
-
-## Tool And Observability Readiness
-
-Before initialization, identify the minimum capabilities needed to build and verify the first version:
-
-- install, development, test, build, and launch commands when known;
-- the stable interface through which behaviour will be observed, such as browser, desktop app, API, CLI, generated artifact, or data output;
-- required fixtures, sample files, test accounts, credentials, devices, or external services;
-- whether Codex can execute the project and observe the real result rather than only edit files;
-- relevant Skills already available and any missing capability worth recommending.
-
-Recommend Skills by capability and only when relevant to the selected project and test interface. If a useful Skill is unavailable, mention the gap and suggest discovery or installation; do not install a Skill or plugin without user approval. Record behaviour that cannot be exercised or observed as unverified.
-
-## Classification
-
-Separate information into:
-
-- `Confirmed`
-- `Assumed`
-- `Working hypotheses`
-- `Open`
-- `Deferred`
-
-Evidence rules:
-
-- Repository behaviour directly observed in code, data, or commands may be `Confirmed`.
-- A possible root cause must be a `Working hypothesis`.
-- Words such as "likely cause", "suspected failure source", or "probably caused by" must not appear under `Confirmed`.
-- Do not recommend implementation changes before working hypotheses are investigated.
+Before asking about tools, a Demo, or how to classify findings, read `references/discovery.md`. It covers the Demo decision, tool and observability readiness, and the `Confirmed` / `Assumed` / `Working hypotheses` / `Open` / `Deferred` evidence rules.
 
 ## Phase 2: Control Discovery Length
 
-Do not ask questions indefinitely.
-
-Stop when:
-
-- the project purpose is understandable;
-- the first delivery scope is clear;
-- the main input and output are known;
-- major constraints and non-goals are recorded;
-- the project can be evaluated;
-- remaining unknowns do not prevent work from beginning.
+Stop asking when the purpose is understandable, the first delivery scope is clear, the main input and output are known, major constraints and non-goals are recorded, the project can be evaluated, and remaining unknowns do not prevent work from beginning.
 
 Do not design the entire future product.
 

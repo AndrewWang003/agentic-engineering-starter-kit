@@ -65,3 +65,15 @@ When commits are authorized, close each slice in this order:
 5. Continue to the next slice only after the checkpoint state is clear.
 
 Do not commit after every edit, commit a failing or partial slice as complete, mix pre-existing user changes into the checkpoint, or infer commit authorization from permission to edit. If overlapping changes cannot be separated safely, stop and ask instead of creating a misleading recovery point. When commits are not authorized or Git is unavailable, record the verified-but-uncommitted slice honestly.
+
+
+## Workspace Hygiene
+
+Use at the start of medium or large work, before committing, and at task or release completion.
+
+- Inspect `git status --short --ignored` and identify pre-existing changes, untracked files, and rebuildable output.
+- Keep temporary scripts, scratch files, downloaded artifacts, and ad-hoc debugging output outside the repository. Do not leave them in the project root, source tree, or test tree.
+- Keep dependencies, build output, coverage, test reports, screenshots, editor metadata, and system metadata out of version control through `.gitignore`.
+- Preserve durable evidence only in a deliberate project location such as `docs/` or `tasks/evidence/`, with enough context to explain its purpose. Do not treat routine test output as durable evidence.
+- Before committing, inspect every untracked file that would be added and remove or relocate temporary material. Do not delete user-created, contractual, architectural, fixture, or unknown files without approval.
+- At task or release completion, identify rebuildable output that can be safely cleaned. Perform cleanup only with explicit approval when it deletes material from the workspace.
