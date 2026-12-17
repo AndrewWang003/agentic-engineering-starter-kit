@@ -17,8 +17,8 @@ The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/ho
   - ``- Allowed files (...):`` followed by indented `` - `path/or/glob` `` lines
   - ``- Done command (...): `the command` `` with the command in backticks
 - `bash .claude/hooks/aes/aes-task.sh check <task>` validates a task and sets nothing. On a problem it lists the near-miss lines with their numbers.
-- `bash .claude/hooks/aes/aes-task.sh approve <task>` is the user's step, run in their own terminal: it refuses without a terminal or while `Acceptance authority` or `Checkpoint commits` is undecided, asks for `yes`, updates the approval fields with who approved and when, and sets the active task. Agents never run it.
-- `bash .claude/hooks/aes/aes-task.sh set <task>` sets an already approved task. It refuses a task without an `Allowed files` list or a `Done command` and says what to add. `show` prints the active task and the last done command result. If such a task is active anyway, every edit outside the task's own file is blocked: the hooks fail closed.
+- `bash .claude/hooks/aes/aes-task.sh approve <task> [<task> ...]` is the user's step, run in their own terminal: it refuses without a terminal or while `Acceptance authority` or `Checkpoint commits` is undecided in any listed task, asks for one `yes`, and updates every listed task's approval fields with who approved and when. Given one task it also sets that task as active; given several it sets none. Agents never run it.
+- `bash .claude/hooks/aes/aes-task.sh set <task>` sets a task that `approve` has approved. It refuses a task without an `Allowed files` list or a `Done command` and says what to add, and a task without the `- Execution: Authorized by ... (aes-task.sh approve)` line that only `approve` writes. An approval stated in chat or written by hand does not count; the user runs `approve`. `check` reports whether that line is present. `show` prints the active task and the last done command result. If such a task is active anyway, every edit outside the task's own file is blocked: the hooks fail closed.
 - The scope is frozen per session. If the task's Allowed files or done command change, edits are blocked until the user starts a new session.
 - Only the user can turn the hooks off, by starting Claude Code with `AES_HOOKS=off`.
 
@@ -26,11 +26,13 @@ The hooks live in `templates/claude/hooks/aes/` and are installed in `.claude/ho
 
 - The active task is stored inside each worktree's own Git folder, so every worktree has its own task, or none. Setting a task in one worktree changes nothing in another; a new worktree starts with no active task.
 - The hooks run from the worktree's own `.claude/hooks/aes/` and `.claude/settings.json`. Commit both so every branch and worktree has them. If `.claude/` is ignored by Git, the hooks exist only in the checkout where they were installed.
+- To hand approved tasks to parallel workers (for example through Orca), the user approves them together with `approve`, commits the task files on the base branch, and only then are the worktrees created. Each worker runs `set <its task>` in its own worktree. A task approved after its worktree was created is not on that branch, so `set` refuses it there.
 - If worktrees are created inside the project folder (for example `.claude/worktrees/`), add that folder to `.gitignore`; otherwise the main checkout's `Stop` hook counts a new worktree as a changed file outside the task.
 
 Known limits:
 
 - Edits made through shell commands are not intercepted. The `Stop` hook and CI still catch them.
+- The approval line is plain text. `set` stops an agent that starts a task by mistake or by following a hint; it cannot stop one that deliberately writes a forged line, which then shows in the diff that review and CI read.
 - Files outside the project folder, including Claude Code's own memory, are not checked.
 - Outside a Git repository, the hooks do nothing and say so at session start.
 

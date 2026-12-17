@@ -20,7 +20,7 @@ esac
 task="$(aes_active_task)"
 if [ -z "$task" ]; then
   case "$rel" in tasks/* | DEVELOPMENT.md) exit 0 ;; esac
-  echo "AES: blocked edit to $rel. There is no active task, so only tasks/ and DEVELOPMENT.md may change. Use the start-task Skill; once the user approves execution, run: bash .claude/hooks/aes/aes-task.sh set tasks/<task-folder or task.md>" >&2
+  echo "AES: blocked edit to $rel. There is no active task, so only tasks/ and DEVELOPMENT.md may change. Use the start-task Skill; the user approves it by running aes-task.sh approve in their own terminal; for a task they already approved (for example one handed to you in a worktree), run: bash .claude/hooks/aes/aes-task.sh set tasks/<task-folder or task.md>" >&2
   exit 2
 fi
 

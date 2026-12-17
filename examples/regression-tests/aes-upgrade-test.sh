@@ -68,6 +68,7 @@ printf '%s' "$out" | grep -q "ARCHITECTURE.md is missing"; check "plan suggests 
 printf '%s' "$out" | grep -q "^  .claude/hooks/session-start.sh"; check "the project's own hook is not in the plan" 1 $?
 printf '%s' "$out" | grep -q ".gitignore hides .* the .claude/skills links"; check "warns that .gitignore hides the skill links" 0 $?
 printf '%s' "$out" | grep -q "1 of 2 tasks have no Allowed files or no Done command"; check "warns how many tasks the hooks would block, not counting review files" 0 $?
+printf '%s' "$out" | grep -q "1 of 2 tasks have Allowed files and a Done command but no approval recorded"; check "warns how many complete tasks set would refuse for lacking approval" 0 $?
 printf '%s' "$out" | grep -q "under .github/ are visible.*ISSUE_TEMPLATE"; check "flags new .github files as visible on GitHub" 0 $?
 
 up apply "$p" --plan 000000000000 --from 1e3a3e0 --hooks >/dev/null 2>&1; check "apply with a stale plan id is refused" 1 $?
@@ -141,6 +142,7 @@ git add -A && git commit -qm base
 out="$(up plan "$f")"
 in_group "$out" "Will add" ".agents/skills/start-task/SKILL.md"; check "fresh project: AES files will be added" 0 $?
 printf '%s' "$out" | grep -q "tasks have no Allowed files"; check "fresh project without --hooks: no task warning" 1 $?
+printf '%s' "$out" | grep -q "no approval recorded"; check "fresh project without --hooks: no approval warning" 1 $?
 printf '%s' "$out" | grep -q ".gitignore hides"; check "no .gitignore: no hidden-paths warning" 1 $?
 printf '%s' "$out" | grep -q "Enforcement hooks are not installed"; check "fresh project: hooks are only suggested" 0 $?
 id="$(plan_id "$f")"; up apply "$f" --plan "$id" >/dev/null

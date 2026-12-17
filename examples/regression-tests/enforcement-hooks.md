@@ -18,7 +18,9 @@ Run `bash examples/regression-tests/enforcement-hooks-test.sh` from the source-k
 - A passing done command blocks one stop to tell the agent and lets the next stop through; after two such blocks in a session it only tells the user. `show` reports the last result.
 - Prose lines such as `- Done command is decided later` or an unquoted `- Done command: npm test` are not read as the fields; `check` says no correctly formatted line was found and lists them with line numbers, and finds the real lines after them. `check` sets nothing.
 - `approve` is refused without a terminal and while a choice is undecided; typing anything but `yes` approves nothing; typing `yes` in a terminal updates every approval field, records who and when (adding an `## Approval` section to a task that has none), and sets the active task.
-- A new worktree starts with no active task; the main checkout keeps its own.
+- `set` refuses a task until `approve` has written its approval line; an approval line in any other form is refused too, and `check` reports whether the line is present. A task approved by `approve` can be set.
+- `approve` with several tasks takes one `yes`, records approval in each, and sets no active task; if any listed task is incomplete, none is approved.
+- A new worktree starts with no active task; the main checkout keeps its own. A worker in that worktree can set an approved task committed on its branch and then edit that task's Allowed files.
 
 ## Failure Result
 

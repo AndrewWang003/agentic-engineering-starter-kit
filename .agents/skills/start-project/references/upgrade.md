@@ -13,7 +13,7 @@ Run the tool from the AES kit clone, on the commit the user wants to adopt. It r
 
 1. In the project, start from a clean Git worktree on a new branch.
 2. Plan, read only: `python3 <kit>/tools/aes-upgrade.py plan <project>`. If the project has no manifest and `AGENTIC_ENGINEERING.md` records an AES commit, the plan says so; rerun with `--from <that commit>` so files identical to that version count as unchanged. Add `--hooks` only if the user wants the enforcement hooks and they are not installed yet.
-3. Show the user the plan in short: counts per group, every file under "Needs the user's decision" and "No longer in AES", every line under "Warnings", and the project-file suggestions. The warnings say when `.gitignore` hides paths the upgrade writes, how many tasks the hooks would block for lacking `Allowed files` or a `Done command`, and which new `.github/` files are visible on GitHub.
+3. Show the user the plan in short: counts per group, every file under "Needs the user's decision" and "No longer in AES", every line under "Warnings", and the project-file suggestions. The warnings say when `.gitignore` hides paths the upgrade writes, how many tasks the hooks would block for lacking `Allowed files` or a `Done command`, how many complete tasks `aes-task.sh set` would refuse until the user approves them with `aes-task.sh approve`, and which new `.github/` files are visible on GitHub.
 4. After the user approves, run the `apply` command the plan prints, with the same plan id and flags. It refuses if anything changed since the plan.
 5. For each file waiting for a decision, show `git diff --no-index <project>/<path> <kit>/<path>` in short and let the user choose:
    - `python3 <kit>/tools/aes-upgrade.py keep <project> <path>`: keep the project's version; asked again only if AES changes it later.
@@ -26,4 +26,4 @@ Run the tool from the AES kit clone, on the commit the user wants to adopt. It r
 
 ## Tasks In An Older Format
 
-Older projects may keep tasks as single files such as `tasks/T012-login.md`. The hooks accept them. Leave existing tasks as they are; before a task becomes the active task, it needs an `Allowed files` list and a `Done command` in the format of `templates/TASK.template.md`, which the user approves. Until then, `aes-task.sh set` refuses it and says what to add.
+Older projects may keep tasks as single files such as `tasks/T012-login.md`. The hooks accept them. Leave existing tasks as they are; before a task becomes the active task, it needs an `Allowed files` list and a `Done command` in the format of `templates/TASK.template.md`, which the user approves. Until then, `aes-task.sh set` refuses it and says what to add. A task approved in chat before this upgrade also needs the user to run `aes-task.sh approve` once before `set` accepts it; a task that is already active keeps working.
