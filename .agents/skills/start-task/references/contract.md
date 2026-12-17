@@ -42,6 +42,7 @@ The task contract should state:
 
 - `Contract`: `Draft` or `Accepted`;
 - `Execution`: `Not authorized`, `Authorized`, `In progress`, or `Paused`;
+- `Approved`: who approved and when, written only by `aes-task.sh approve` when the hooks are installed; the agent never writes it, and updating `Execution` leaves it in place;
 - `Acceptance`: `Not submitted`, `Pending QA`, or `Accepted`;
 - `Acceptance authority`: `Agent` or `User`;
 - authorized slice or scope;

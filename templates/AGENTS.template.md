@@ -8,7 +8,7 @@ These instructions apply to this project, a managed Agentic Engineering SYS inst
 - Use this project's local `.agents/skills/` and `templates/` as the workflow source of truth; do not rely on machine-global Skills for matching work.
 - When an orchestrator assigns you a role, read `.agents/roles/<role>.md` and follow it with this file.
 - Adopt later source-kit changes only through an approved upgrade (`start-project` `references/upgrade.md`). Do not synchronize or overwrite workflow files automatically.
-- In Claude Code, `.claude/hooks/aes/` enforces the active task's Allowed files and done command. Do not edit, bypass, or disable the hooks; only the user may turn them off.
+- In Claude Code, `.claude/hooks/aes/` enforces the active task's Allowed files and done command. With no active task, only `tasks/`, `DEVELOPMENT.md`, and the project documents the hooks list may change; any other change, however small, needs an approved task. To stop and ask the user mid-task, write the question to the task's PAUSED note (see `start-task`). Do not edit, bypass, or disable the hooks; only the user may turn them off.
 
 ## Precedence
 

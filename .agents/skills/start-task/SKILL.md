@@ -17,7 +17,7 @@ Turn a meaningful project change into an approved task contract, then implement 
 2. When external artifacts affect the task, run the lightweight source-and-evidence intake: inventory and deduplicate sources, choose format-appropriate readers, preserve provenance, and separate extraction from interpretation, following `references/execution-controls.md`.
 3. Check tool and observability readiness: determine whether Codex can install, run, test, and observe the required behaviour, and identify relevant available or missing Skills.
 4. Decide whether the work is small, medium, or large and, when it changes execution controls, classify risk as `Low`, `Medium`, or `High`.
-5. For small, low-risk work, state assumptions and proceed if appropriate.
+5. For small, low-risk work, state assumptions and proceed if appropriate. When `.claude/hooks/aes/` exists, a change outside `tasks/`, `DEVELOPMENT.md`, and the project documents the hooks list still needs an approved task: write it from `templates/TASK-SMALL.template.md`.
 6. For medium or large work, align on unresolved high-impact decisions.
 7. Synthesize the agreed request and repository evidence into a concise specification.
 8. Split multi-step work into independently verifiable vertical slices and identify blockers.
@@ -73,9 +73,9 @@ When the work cannot be one small change, split it into vertical slices that eac
 
 - Treat the approved task contract as the definition of what to build.
 - Change only the files listed under `Allowed files`. If another file must change, stop and ask before editing it.
-- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal (several tasks may be listed for one `yes`), which records the approval and, for one task, sets the active task. Never run `approve` yourself or edit the approval fields to approved. When a coordinator hands you a task that is already approved on your branch, run `bash .claude/hooks/aes/aes-task.sh set <task>`; if it refuses, ask the coordinator instead of editing the task file. The hooks then enforce Allowed files and the done command.
+- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal (several tasks may be listed for one `yes`), which records the approval and, for one task, sets the active task. Never run `approve` yourself or write the `Approved` line; do keep `Execution` current (`In progress`, `Paused`), which leaves the approval in place. When a coordinator hands you a task that is already approved on your branch, run `bash .claude/hooks/aes/aes-task.sh set <task>`; if it refuses, ask the coordinator instead of editing the task file. The hooks then enforce Allowed files and the done command.
 - Do not reopen settled product decisions during implementation without new evidence.
-- Pause when a discovery requires a material contract change.
+- Pause when a discovery requires a material contract change. To stop and ask the user mid-task (this or any stop condition below), set `Execution: Paused`, write the question to the task's PAUSED note (`<task folder>/PAUSED.md`, or `<task>.PAUSED.md` beside a single-file task), and stop. The `Stop` hook then lets you stop without the done command passing and tells the user the task is paused. Once the user answers, remove the note (`rm <path>`) and continue. A task is never done while its PAUSED note exists.
 - If implementation uncovers a real bug owned by another task or accepted behaviour boundary, update that owning task contract or add a bounded addendum before treating the repair as accepted scope.
 - Run focused checks after each verifiable slice and the broader relevant checks at the end.
 - Run any security checks triggered by the task's risk profile and record checks that were not available.

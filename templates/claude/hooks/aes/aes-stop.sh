@@ -2,6 +2,8 @@
 # Stop hook: while the task has changes, block finishing until every new change is in scope and the done command passes.
 # After 3 blocked attempts in a row it stops blocking so it cannot loop forever, but records the task as NOT done:
 # it writes the task's NOT-DONE file (seen by the next session, review, and CI) and tells the user which check failed.
+# An agent that must stop to ask the user writes the task's PAUSED note first: the scope check still applies, but
+# the done command is skipped and nothing is recorded as NOT done; the user is told the task is paused and why.
 . "$(dirname "$0")/aes-lib.sh"
 aes_read_input
 aes_off && exit 0
@@ -11,6 +13,8 @@ task="$(aes_active_task)"
 
 dir="$(aes_state_dir)"
 nd="$(aes_not_done_file "$task")"
+pf="$(aes_pause_file "$task")"
+paused=""; [ -f "$AES_ROOT/$pf" ] && paused=1
 mkdir -p "$dir" 2>/dev/null
 [ "$(aes_json .stop_hook_active)" = "true" ] || echo 0 >"$dir/retries"
 
@@ -39,9 +43,11 @@ block() {
   exit 2
 }
 
-aes_check_frozen_scope "$dir" "$task" || block "$AES_SCOPE_CHANGED_MSG"
+# A changed scope is a reason to stop and ask, so a paused task may stop; its changes are still checked against
+# the scope this session started with.
+aes_check_frozen_scope "$dir" "$task" || [ -n "$paused" ] || block "$AES_SCOPE_CHANGED_MSG"
 
-allowed="$(aes_allowed "$task")"
+allowed="$(aes_frozen_allowed "$dir" "$task")"
 snapshot="$(aes_changed_snapshot)"
 # New changes: files whose content differs from when the session started. Only these are scope-checked,
 # so a file that was already dirty and untouched does not block.
@@ -67,7 +73,7 @@ EOF_ALL
 fi
 [ -n "$needs_check" ] || exit 0
 problem="$(aes_task_problem "$task")"
-[ -z "$problem" ] || block "The active task $task cannot be enforced yet. $problem"
+[ -z "$problem" ] || [ -n "$paused" ] || block "The active task $task cannot be enforced yet. $problem"
 state_now() { (git -C "$AES_ROOT" diff HEAD 2>/dev/null; aes_changed_snapshot) | cksum; }
 
 outside=""
@@ -79,6 +85,12 @@ done <<EOF_CHANGED
 $changed
 EOF_CHANGED
 [ -z "$outside" ] || block "These changed files are outside the Allowed files of $task. Revert them or ask the user to approve a scope change:" "$outside"
+
+if [ -n "$paused" ]; then
+  echo 0 >"$dir/retries"
+  printf '{"systemMessage": "AES: %s is paused, waiting for your answer: %s (see %s; the done command was not run)."}\n' "$task" "$(aes_pause_reason "$task" | sed 's/[\\"]/\\&/g')" "$pf"
+  exit 0
+fi
 
 done_cmd="$(aes_done_cmd "$task")"
 

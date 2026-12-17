@@ -48,6 +48,19 @@ finish() { local a; a="$(printf '{"session_id":"%s","stop_hook_active":false}' "
 
 check "no task: edit to src blocked" 2 "$(edit s1 "$repo/src/a.txt")"
 check "no task: edit to tasks allowed" 0 "$(edit s1 "$repo/tasks/t1/TASK.md")"
+# With no task, project documents written by the spec, interview, merge, and upgrade steps may change.
+check "no task: PROJECT.md allowed" 0 "$(edit s1 "$repo/PROJECT.md")"
+check "no task: ARCHITECTURE.md allowed" 0 "$(edit s1 "$repo/ARCHITECTURE.md")"
+check "no task: an ADR allowed" 0 "$(edit s1 "$repo/docs/adr/ADR-001-store.md")"
+check "no task: VER allowed" 0 "$(edit s1 "$repo/VER")"
+check "no task: CLAUDE.md still blocked" 2 "$(edit s1 "$repo/CLAUDE.md")"
+check "no task: the no-task list itself blocked" 2 "$(edit s1 "$repo/.claude/aes-no-task-files.txt")"
+printf '{"session_id":"s1x","tool_input":{"file_path":"%s"}}' "$repo/src/a.txt" | bash $h/aes-pre-tool-use.sh 2>&1 | grep -q "^- PROJECT.md$"; check "no task: the block lists the files that may change" 0 $?
+printf '# our own list\nNOTES.md   # meeting notes\n\n' >.claude/aes-no-task-files.txt
+check "no task: a project list replaces the built-in one" 0 "$(edit s1 "$repo/NOTES.md")"
+check "no task: files only in the built-in list are then blocked" 2 "$(edit s1 "$repo/PROJECT.md")"
+printf '{"session_id":"s1y","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "may change: NOTES.md"; check "no task: session start names the files that may change" 0 $?
+rm .claude/aes-no-task-files.txt
 check "outside project not checked" 0 "$(edit s1 /tmp/elsewhere.txt)"
 
 cat >tasks/t1/TASK.md <<'MD'
@@ -69,7 +82,7 @@ bash $h/aes-task.sh check tasks/t1 | grep -q "^Approval: not recorded"; check "c
 echo '- Execution: Authorized in chat' >>tasks/t1/TASK.md
 bash $h/aes-task.sh set tasks/t1 >/dev/null 2>&1; check "set: an approval line not written by approve is refused" 1 $?
 echo '- Execution: Authorized by t on 2026-12-17 00:00 UTC (aes-task.sh approve)' >>tasks/t1/TASK.md
-bash $h/aes-task.sh check tasks/t1 | grep -q "^Approval: Authorized by t on"; check "check: reports a recorded approval" 0 $?
+bash $h/aes-task.sh check tasks/t1 | grep -q "^Approval: by t on"; check "check: reports an approval in the older Execution-line format" 0 $?
 bash $h/aes-task.sh set tasks/t1 >/dev/null; check "set active task" 0 $?
 printf '{"session_id":"s2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "src/a.txt"; check "session start lists allowed files" 0 $?
 
@@ -80,6 +93,7 @@ check "DEVELOPMENT.md always allowed" 0 "$(edit s2 "$repo/DEVELOPMENT.md")"
 check "file outside scope blocked" 2 "$(edit s2 "$repo/src/b.txt")"
 check "memory file blocked" 2 "$(edit s2 "$repo/CLAUDE.md")"
 check "hook files blocked" 2 "$(edit s2 "$repo/.claude/settings.json")"
+check "with a task, project documents follow its Allowed files" 2 "$(edit s2 "$repo/PROJECT.md")"
 
 check "stop with no changes" 0 "$(stop s2 false)"
 echo bad >src/a.txt
@@ -191,7 +205,7 @@ check "flat task: its review file may be written" 0 "$(edit f3 "$repo/tasks/T012
 check "flat task: its review file by task id may be written" 0 "$(edit f3 "$repo/tasks/T012-review.md")"
 check "flat task: another task id's review file is blocked" 2 "$(edit f3 "$repo/tasks/T013-review.md")"
 printf '# review\n' >tasks/T012-review.md
-bash $h/aes-task.sh check tasks/T012-review.md 2>&1 | grep -q "is a review report or NOT-DONE record, not a task contract"; check "a review file is not a task" 0 $?
+bash $h/aes-task.sh check tasks/T012-review.md 2>&1 | grep -q "is a review report, NOT-DONE record, or PAUSED note, not a task contract"; check "a review file is not a task" 0 $?
 bash $h/aes-task.sh set tasks/T012-review.md >/dev/null 2>&1; check "a review file cannot be set as the task" 1 $?
 rm -f tasks/T012-review.md
 check "folder task: REVIEW.md may be written" 0 "$(echo tasks/t1 >"$(git rev-parse --absolute-git-dir)/aes-active-task"; edit u0 "$repo/tasks/t1/REVIEW.md")"
@@ -267,19 +281,28 @@ bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null >/dev/null 2>&1; ch
 bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null 2>&1 | grep -q "Agents must not run it"; check "approve: the refusal says it is the user's step" 0 $?
 check "approve: answering no approves nothing" 1 "$(approve_tty no tasks/T015-approve.md)"
 check "approve: typing yes in a terminal approves" 0 "$(approve_tty yes tasks/T015-approve.md)"
-grep -q "^- Contract: Approved$" tasks/T015-approve.md && grep -q "^- Execution: Authorized by t on .* UTC (aes-task.sh approve)$" tasks/T015-approve.md \
-  && grep -q "^Contract: Approved; Execution: Authorized; Acceptance: Not submitted$" tasks/T015-approve.md \
+grep -q "^- Contract: Accepted$" tasks/T015-approve.md && grep -q "^- Execution: Authorized$" tasks/T015-approve.md \
+  && grep -q "^- Approved: by t on .* UTC (aes-task.sh approve)$" tasks/T015-approve.md \
+  && grep -q "^Contract: Accepted; Execution: Authorized; Acceptance: Not submitted$" tasks/T015-approve.md \
   && grep -q "^- Next gate before implementation or continuation: None; execution approved$" tasks/T015-approve.md \
   && grep -q "^- Checkpoint commits: Not authorized$" tasks/T015-approve.md
 check "approve: updates every approval field and records who and when" 0 $?
 check "approve: sets the active task" 0 "$(is [ "$(bash $h/aes-task.sh show | head -n 1)" = "tasks/T015-approve.md" ])"
 bash $h/aes-task.sh clear >/dev/null
 bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null; check "set: accepts a task that approve approved" 0 $?
+# The agent records progress in Execution; the approval stays on its own line.
+sed 's/^- Execution: Authorized$/- Execution: In progress/' tasks/T015-approve.md >"$work/t15" && cat "$work/t15" >tasks/T015-approve.md
+bash $h/aes-task.sh clear >/dev/null
+bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null; check "set: still accepts the task after Execution moves to In progress" 0 $?
+sed 's/^- Execution: In progress$/- Execution: Paused/' tasks/T015-approve.md >"$work/t15" && cat "$work/t15" >tasks/T015-approve.md
+bash $h/aes-task.sh check tasks/T015-approve.md | grep -q "^Approval: by t on"; check "check: still reports the approval after Execution moves to Paused" 0 $?
+check "approve: approving again works" 0 "$(approve_tty yes tasks/T015-approve.md)"
+check "approve: approving again keeps one Approved line" 1 "$(grep -c "^- Approved:" tasks/T015-approve.md)"
 for n in 16 17 18; do
   printf '# T0%s\n\n- Allowed files (one path or glob per line below):\n  - `src/b.txt`\n- Done command (one command whose passing output proves the task is done): `true`\n' "$n" >tasks/T0$n-old.md
 done
 check "approve: an old task without approval fields gets an Approval section" 0 "$(approve_tty yes tasks/T016-old.md)"
-grep -q "^## Approval$" tasks/T016-old.md && grep -q "^- Execution: Authorized by t on" tasks/T016-old.md; check "approve: the Approval section records who and when" 0 $?
+grep -q "^## Approval$" tasks/T016-old.md && grep -q "^- Execution: Authorized$" tasks/T016-old.md && grep -q "^- Approved: by t on" tasks/T016-old.md; check "approve: the Approval section records who and when" 0 $?
 bash $h/aes-task.sh clear >/dev/null
 check "approve: batch refused when one task is incomplete" 1 "$(approve_tty yes tasks/T017-old.md tasks/nope.md)"
 check "approve: a refused batch approves none of its tasks" 1 "$(is grep -q "aes-task.sh approve" tasks/T017-old.md)"
@@ -289,6 +312,31 @@ check "approve: a batch sets no active task" 0 "$(is [ "$(bash $h/aes-task.sh sh
 bash $h/aes-task.sh set tasks/T018-old.md >/dev/null; check "set: accepts a task approved in a batch" 0 $?
 git checkout -q -- tasks 2>/dev/null; rm -f tasks/T014-prose.md tasks/T015-approve.md tasks/T016-old.md tasks/T017-old.md tasks/T018-old.md
 bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
+
+# Pausing to ask the user: the Stop hook lets the agent stop without the done command or a NOT-DONE record.
+start p1; echo bad >src/b.txt
+check "pause: without a PAUSED note, a failing done command blocks" 2 "$(stop p1 false)"
+check "pause: the task's PAUSED note may be written" 0 "$(edit p1 "$repo/tasks/T012-login.PAUSED.md")"
+printf '# Question\n\nShould login also cover "SSO"?\n' >tasks/T012-login.PAUSED.md
+out="$(printf '{"session_id":"p1","stop_hook_active":true}' | bash $h/aes-stop.sh 2>/dev/null)"; rc=$?
+check "pause: the agent may stop" 0 "$rc"
+printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "paused" in m and "Should login also cover \"SSO\"?" in m'; check "pause: tells the user why" 0 $?
+check "pause: no NOT-DONE record" 1 "$(is [ -f tasks/T012-login.NOT-DONE.md ])"
+echo x >NOTES.md
+check "pause: a change outside the Allowed files still blocks" 2 "$(stop p1 false)"
+git checkout -q NOTES.md
+printf '{"session_id":"p2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "PAUSED: .*Should login also cover"; check "pause: the next session is told" 0 $?
+bash $h/aes-task.sh check tasks/T012-login.PAUSED.md >/dev/null 2>&1; check "pause: a PAUSED note is not a task" 1 $?
+git add -A && git commit -qm paused
+bash $h/aes-ci-check.sh tasks/T012-login.md HEAD~1 >/dev/null 2>&1; check "ci: a paused task fails" 1 $?
+start p3; cp tasks/T012-login.md "$work/t12"
+sed 's/grep -q ok src\/b.txt/true/' "$work/t12" >tasks/T012-login.md
+check "pause: a scope change made while paused does not block stopping" 0 "$(stop p3 false)"
+rm tasks/T012-login.PAUSED.md
+check "scope change without a PAUSED note blocks stopping" 2 "$(stop p3 false)"
+cat "$work/t12" >tasks/T012-login.md
+check "pause: once removed, the failing done command blocks again" 2 "$(stop p1 false)"
+echo ok >src/b.txt
 
 # Worktrees: each one has its own active task.
 git add -A && git commit -qm flat && git worktree add -q "$work/wt" -b wt-branch

@@ -10,6 +10,7 @@ Status: Not yet defined
 
 - Contract: Draft
 - Execution: Not authorized
+- Approved: Not yet; only `aes-task.sh approve`, run by the user, fills this line
 - Acceptance: Not submitted
 - Acceptance authority: User | Agent
 - Checkpoint commits: Not authorized

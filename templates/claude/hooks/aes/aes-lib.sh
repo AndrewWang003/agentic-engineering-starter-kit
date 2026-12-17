@@ -44,9 +44,9 @@ aes_active_task() {
 }
 
 # The file holding the task contract, or nothing if it does not exist.
-# Review reports and NOT-DONE records sit beside tasks but are never task contracts.
+# Review reports, NOT-DONE records, and PAUSED notes sit beside tasks but are never task contracts.
 aes_not_a_task() {
-  case "$1" in *-review.md | *REVIEW.md | *NOT-DONE.md) return 0 ;; esac
+  case "$1" in *-review.md | *REVIEW.md | *NOT-DONE.md | *PAUSED.md) return 0 ;; esac
   return 1
 }
 
@@ -61,6 +61,24 @@ aes_task_file() {
 # Where the Stop hook records that a task is not done.
 aes_not_done_file() {
   case "$1" in *.md) printf '%s\n' "${1%.md}.NOT-DONE.md" ;; *) printf '%s\n' "$1/NOT-DONE.md" ;; esac
+}
+
+# Where the agent writes its question when it must stop and ask the user mid-task. While it exists the Stop hook
+# lets the agent stop without running the done command; the agent removes it once the user has answered.
+aes_pause_file() {
+  case "$1" in *.md) printf '%s\n' "${1%.md}.PAUSED.md" ;; *) printf '%s\n' "$1/PAUSED.md" ;; esac
+}
+
+# The first line of the PAUSED note that is not blank or a heading, shortened for a one-line message.
+aes_pause_reason() {
+  awk 'NF && !/^#/ { print substr($0, 1, 200); exit }' "$AES_ROOT/$(aes_pause_file "$1")" 2>/dev/null | tr -d '\000-\037'
+}
+
+# The approval that only aes-task.sh approve writes ("by <who> on <when> (aes-task.sh approve)"), or nothing.
+# Tasks approved before the separate Approved line existed carry it on their Execution line; both count.
+aes_approval() {
+  sed -n -E -e 's/^- Approved: (by .* \(aes-task\.sh approve\))$/\1/p' \
+    -e 's/^- Execution: Authorized (by .* \(aes-task\.sh approve\))$/\1/p' "$AES_ROOT/$1" 2>/dev/null | head -n 1
 }
 
 # The two contract lines the hooks read, exactly (see AES_CONTRACT_HELP). Other lines that merely start the
@@ -108,7 +126,7 @@ aes_task_problem() {
   local f miss what=""
   f="$(aes_task_file "$1")"
   if [ -z "$f" ]; then
-    aes_not_a_task "$1" && { printf '%s is a review report or NOT-DONE record, not a task contract.' "$1"; return 0; }
+    aes_not_a_task "$1" && { printf '%s is a review report, NOT-DONE record, or PAUSED note, not a task contract.' "$1"; return 0; }
     f="$1/TASK.md"
     case "$1" in *.md) f="$1" ;; esac
     printf 'The task contract %s does not exist.' "$f"
@@ -134,7 +152,7 @@ AES_CONTRACT_HELP='The hooks read exactly these two items (any section; first ma
 - Done command (one command whose passing output proves the task is done): `the command`
 Check a task with: bash .claude/hooks/aes/aes-task.sh check <task>'
 
-# The task's own files (contract, NOT-DONE record, review report) and DEVELOPMENT.md are always allowed.
+# The task's own files (contract, NOT-DONE record, PAUSED note, review report) and DEVELOPMENT.md are always allowed.
 # A single-file task tasks/T901-fix-x.md may write its review report as tasks/T901-fix-x-review.md or, by task id
 # (the file name up to its first "-"), as tasks/T901-review.md.
 aes_always_allowed() {
@@ -143,25 +161,53 @@ aes_always_allowed() {
     *.md)
       stem="${2%.md}"; dir=""; case "$stem" in */*) dir="${stem%/*}/" ;; esac
       id="${stem##*/}"; id="$dir${id%%-*}"
-      case "$1" in "$2" | "$stem.NOT-DONE.md" | "$stem-review.md" | "$id-review.md" | DEVELOPMENT.md) return 0 ;; esac ;;
+      case "$1" in "$2" | "$stem.NOT-DONE.md" | "$stem.PAUSED.md" | "$stem-review.md" | "$id-review.md" | DEVELOPMENT.md) return 0 ;; esac ;;
     *) case "$1" in "$2"/* | DEVELOPMENT.md) return 0 ;; esac ;;
   esac
   return 1
 }
 
-# aes_path_allowed <relative path> <task> <patterns, one per line>. A pattern's * also matches /.
-aes_path_allowed() {
-  local rel="$1" task="$2" p
-  aes_always_allowed "$rel" "$task" && return 0
+# aes_match <relative path> <patterns, one per line>. A pattern's * also matches /; a folder covers its files.
+aes_match() {
+  local rel="$1" p
   while IFS= read -r p; do
     [ -z "$p" ] && continue
     p="${p%/}"
     # shellcheck disable=SC2254
     case "$rel" in $p | $p/*) return 0 ;; esac
   done <<EOF_PATTERNS
-$3
+$2
 EOF_PATTERNS
   return 1
+}
+
+# aes_path_allowed <relative path> <task> <patterns, one per line>.
+aes_path_allowed() {
+  aes_always_allowed "$1" "$2" && return 0
+  aes_match "$1" "$3"
+}
+
+# Files that may change while no task is active, besides tasks/ and DEVELOPMENT.md: project documents that the
+# spec, interview, merge, and upgrade steps write. A project replaces this list with its own
+# .claude/aes-no-task-files.txt (one path or glob per line; # starts a comment). Source code always needs a task.
+AES_NO_TASK_FILES_DEFAULT='PROJECT.md
+ARCHITECTURE.md
+CONTEXT.md
+AGENTIC_ENGINEERING.md
+VER
+docs/adr/'
+
+aes_no_task_files() {
+  if [ -f "$AES_ROOT/.claude/aes-no-task-files.txt" ]; then
+    sed -e 's/#.*//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' "$AES_ROOT/.claude/aes-no-task-files.txt"
+  else
+    printf '%s\n' "$AES_NO_TASK_FILES_DEFAULT"
+  fi
+}
+
+aes_no_task_allowed() {
+  case "$1" in tasks/* | DEVELOPMENT.md) return 0 ;; esac
+  aes_match "$1" "$(aes_no_task_files)"
 }
 
 # Per-session state lives outside the repository.
@@ -206,6 +252,11 @@ aes_check_frozen_scope() {
     return 0
   fi
   [ "$(cat "$dir/scope")" = "$now" ]
+}
+
+# The Allowed files this session froze at its start (falls back to the task file if nothing was frozen).
+aes_frozen_allowed() {
+  if [ -f "$1/scope" ]; then tail -n +3 "$1/scope"; else aes_allowed "$2"; fi
 }
 
 # shellcheck disable=SC2034 # used by the hook scripts that source this file

@@ -4,10 +4,15 @@
 
 - Merges one approved pull request at a time.
 - Updates it from the latest main, reruns all tests, and merges only when
-  they pass.
-- Bumps `VER` and the version line in `DEVELOPMENT.md`, and updates
-  `DEVELOPMENT.md` for the merged task (status, next gate, known issues).
-  Dev workers leave that file alone so parallel pull requests do not
+  they pass. When `.claude/hooks/aes/` exists, resolves conflicts in the pull
+  request's worktree after `bash .claude/hooks/aes/aes-task.sh set <its task>`,
+  so the hooks allow that task's Allowed files. A conflict in any other file
+  goes to the user.
+- After the merge, on main with no active task, bumps `VER` and the version
+  line in `DEVELOPMENT.md`, and updates `DEVELOPMENT.md` for the merged task
+  (status, next gate, known issues). The hooks allow both files without a
+  task, and keeping them out of the pull request keeps its scope check clean.
+  Dev workers leave `DEVELOPMENT.md` alone so parallel pull requests do not
   conflict on it.
 - Checks that `ARCHITECTURE.md` was updated when module boundaries changed.
 - Resolves conflicts by type:

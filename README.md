@@ -228,9 +228,12 @@ Every medium or large task should record these state fields near the top:
 ```text
 Contract: Draft | Accepted
 Execution: Not authorized | Authorized | In progress | Paused
+Approved: by <who> on <when> (aes-task.sh approve)
 Acceptance: Not submitted | Pending QA | Accepted
 Acceptance authority: User | Agent
 ```
+
+With the enforcement hooks installed, only the user's `aes-task.sh approve` writes the `Approved` line; the agent keeps `Execution` current without touching it. To stop and ask the user mid-task, the agent writes its question to the task's PAUSED note, which lets it stop before the done command passes.
 
 Use `Agent` acceptance only when every criterion is reliably executable and observable by Codex, all required validation passes, review has no unresolved actionable findings, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains. Otherwise use `User`.
 
@@ -269,7 +272,7 @@ If work uncovers a real bug whose fix belongs to another task or accepted behavi
 
 For medium and large tasks, workspace hygiene is part of the workflow: inspect the initial worktree, keep scratch material outside the repository, document any durable evidence, inspect untracked files before commit, and report rebuildable output that can be safely removed at task completion. Cleanup remains an approval-required action when it deletes workspace material.
 
-Small, low-risk changes do not need the full workflow. Codex can handle them directly after inspecting the repository and stating assumptions.
+Small, low-risk changes do not need the full workflow. Codex can handle them directly after inspecting the repository and stating assumptions. Where the enforcement hooks are installed, a change outside `tasks/`, `DEVELOPMENT.md`, and a few project documents (`PROJECT.md`, `ARCHITECTURE.md`, `CONTEXT.md`, `AGENTIC_ENGINEERING.md`, `VER`, `docs/adr/`) still needs a short approved task from `templates/TASK-SMALL.template.md`.
 
 ## Terminology
 
@@ -402,7 +405,7 @@ Examples:
 - run a simple check;
 - answer a direct code question.
 
-Even for small work, Codex should still inspect before editing and report what was verified.
+Even for small work, Codex should still inspect before editing and report what was verified. In a project with the enforcement hooks, source changes still need the short task described above.
 
 ## How To Stop Using The Kit
 

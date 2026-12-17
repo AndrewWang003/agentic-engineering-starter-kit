@@ -233,7 +233,8 @@ def build(dest, opts):
 
 
 ALLOWED_RE = re.compile(r"^- Allowed files( \([^)]*\))?:\s*$")
-APPROVED_RE = re.compile(r"^- Execution: Authorized by .* \(aes-task\.sh approve\)$", re.M)
+# The approval line only aes-task.sh approve writes; older tasks carry it on their Execution line.
+APPROVED_RE = re.compile(r"^- (Approved: by|Execution: Authorized by) .* \(aes-task\.sh approve\)$", re.M)
 ACCEPTED_RE = re.compile(r"^- Acceptance: Accepted", re.M)
 DONE_RE = re.compile(r"^- Done command( \([^)]*\))?: `[^`]+`\s*$")
 
@@ -270,7 +271,8 @@ def task_contracts(dest):
         if os.path.isdir(full) and os.path.isfile(os.path.join(full, "TASK.md")):
             out.append(os.path.join("tasks", name, "TASK.md"))
         elif (os.path.isfile(full) and name.endswith(".md") and not name.endswith("NOT-DONE.md")
-              and not name.endswith("-review.md") and name.upper() not in ("README.MD", "REVIEW.MD")):
+              and not name.endswith("PAUSED.md") and not name.endswith("-review.md")
+              and name.upper() not in ("README.MD", "REVIEW.MD")):
             out.append(os.path.join("tasks", name))
     return out
 

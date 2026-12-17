@@ -20,10 +20,6 @@ undecided() {
   awk '/^- (Acceptance authority|Checkpoint commits):/ && /\|/ { printf "line %d: %s\n", NR, $0 }' "$AES_ROOT/$1"
 }
 
-# The approval line that only approve writes, or nothing.
-approval_line() {
-  grep -m 1 -E '^- Execution: Authorized by .* \(aes-task\.sh approve\)$' "$AES_ROOT/$1" 2>/dev/null
-}
 
 case "$1" in
   check)
@@ -38,8 +34,8 @@ case "$1" in
     [ -z "$miss" ] || printf 'Ignored lines that look similar (not read by the hooks):\n%s\n' "$miss"
     u="$(undecided "$f")"
     [ -z "$u" ] || printf 'Still to decide before approval:\n%s\n' "$u"
-    a="$(approval_line "$f")"
-    if [ -n "$a" ]; then echo "Approval: ${a#- Execution: }"
+    a="$(aes_approval "$f")"
+    if [ -n "$a" ]; then echo "Approval: $a"
     else echo "Approval: not recorded. The user runs: bash .claude/hooks/aes/aes-task.sh approve $t"; fi
     ;;
   approve)
@@ -74,15 +70,19 @@ case "$1" in
     [ "$answer" = "yes" ] || { echo "Not approved."; exit 1; }
     who="$(git -C "$AES_ROOT" config user.name 2>/dev/null)"; [ -n "$who" ] || who="${USER:-unknown}"
     when="$(date -u '+%Y-%m-%d %H:%M UTC')"
+    # The approval goes on its own "- Approved:" line, so the agent can later move Execution to In progress or
+    # Paused without losing it. With no Approved line yet, it goes right after the Execution line.
     for f in "${files[@]}"; do
       tmp="$AES_ROOT/$f.aes-approve.$$"
-      awk -v by="Authorized by $who on $when (aes-task.sh approve)" '
-        /^- Contract:/ { print "- Contract: Approved"; next }
-        /^- Execution:/ { print "- Execution: " by; seen = 1; next }
+      has=0; grep -q '^- Approved:' "$AES_ROOT/$f" && has=1
+      awk -v by="by $who on $when (aes-task.sh approve)" -v has="$has" '
+        /^- Contract:/ { print "- Contract: Accepted"; next }
+        /^- Execution:/ { print "- Execution: Authorized"; ex = 1; if (!has && !put) { print "- Approved: " by; put = 1 }; next }
+        /^- Approved:/ { if (!put) { print "- Approved: " by; put = 1 }; next }
         /^- Next gate before implementation or continuation:/ { print "- Next gate before implementation or continuation: None; execution approved"; next }
-        /^Contract: .*; Execution: .*; Acceptance: / { print "Contract: Approved; Execution: Authorized; " substr($0, index($0, "Acceptance: ")); next }
+        /^Contract: .*; Execution: .*; Acceptance: / { print "Contract: Accepted; Execution: Authorized; " substr($0, index($0, "Acceptance: ")); next }
         { print }
-        END { if (!seen) printf "\n## Approval\n\n- Contract: Approved\n- Execution: %s\n", by }
+        END { if (!put) printf "\n## Approval\n\n%s- Approved: %s\n", (ex ? "" : "- Contract: Accepted\n- Execution: Authorized\n"), by }
       ' "$AES_ROOT/$f" >"$tmp" && mv "$tmp" "$AES_ROOT/$f" || { rm -f "$tmp"; echo "Could not update $f." >&2; exit 1; }
     done
     if [ "${#tasks[@]}" -eq 1 ]; then
@@ -97,8 +97,8 @@ case "$1" in
     need_task
     problem="$(aes_task_problem "$t")"
     [ -z "$problem" ] || { printf 'Not set. %s\n' "$problem" >&2; exit 1; }
-    if [ -z "$(approval_line "$(aes_task_file "$t")")" ]; then
-      printf 'Not set. %s has no approval recorded by aes-task.sh approve. Ask the user to run, in their own terminal: bash .claude/hooks/aes/aes-task.sh approve %s\nIn a worktree, the approval must already be in the task file on this branch. Never write the approval line yourself.\n' "$(aes_task_file "$t")" "$t" >&2
+    if [ -z "$(aes_approval "$(aes_task_file "$t")")" ]; then
+      printf 'Not set. %s has no "- Approved: by ... (aes-task.sh approve)" line. Ask the user to run, in their own terminal: bash .claude/hooks/aes/aes-task.sh approve %s\nIn a worktree, the approval must already be in the task file on this branch. Never write the Approved line yourself.\n' "$(aes_task_file "$t")" "$t" >&2
       exit 1
     fi
     echo "$t" >"$g/aes-active-task"

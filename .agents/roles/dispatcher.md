@@ -35,7 +35,7 @@ Issue status and orchestrator tasks.
 ## Must Not
 
 - Write product code, merge, or change version numbers.
-- Approve a task, widen a task's scope, or write an approval line.
+- Approve a task, widen a task's scope, or write a task's `Approved` line.
 - Re-judge an issue's size; follow its label.
 - Release or delete a terminal or worktree without the user's yes.
 

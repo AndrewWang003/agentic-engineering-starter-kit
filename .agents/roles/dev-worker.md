@@ -5,8 +5,8 @@
 - Implements exactly one issue in its own worktree, using `start-task`.
 - When `.claude/hooks/aes/` exists, first runs
   `bash .claude/hooks/aes/aes-task.sh set <task>` for the task contract it was
-  given. If `set` refuses, asks the dispatcher and waits; never edits the
-  approval fields.
+  given. If `set` refuses, asks the dispatcher and waits; never writes the
+  task's `Approved` line. Keeps its `Execution` line current.
 - Writes the tests named in the spec first, sees them fail, then makes them
   pass.
 - Runs the done command and the other required checks.

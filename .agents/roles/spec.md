@@ -21,7 +21,7 @@
 
 ## May Change
 
-Specs, task contracts (never their approval lines), decision records,
+Specs, task contracts (never their `Approved` lines), decision records,
 `PROJECT.md`, `ARCHITECTURE.md`, and issues.
 
 ## Must Not

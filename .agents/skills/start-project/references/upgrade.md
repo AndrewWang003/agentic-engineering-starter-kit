@@ -19,11 +19,11 @@ Run the tool from the AES kit clone, on the commit the user wants to adopt. It r
    - `python3 <kit>/tools/aes-upgrade.py keep <project> <path>`: keep the project's version; asked again only if AES changes it later.
    - `python3 <kit>/tools/aes-upgrade.py take <project> <path>`: replace it with the AES version.
    - For a file no longer in AES, `keep` stops tracking it; deleting it is a manual step with the user's yes.
-6. Apply approved project-file suggestions by hand, adding only, as `references/onboarding.md` describes (for example the `## Precedence` section of `AGENTS.md`).
+6. Apply approved project-file suggestions by hand, adding only, as `references/onboarding.md` describes (for example the `## Precedence` section of `AGENTS.md`). Once the hooks are loaded they block `AGENTS.md` and `CLAUDE.md` while no task is active: the user edits them, or approves a small task that lists them in its Allowed files.
 7. Add an entry under `## Upgrade Record` in `AGENTIC_ENGINEERING.md`: date, AES commit, and the paths added, updated, kept, and taken. Commit only with the user's approval.
 
 `apply` and every later `plan` list the manual items still open. Running `plan` and `apply` again changes nothing. The tool never deletes a file.
 
 ## Tasks In An Older Format
 
-Older projects may keep tasks as single files such as `tasks/T012-login.md`. The hooks accept them. Leave existing tasks as they are; before a task becomes the active task, it needs an `Allowed files` list and a `Done command` in the format of `templates/TASK.template.md`, which the user approves. Until then, `aes-task.sh set` refuses it and says what to add. A task approved in chat before this upgrade also needs the user to run `aes-task.sh approve` once before `set` accepts it; a task that is already active keeps working.
+Older projects may keep tasks as single files such as `tasks/T012-login.md`. The hooks accept them. Leave existing tasks as they are; before a task becomes the active task, it needs an `Allowed files` list and a `Done command` in the format of `templates/TASK.template.md`, which the user approves. Until then, `aes-task.sh set` refuses it and says what to add. A task approved in chat before this upgrade also needs the user to run `aes-task.sh approve` once before `set` accepts it; a task that is already active keeps working, and so does a task approved by an older `approve` that wrote the approval on its `Execution` line.
