@@ -1,0 +1,17 @@
+# Regression Test: enforcement hooks keep an agent inside its task
+
+Run `bash examples/regression-tests/enforcement-hooks-test.sh` from the source-kit root. It builds a throwaway Git repository, installs the hooks, and feeds them the JSON that Claude Code sends.
+
+## Expected Result
+
+- Installing twice changes nothing, and existing settings and hooks survive.
+- With no active task, edits outside `tasks/` are blocked.
+- With an active task, edits to its Allowed files and its own folder pass; any other project file, including `CLAUDE.md` and `.claude/settings.json`, is blocked.
+- Finishing is blocked while the done command fails or a changed file is out of scope, and allowed once both pass; after three blocked attempts the user is warned instead.
+- Widening the scope mid-session is blocked until a new session.
+- `AES_HOOKS=off` turns enforcement off; the hooks work without `jq` or `python3`.
+- The CI check fails on an out-of-scope file or an unknown base, and passes otherwise.
+
+## Failure Result
+
+Any line of the script prints `FAIL`.

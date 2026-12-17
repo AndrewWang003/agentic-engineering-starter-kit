@@ -8,6 +8,13 @@ These instructions apply to this project, a managed Agentic Engineering SYS inst
 - Use this project's local `.agents/skills/` and `templates/` as the workflow source of truth; do not rely on machine-global Skills for matching work.
 - When an orchestrator assigns you a role, read `.agents/roles/<role>.md` and follow it with this file.
 - Adopt later source-kit changes only through an approved task in this project. Do not synchronize or overwrite workflow files automatically.
+- In Claude Code, `.claude/hooks/` enforces the active task's Allowed files and done command. Do not edit, bypass, or disable the hooks; only the user may turn them off.
+
+## Precedence
+
+- Project knowledge (this project's own `CLAUDE.md`, memory, and docs: domain facts, commands, code style, known pitfalls) decides what is true about the project.
+- The AES process (task contract, Allowed files, done command, review) decides how work is done. Where another process rule conflicts with it, follow AES unless the rule is listed under Exceptions.
+- Exceptions: none.
 
 ## Project Overview
 

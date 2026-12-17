@@ -11,41 +11,51 @@ Before proposing anything, record:
 - Existing project documents that already cover `PROJECT.md`, `ARCHITECTURE.md`, or `DEVELOPMENT.md`, under any name.
 - Existing `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`.
 - Obvious install, build, and test commands.
+- Claude Code's own memory for this project (under `~/.claude/projects/`), only if the user agrees to it being read.
 
 Validate the source kit as in `references/initialization.md` before planning any copy.
 
-## 2. Never Touch
+## 2. Conflict Audit, Read Only
+
+Project knowledge (domain facts, commands, code style, known pitfalls) stays as it is. List only the existing rules, in instruction files and memory, that conflict with the AES process: for example committing straight to `main`, skipping tests, or another task format. For each, the user chooses:
+
+- keep it: record it under Exceptions in the new `AGENTS.md` Precedence section;
+- drop it: the user removes it from their own file or memory. Never edit memory or instruction files on their behalf.
+
+## 3. Never Touch
 
 - Source code, tests, build and dependency files, `.gitignore`, and CI configuration.
 - Existing memory, notes, and decision files, and Claude Code's own memory outside the repository.
-- `.claude/settings*.json` and any existing skill, command, agent, or rule file.
+- Existing keys and hooks in `.claude/settings*.json`, and any existing skill, command, agent, or rule file. The AES hook entries are added only by `install-hooks.sh`, with approval.
 - GitHub labels, remotes, and Projects.
 
-## 3. Rules Per Path
+## 4. Rules Per Path
 
 | Path | If it exists | If it is missing |
 | --- | --- | --- |
 | `CLAUDE.md` | Keep every line. Add `@AGENTS.md` as the first line only if it is not already imported. Do not move its content. | Create with only `@AGENTS.md`. |
-| `AGENTS.md` | Keep every line. Append an `## Agentic Engineering System` section from `templates/AGENTS.template.md`. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
+| `AGENTS.md` | Keep every line. Append the `## Agentic Engineering System` and `## Precedence` sections from `templates/AGENTS.template.md`. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
 | `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md` | Leave it. If an equivalent document exists under another name, point to it from `AGENTS.md` instead of duplicating it. | Create from the template with facts from the inventory; mark unknowns as open. |
 | `AGENTIC_ENGINEERING.md` | Stop and ask; the project may already be onboarded. | Create from the template. |
 | `.agents/skills/`, `.agents/roles/`, `templates/` | Copy only files whose path is free. Report each collision and leave the existing file. | Copy the validated kit set. |
 | `.claude/skills/<name>` | Leave it and report the collision. | Add a relative symlink to `../../.agents/skills/<name>`. |
 | `.github/` issue and PR templates | Leave them; the kit copies stay in `templates/github/` for the user to adopt later. | Copy from `templates/github/`. |
 | `tasks/` | Leave it. | Create with `.gitkeep`. |
+| `.claude/hooks/` and hook entries in `.claude/settings.json` | Follow `references/enforcement.md`. | Follow `references/enforcement.md`. |
+| `.github/workflows/aes-task-check.yml` | Leave it. | Offer it; copy only with separate approval. |
 
-## 4. Propose, Then Write
+## 5. Propose, Then Write
 
 Show one table of every path with its action (`create`, `append`, `add line`, `skip`) and reason. Write only the rows the user approves. In a clean Git worktree, offer to work on a new branch; commit only with separate approval.
 
-## 5. Record And Verify
+## 6. Record And Verify
 
 Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date, source-kit commit, and the created, appended, and skipped paths.
 
 Then verify and report:
 
 - `git diff --stat` lists only approved paths;
-- the diff of an existing `CLAUDE.md` or `AGENTS.md` only adds lines;
+- the diff of an existing `CLAUDE.md`, `AGENTS.md`, or `.claude/settings.json` only adds lines;
 - every new `.claude/skills/` link resolves;
 - no source, test, or memory file changed.
 

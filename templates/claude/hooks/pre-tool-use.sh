@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# PreToolUse hook for Edit, Write, MultiEdit, NotebookEdit: block edits outside the active task's Allowed files.
+# Exit 2 blocks the tool call and shows stderr to the agent. Paths outside the project are not checked.
+. "$(dirname "$0")/aes-lib.sh"
+aes_read_input
+aes_off && exit 0
+[ -n "$(aes_git_dir)" ] || exit 0
+
+file="$(aes_json .tool_input.file_path)"
+[ -n "$file" ] || file="$(aes_json .tool_input.notebook_path)"
+[ -n "$file" ] || exit 0
+case "$file" in /*) ;; *) file="$AES_ROOT/$file" ;; esac
+case "$file" in "$AES_ROOT"/*) rel="${file#"$AES_ROOT"/}" ;; *) exit 0 ;; esac
+
+task="$(aes_active_task)"
+if [ -z "$task" ]; then
+  case "$rel" in tasks/* | DEVELOPMENT.md) exit 0 ;; esac
+  echo "AES: blocked edit to $rel. There is no active task, so only tasks/ and DEVELOPMENT.md may change. Use the start-task Skill; once the user approves execution, run: bash .claude/hooks/aes-task.sh set tasks/<task-folder>" >&2
+  exit 2
+fi
+
+if ! aes_check_frozen_scope "$(aes_state_dir)" "$task"; then
+  echo "AES: blocked edit to $rel. $AES_SCOPE_CHANGED_MSG" >&2
+  exit 2
+fi
+
+allowed="$(aes_allowed "$task")"
+aes_path_allowed "$rel" "$task" "$allowed" && exit 0
+{
+  echo "AES: blocked edit to $rel. It is not in the Allowed files of $task:"
+  printf '%s\n' "$allowed" | sed 's/^/- /'
+  echo "If this file must change, stop and ask the user to approve a scope change in $task/TASK.md."
+} >&2
+exit 2
