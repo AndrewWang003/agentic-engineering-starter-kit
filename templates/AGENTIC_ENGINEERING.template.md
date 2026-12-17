@@ -11,8 +11,11 @@
 
 - Canonical project rules: `AGENTS.md`
 - Canonical local Skills: `.agents/skills/`
+- Agent roles for an external orchestrator: `.agents/roles/`
 - Canonical templates: `templates/`
 - Project state: `PROJECT.md` and `DEVELOPMENT.md`
+- Module map: `ARCHITECTURE.md`
+- Issue and pull request templates: `.github/`
 - Task records: `tasks/`
 
 ## Upgrade Policy

@@ -60,6 +60,8 @@ Status: Not yet reviewed
 - Acceptance status: Status: Not yet reviewed
 - Acceptance authority: User | Agent | Status: Not yet reviewed
 - Authorized slice or scope respected: Status: Not yet reviewed
+- Changed files match `Allowed files`: Status: Not yet reviewed
+- Done command run and output recorded: Status: Not yet reviewed
 - Next gate: Status: Not yet reviewed
 
 ## Risk And Delivery Review

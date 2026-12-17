@@ -8,7 +8,7 @@ These instructions apply to the Codex Engineering Starter Kit repository, which 
 - Keep the kit lightweight and understandable.
 - Prefer simple Markdown and small scripts over frameworks.
 - Avoid adding infrastructure without clear evidence.
-- Do not turn this kit into a multi-agent platform, runtime, workflow engine, database, or project management app.
+- Keep this kit to Markdown rules, templates, role files, and Skills. It may describe how to run several agents through an external orchestrator such as Orca, but it must not contain its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
 - Maintain clear terminology: project foundation, task contract, task review.
 - Run relevant checks before declaring completion.
 - Report assumptions and unverified work.
@@ -22,6 +22,7 @@ These instructions apply to the Codex Engineering Starter Kit repository, which 
 - Treat this repository as the portable source of truth for its workflow; do not rely on machine-global Skills.
 - Read the current user request, this `AGENTS.md`, accepted task contracts and ADRs, `PROJECT.md`, `DEVELOPMENT.md`, and `README.md` in that order when each exists and applies.
 - Load the applicable local Skill from `.agents/skills/<skill-name>/SKILL.md` before following its workflow. If the Agent cannot load Skills automatically, it must read and follow that Markdown file directly.
+- When an orchestrator assigns a role, read `.agents/roles/<role>.md` and follow it with this file.
 - The local workflow entrypoints are `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`.
 - A Bootstrap Agent must not infer permission to overwrite a destination, create a nested Git repository, create a remote, install anything, or begin the first implementation task. The destination and project summary must be approved first.
 

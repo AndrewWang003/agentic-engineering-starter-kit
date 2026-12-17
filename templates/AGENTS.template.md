@@ -6,6 +6,7 @@ These instructions apply to this project, a managed Agentic Engineering SYS inst
 
 - Read `AGENTIC_ENGINEERING.md` to identify this instance and its source-kit boundary.
 - Use this project's local `.agents/skills/` and `templates/` as the workflow source of truth; do not rely on machine-global Skills for matching work.
+- When an orchestrator assigns you a role, read `.agents/roles/<role>.md` and follow it with this file.
 - Adopt later source-kit changes only through an approved task in this project. Do not synchronize or overwrite workflow files automatically.
 
 ## Project Overview
@@ -45,7 +46,7 @@ Status: Not yet defined
 
 ## Handoff Discipline
 
-- For medium and large work, read in this order before planning: current user instruction, `AGENTS.md`, accepted task contract and ADRs, `PROJECT.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`.
+- For medium and large work, read in this order before planning: current user instruction, `AGENTS.md`, accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`.
 - If these sources conflict about scope, status, or permission to proceed, stop and ask instead of guessing.
 - Keep task contract acceptance separate from execution authorization. A draft, accepted contract, test result, later commit, or detailed implementation is not permission to begin a later task or broaden scope.
 - A single explicit approval may cover a task contract, its execution scope, checkpoint policy, and acceptance authority when all four are stated clearly. Do not re-request approval for ordinary work inside that envelope.
