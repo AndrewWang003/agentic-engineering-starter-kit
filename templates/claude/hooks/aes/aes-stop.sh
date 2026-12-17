@@ -86,11 +86,23 @@ state="$(state_now)"
 [ "$state" = "$(cat "$dir/passed" 2>/dev/null)" ] && exit 0
 
 log="$dir/done.log"
+last="$(aes_git_dir)/aes-last-done"
 if (cd "$AES_ROOT" && bash -c "$done_cmd") >"$log" 2>&1; then
   rm -f "$AES_ROOT/$nd"
   state="$(state_now)"
   echo "$state" >"$dir/passed"
   echo 0 >"$dir/retries"
+  printf 'passed on %s for %s: %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" "$task" "$done_cmd" >"$last" 2>/dev/null
+  # Tell the agent before it reports: block this one Stop. The next Stop sees the same state and passes, and a
+  # session is told at most twice, so this cannot loop.
+  n=$(( $(cat "$dir/announced" 2>/dev/null || echo 0) + 1 ))
+  if [ "$n" -le 2 ]; then
+    echo "$n" >"$dir/announced"
+    echo "AES: the done command passed ($done_cmd). Now give your final report and say that the done command passed." >&2
+    exit 2
+  fi
+  printf '{"systemMessage": "AES: the done command passed for %s: %s"}\n' "$task" "$(printf '%s' "$done_cmd" | sed 's/[\\"]/\\&/g')"
   exit 0
 fi
+printf 'failed on %s for %s: %s\n' "$(date -u '+%Y-%m-%d %H:%M UTC')" "$task" "$done_cmd" >"$last" 2>/dev/null
 block "The done command failed: $done_cmd. Fix the cause, or report the failure to the user. Last lines of its output:" "$(tail -n 30 "$log")"

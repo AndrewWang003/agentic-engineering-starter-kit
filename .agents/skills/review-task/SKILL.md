@@ -54,7 +54,7 @@ When the harness supports isolated reviewers, the two axes may be reviewed in se
 
 ## Output
 
-Create or update a review report using `templates/REVIEW.template.md`.
+Create or update a review report using `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or, for a single-file task, its id before the first `-` plus `-review.md` (for `tasks/T901-store-remove-test.md`: `tasks/T901-review.md`). The enforcement hooks allow these paths while the task is active. When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh show` before reporting and quote its last done command result.
 
 ## Manual Acceptance Handoff
 

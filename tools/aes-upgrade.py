@@ -232,12 +232,16 @@ def build(dest, opts):
             "id": plan_id, "hooks_on": hooks_on}
 
 
+ALLOWED_RE = re.compile(r"^- Allowed files( \([^)]*\))?:\s*$")
+DONE_RE = re.compile(r"^- Done command( \([^)]*\))?: `[^`]+`\s*$")
+
+
 def task_fields(text):
     """Return (has Allowed files, has Done command), read the same way the hooks read them."""
-    allowed, done, inlist, seen = False, False, False, False
+    allowed, done, inlist, listed = False, False, False, False
     for line in text.splitlines():
-        if line.startswith("- Allowed files"):
-            inlist = True
+        if not listed and ALLOWED_RE.match(line):
+            inlist = listed = True
             continue
         if inlist:
             m = re.match(r"^\s+- (.*)$", line)
@@ -247,14 +251,9 @@ def task_fields(text):
                     allowed = True
                 continue
             inlist = False
-        if line.startswith("- Done command") and not seen:
-            seen = True
-            i = line.find("): ")
-            if i >= 0:
-                v = line[i + 3:].strip()
-                v = v[1:] if v.startswith("`") else v
-                v = v[:-1] if v.endswith("`") else v
-                done = bool(v) and not v.startswith("Status:")
+        if not done and DONE_RE.match(line):
+            v = line[line.index(": `") + 3:].rstrip().rstrip("`")
+            done = not v.startswith("Status:")
     return allowed, done
 
 
@@ -269,7 +268,7 @@ def task_contracts(dest):
         if os.path.isdir(full) and os.path.isfile(os.path.join(full, "TASK.md")):
             out.append(os.path.join("tasks", name, "TASK.md"))
         elif (os.path.isfile(full) and name.endswith(".md") and not name.endswith("NOT-DONE.md")
-              and name.upper() != "README.MD"):
+              and not name.endswith("-review.md") and name.upper() not in ("README.MD", "REVIEW.MD")):
             out.append(os.path.join("tasks", name))
     return out
 

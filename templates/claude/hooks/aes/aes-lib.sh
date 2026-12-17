@@ -44,9 +44,15 @@ aes_active_task() {
 }
 
 # The file holding the task contract, or nothing if it does not exist.
+# Review reports and NOT-DONE records sit beside tasks but are never task contracts.
+aes_not_a_task() {
+  case "$1" in *-review.md | *REVIEW.md | *NOT-DONE.md) return 0 ;; esac
+  return 1
+}
+
 aes_task_file() {
   case "$1" in
-    *.md) [ -f "$AES_ROOT/$1" ] && printf '%s\n' "$1" ;;
+    *.md) aes_not_a_task "$1" || { [ -f "$AES_ROOT/$1" ] && printf '%s\n' "$1"; } ;;
     *) [ -f "$AES_ROOT/$1/TASK.md" ] && printf '%s\n' "$1/TASK.md" ;;
   esac
   return 0
@@ -57,11 +63,16 @@ aes_not_done_file() {
   case "$1" in *.md) printf '%s\n' "${1%.md}.NOT-DONE.md" ;; *) printf '%s\n' "$1/NOT-DONE.md" ;; esac
 }
 
-# Allowed files of a task: the indented list under "- Allowed files", one path or glob per line.
+# The two contract lines the hooks read, exactly (see AES_CONTRACT_HELP). Other lines that merely start the
+# same way, such as prose in Acceptance Criteria, are ignored.
+AES_ALLOWED_RE='^- Allowed files( [(][^)]*[)])?:[[:space:]]*$'
+AES_DONE_RE='^- Done command( [(][^)]*[)])?: `[^`]+`[[:space:]]*$'
+
+# Allowed files of a task: the indented list under the Allowed files line, one path or glob per line.
 aes_allowed() {
   local f; f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
-  awk '
-    /^- Allowed files/ { inlist = 1; next }
+  awk -v re="$AES_ALLOWED_RE" '
+    !inlist && $0 ~ re { inlist = 1; next }
     inlist && /^[[:space:]]+- / {
       sub(/^[[:space:]]+- /, ""); gsub(/`/, ""); sub(/[[:space:]]+$/, "")
       if ($0 != "" && $0 !~ /^Status:/) print
@@ -71,43 +82,68 @@ aes_allowed() {
   ' "$AES_ROOT/$f"
 }
 
-# Done command of a task: the text after "): " on the "- Done command" line.
+# Done command of a task: the command in backticks on the first correctly formatted Done command line.
 aes_done_cmd() {
   local f; f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
-  awk '
-    /^- Done command/ {
-      i = index($0, "): "); if (i == 0) exit
-      v = substr($0, i + 3); sub(/^`/, "", v); sub(/`[[:space:]]*$/, "", v)
-      if (v !~ /^Status:/) print v
-      exit
+  awk -v re="$AES_DONE_RE" '
+    $0 ~ re {
+      v = substr($0, index($0, ": `") + 3); sub(/`[[:space:]]*$/, "", v)
+      if (v !~ /^Status:/) { print v; exit }
+    }
+  ' "$AES_ROOT/$f"
+}
+
+# Lines that look like an Allowed files or Done command line but are not in the exact format, as "line N: text".
+aes_near_misses() {
+  local f; f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
+  awk -v a="$AES_ALLOWED_RE" -v d="$AES_DONE_RE" '
+    /^[[:space:]]*[-*]?[[:space:]]*(Allowed files|Done command)/ && $0 !~ a && $0 !~ d {
+      printf "line %d: %s\n", NR, substr($0, 1, 100)
     }
   ' "$AES_ROOT/$f"
 }
 
 # What a task still needs before the hooks can enforce it, or nothing. Hooks fail closed while this prints.
 aes_task_problem() {
-  local f; f="$(aes_task_file "$1")"
+  local f miss what=""
+  f="$(aes_task_file "$1")"
   if [ -z "$f" ]; then
+    aes_not_a_task "$1" && { printf '%s is a review report or NOT-DONE record, not a task contract.' "$1"; return 0; }
     f="$1/TASK.md"
     case "$1" in *.md) f="$1" ;; esac
     printf 'The task contract %s does not exist.' "$f"
     return 0
   fi
-  [ -n "$(aes_allowed "$1")" ] || { printf '%s has no Allowed files. %s' "$f" "$AES_CONTRACT_HELP"; return 0; }
-  [ -n "$(aes_done_cmd "$1")" ] || printf '%s has no done command. %s' "$f" "$AES_CONTRACT_HELP"
+  [ -n "$(aes_allowed "$1")" ] || what="Allowed files line with at least one path"
+  if [ -z "$(aes_done_cmd "$1")" ]; then
+    [ -n "$what" ] && what="$what, and no correctly formatted "
+    what="${what}Done command line"
+  fi
+  [ -n "$what" ] || return 0
+  printf 'No correctly formatted line was found: %s has no correctly formatted %s.' "$f" "$what"
+  miss="$(aes_near_misses "$1")"
+  [ -n "$miss" ] && printf '\nThese lines are close but not in the format the hooks read:\n%s' "$miss"
+  printf '\n%s' "$AES_CONTRACT_HELP"
   return 0
 }
 
 # shellcheck disable=SC2034
-AES_CONTRACT_HELP='Ask the user to add these two items to the task file, then start a new session:
+AES_CONTRACT_HELP='The hooks read exactly these two items (any section; first match wins):
 - Allowed files (one path or glob per line below; changing any other file is a scope expansion):
   - `path/or/glob`
-- Done command (one command whose passing output proves the task is done): `the command`'
+- Done command (one command whose passing output proves the task is done): `the command`
+Check a task with: bash .claude/hooks/aes/aes-task.sh check <task>'
 
-# The task's own files and DEVELOPMENT.md (the project status file) are always allowed.
+# The task's own files (contract, NOT-DONE record, review report) and DEVELOPMENT.md are always allowed.
+# A single-file task tasks/T901-fix-x.md may write its review report as tasks/T901-fix-x-review.md or, by task id
+# (the file name up to its first "-"), as tasks/T901-review.md.
 aes_always_allowed() {
+  local stem dir id
   case "$2" in
-    *.md) case "$1" in "$2" | "${2%.md}.NOT-DONE.md" | DEVELOPMENT.md) return 0 ;; esac ;;
+    *.md)
+      stem="${2%.md}"; dir=""; case "$stem" in */*) dir="${stem%/*}/" ;; esac
+      id="${stem##*/}"; id="$dir${id%%-*}"
+      case "$1" in "$2" | "$stem.NOT-DONE.md" | "$stem-review.md" | "$id-review.md" | DEVELOPMENT.md) return 0 ;; esac ;;
     *) case "$1" in "$2"/* | DEVELOPMENT.md) return 0 ;; esac ;;
   esac
   return 1
