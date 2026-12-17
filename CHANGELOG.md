@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Context budget: `AGENTS.md` keeps only always-on guardrails (95 to 67 lines after the merged role line); `start-task` (220 to 118) and `start-project` (259 to 136) move step-specific detail into references loaded at that step; added an English `unknowns-first-quick-start.md` so the default path no longer opens the 1,309-line full workflow.
 - Added `.agents/roles/` with seven role files (spec, dispatcher, dev worker, reviewer, merge, release, routing maintainer) for use through an external orchestrator; `start-project` copies them.
 - `start-project` now creates `ARCHITECTURE.md`, GitHub issue and pull request templates, and Claude Code loading files (`CLAUDE.md`, `.claude/skills/`); label commands live in `templates/github/LABELS.md`.
 - Task contracts now name allowed files as an explicit path list, one test or check per acceptance scenario, and one done command; `to-spec`, `start-task`, and the review template check them.
