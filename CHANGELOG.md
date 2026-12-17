@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added `.agents/roles/` with seven role files (spec, dispatcher, dev worker, reviewer, merge, release, routing maintainer) for use through an external orchestrator; `start-project` copies them.
 - Refreshed against `mattpocock/skills` `49dd158`: interviews now ask the decision frontier in numbered rounds with recommended answers, from one shared `grill-me/references/interview-rounds.md`.
 - Added implementation-coupled, tautological, and horizontal-slicing test anti-patterns, seam notes, and a reproduce-first rule for hard bugs.
 - Moved conditional `start-task` controls and `start-project` initialization into reference files behind explicit pointers.

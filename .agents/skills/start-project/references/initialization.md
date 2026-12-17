@@ -12,6 +12,7 @@ Before writing the destination, validate that this source kit contains the compl
 - `templates/PROJECT.template.md`
 - `templates/REVIEW.template.md`
 - the local Skill directories `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`;
+- the role files in `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`;
 - every local Skill metadata file and every file under each Skill's `references/` directory, including `grill-me/references/interview-rounds.md`, `start-project/references/initialization.md`, `start-task/references/execution-controls.md`, `start-task/references/unknowns-first-workflow.md`, and `review-task/references/smell-baseline.md`.
 
 If a required source file is missing, stop before writing the destination and report the incomplete source kit. Do not create a partial managed project.
@@ -35,7 +36,7 @@ Use the templates in this kit as the starting point.
 
 Create `AGENTIC_ENGINEERING.md` from `templates/AGENTIC_ENGINEERING.template.md`. Fill its source-kit identity and source-kit version or commit when available. It must identify the destination as a managed project, point only to local rules, local Skills, local templates, project state, and task records, and state that later source-kit adoption requires an explicit task.
 
-Copy only the validated `templates/` and `.agents/skills/` portable sets. Do not copy this source kit's `tasks/` history, `examples/`, `CHANGELOG.md`, `.git/`, source-kit absolute paths, remotes, or uncommitted working-tree content. The generated `AGENTS.md` must direct Agents to the generated project's local files and must not point back to this source kit.
+Copy only the validated `templates/`, `.agents/skills/`, and `.agents/roles/` portable sets. Do not copy this source kit's `tasks/` history, `examples/`, `CHANGELOG.md`, `.git/`, source-kit absolute paths, remotes, or uncommitted working-tree content. The generated `AGENTS.md` must direct Agents to the generated project's local files and must not point back to this source kit.
 
 The generated files must contain the actual information agreed during discovery.
 
