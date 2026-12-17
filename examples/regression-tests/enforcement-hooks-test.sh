@@ -97,6 +97,28 @@ check "works without jq (python3)" 2 "$(printf '{"session_id":"s5","tool_input":
 rm -f "$nojq/python3"
 check "works without jq or python3" 2 "$(printf '{"session_id":"s6","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/pre-tool-use.sh 2>/dev/null; echo $?)"
 
+start() { printf '{"session_id":"%s","source":"startup"}' "$1" | bash $h/session-start.sh >/dev/null; }
+start s8                       # src/a.txt is already changed (in scope) when this session starts
+echo bad >src/a.txt
+check "resumed task: re-editing an already-changed file to a failing state blocks" 2 "$(stop s8 false)"
+echo good >src/a.txt
+check "resumed task: passes once the done command passes" 0 "$(stop s8 false)"
+echo dirty >NOTES.md; start s9   # an out-of-scope file already changed and left alone
+check "pre-existing untouched out-of-scope change does not block" 0 "$(stop s9 false)"
+echo dirtier >NOTES.md
+check "editing that out-of-scope file again blocks" 2 "$(stop s9 false)"
+git checkout -q NOTES.md
+echo old >tasks/t1/NOT-DONE.md; start s10   # NOT-DONE.md left by an earlier session
+check "stop passes when the done command passes" 0 "$(stop s10 false)"
+gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "NOT-DONE.md from an earlier session is removed" 1 "$gone"
+echo bad >src/a.txt && git add -A && git commit -qm committed && echo old >tasks/t1/NOT-DONE.md && git add -A && git commit -qm nd
+start s11                      # clean tree, committed NOT-DONE.md, done command still failing
+check "committed NOT-DONE.md with failing done command blocks" 2 "$(stop s11 false)"
+echo good >src/a.txt
+check "committed NOT-DONE.md: passes once fixed" 0 "$(stop s11 false)"
+gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "committed NOT-DONE.md is removed once fixed" 1 "$gone"
+git add -A && git commit -qm fixed
+
 echo bad >src/a.txt && git add -A && git commit -qm task && git checkout -q -b feature
 echo good >src/a.txt && git commit -qam ok
 bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: in scope and done passes" 0 $?

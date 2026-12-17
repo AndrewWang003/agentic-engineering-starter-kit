@@ -13,7 +13,7 @@ if [ -z "$(aes_git_dir)" ]; then
 fi
 
 dir="$(aes_state_dir)"
-mkdir -p "$dir" 2>/dev/null && aes_changed_files >"$dir/baseline"
+mkdir -p "$dir" 2>/dev/null && aes_changed_snapshot >"$dir/baseline"
 task="$(aes_active_task)"
 
 if [ -z "$task" ]; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stop hook: while files are changed, block finishing until every change is in scope and the done command passes.
+# Stop hook: while the task has changes, block finishing until every new change is in scope and the done command passes.
 # After 3 blocked attempts in a row it stops blocking so it cannot loop forever, but records the task as NOT done:
 # it writes <task>/NOT-DONE.md (seen by the next session, review, and CI) and tells the user which check failed.
 . "$(dirname "$0")/aes-lib.sh"
@@ -40,15 +40,32 @@ block() {
 
 aes_check_frozen_scope "$dir" "$task" || block "$AES_SCOPE_CHANGED_MSG"
 
-changed_now() { # changed files, minus those already dirty when the session started
-  if [ -f "$dir/baseline" ]; then aes_changed_files | grep -v -x -F -f "$dir/baseline"; else aes_changed_files; fi
-}
-state_now() { (git -C "$AES_ROOT" diff HEAD 2>/dev/null; changed_now) | cksum; }
-
-changed="$(changed_now)"
-[ -n "$changed" ] || exit 0
-
 allowed="$(aes_allowed "$task")"
+snapshot="$(aes_changed_snapshot)"
+# New changes: files whose content differs from when the session started. Only these are scope-checked,
+# so a file that was already dirty and untouched does not block.
+if [ -f "$dir/baseline" ]; then
+  changed="$(printf '%s\n' "$snapshot" | grep -v -x -F -f "$dir/baseline" | cut -f 1)"
+else
+  changed="$(printf '%s\n' "$snapshot" | cut -f 1)"
+fi
+# The done command also runs when a file in the Allowed files was already changed when the session
+# started (a resumed task), and whenever NOT-DONE.md exists, so it can be cleared. Task notes and
+# DEVELOPMENT.md that were already changed do not count on their own.
+needs_check=""
+[ -n "$changed" ] && needs_check=1
+[ -f "$AES_ROOT/$task/NOT-DONE.md" ] && needs_check=1
+if [ -z "$needs_check" ]; then
+  while IFS= read -r f; do
+    case "$f" in "" | "$task"/* | DEVELOPMENT.md) continue ;; esac
+    aes_path_allowed "$f" "$task" "$allowed" && { needs_check=1; break; }
+  done <<EOF_ALL
+$(printf '%s\n' "$snapshot" | cut -f 1)
+EOF_ALL
+fi
+[ -n "$needs_check" ] || exit 0
+state_now() { (git -C "$AES_ROOT" diff HEAD 2>/dev/null; aes_changed_snapshot) | cksum; }
+
 outside=""
 while IFS= read -r f; do
   [ -z "$f" ] && continue

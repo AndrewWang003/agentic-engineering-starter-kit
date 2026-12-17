@@ -99,13 +99,28 @@ aes_changed_files() {
     sed -e 's/^...//' -e 's/^.* -> //' -e 's/^"\(.*\)"$/\1/'
 }
 
+# Changed files with a content hash ("path<TAB>hash"), so a file edited again after the session started
+# counts as a new change even if it was already dirty then.
+aes_changed_snapshot() {
+  local f h
+  aes_changed_files | while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    if [ -e "$AES_ROOT/$f" ]; then
+      h="$(git -C "$AES_ROOT" hash-object -- "$f" 2>/dev/null)" || h=unknown
+    else
+      h=deleted
+    fi
+    printf '%s\t%s\n' "$f" "$h"
+  done
+}
+
 aes_scope_text() { printf 'task=%s\ndone=%s\n%s\n' "$1" "$(aes_done_cmd "$1")" "$(aes_allowed "$1")"; }
 
 # Freeze the active task's scope for this session on first use. Returns 1 if it changed since.
 aes_check_frozen_scope() {
   local dir="$1" task="$2" now
   mkdir -p "$dir" 2>/dev/null || return 0
-  [ -f "$dir/baseline" ] || aes_changed_files >"$dir/baseline"
+  [ -f "$dir/baseline" ] || aes_changed_snapshot >"$dir/baseline"
   now="$(aes_scope_text "$task")"
   if [ ! -f "$dir/scope" ]; then
     printf '%s\n' "$now" >"$dir/scope"

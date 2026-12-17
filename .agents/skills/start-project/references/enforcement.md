@@ -10,7 +10,7 @@ The hooks live in `templates/claude/hooks/` and are copied to `.claude/hooks/`.
 | --- | --- |
 | `SessionStart` | Tells the agent the active task, its Allowed files, and its done command, or that no task is active. |
 | `PreToolUse` (Edit, Write, MultiEdit, NotebookEdit) | Blocks an edit to a project file outside the active task's Allowed files. The task's own folder and `DEVELOPMENT.md` are always allowed; with no active task, only `tasks/` and `DEVELOPMENT.md` may be edited. |
-| `Stop` | While files are changed, blocks finishing until every change is in scope and the done command passes. After three failed attempts it stops blocking, writes `<task>/NOT-DONE.md` with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
+| `Stop` | While the task has changes (including ones left from an earlier session), blocks finishing until every new change is in scope and the done command passes. After three failed attempts it stops blocking, writes `<task>/NOT-DONE.md` with the failed check, and tells the user the task is not done. The next session, review, and CI all see that file. A later pass deletes it. |
 
 - The active task is set with `bash .claude/hooks/aes-task.sh set tasks/<task-folder>` and stored inside `.git`, so it is per worktree and never committed.
 - The scope is frozen per session. If the task's Allowed files or done command change, edits are blocked until the user starts a new session.
