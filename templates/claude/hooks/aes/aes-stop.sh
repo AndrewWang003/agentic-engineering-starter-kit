@@ -2,6 +2,8 @@
 # Stop hook: while the task has changes, block finishing until every new change is in scope and the done command passes.
 # After 3 blocked attempts in a row it stops blocking so it cannot loop forever, but records the task as NOT done:
 # it writes the task's NOT-DONE file (seen by the next session, review, and CI) and tells the user which check failed.
+# After "aes-task.sh pause <reason>", the next stop only (whatever it finds) is used up by the pause: if every change
+# is in scope it goes through without the done command and tells the user the task is paused, not done.
 . "$(dirname "$0")/aes-lib.sh"
 aes_read_input
 aes_off && exit 0
@@ -13,6 +15,14 @@ dir="$(aes_state_dir)"
 nd="$(aes_not_done_file "$task")"
 mkdir -p "$dir" 2>/dev/null
 [ "$(aes_json .stop_hook_active)" = "true" ] || echo 0 >"$dir/retries"
+
+# A pause applies to this stop only, so read and remove it before anything can return.
+pause_file="$(aes_git_dir)/aes-pause"
+pause_reason=""
+if [ -f "$pause_file" ]; then
+  pause_reason="$(head -n 1 "$pause_file")"
+  rm -f "$pause_file"
+fi
 
 block() {
   local n
@@ -79,6 +89,12 @@ done <<EOF_CHANGED
 $changed
 EOF_CHANGED
 [ -z "$outside" ] || block "These changed files are outside the Allowed files of $task. Revert them or ask the user to approve a scope change:" "$outside"
+
+if [ -n "$pause_reason" ]; then
+  printf '{"systemMessage": "AES: %s is paused and NOT done (%s). The done command was not run; it runs again at the next stop."}\n' \
+    "$task" "$(printf '%s' "$pause_reason" | sed 's/[\\"]/\\&/g')"
+  exit 0
+fi
 
 done_cmd="$(aes_done_cmd "$task")"
 
