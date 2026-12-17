@@ -7,8 +7,8 @@
 ## Task State And Authorization
 
 - Contract: Accepted
-- Execution: Authorized by the user in chat on 2026-12-17 (slices 1 to 3)
-- Acceptance: Not submitted
+- Execution: Paused (slices 1 to 3 complete; authorized by the user in chat on 2026-12-17)
+- Acceptance: Pending QA
 - Acceptance authority: User
 - Authorized slice or scope: Slices 1 to 3, including the stricter `set` and the new `pause` power
 - Next gate before implementation or continuation: User acceptance after review; push and pull request only when the user says so
@@ -133,7 +133,7 @@ Two small hook changes (`set` approval check, one-shot `pause`) plus role-file a
 | --- | --- | --- | --- | --- | --- |
 | 1 | `set` requires approval | S1 to S3 pass; `enforcement.md` and `upgrade.md` describe it | None | Verified: both regression scripts pass | `46af7db` |
 | 2 | One-shot `pause` | S4 to S7 pass; `enforcement.md` describes it | 1 | Verified: both regression scripts pass | `9b83dc6` |
-| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Verified: done command passes; S8 grep reviewed | Commit `Describe the orchestrated worker path in role files` |
+| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Verified: done command passes; S8 grep reviewed | `217b752` |
 
 ## Allowed Scope
 
@@ -221,4 +221,4 @@ Use a one-behaviour-at-a-time red-green loop for S1 to S7.
 
 ## Status
 
-Contract: Accepted; Execution: In progress; Acceptance: Not submitted
+Contract: Accepted; Execution: Paused; Acceptance: Pending QA
