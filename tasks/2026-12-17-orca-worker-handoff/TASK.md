@@ -19,7 +19,7 @@ This repository does not install its own hooks, so approval is given in chat, no
 
 - Risk tier: Medium
 - Risk drivers: Changes the enforcement hooks that `start-project` and `tools/aes-upgrade.py` copy into managed projects; `set` becomes stricter, so an existing flow that sets an unapproved task will be refused; `pause` gives the hooks a new power (letting one stop through without the done command), which `AGENTS.md` lists as approval-required.
-- Base state: branch `orca-worker-handoff` from `main` at `7ccd051` (equal to `origin/main`); worktree clean apart from ignored `.superpowers/`.
+- Base state: branch `orca-worker-handoff` from `main` at `7ccd051`; on 2026-12-17 rebased onto `orca-parallel-readiness` at `6f62a51` (pull request #11), see Rebase Addendum.
 - Isolation: Branch
 - Security validation triggers: Permissions (the hooks are a permission boundary for agents). No credentials, dependencies, or network access.
 - Delivery method: Pull request to `main`; the user merges.
@@ -68,7 +68,7 @@ See Background a to c.
 
 ## Expected Behaviour
 
-1. `aes-task.sh set <task>` refuses a task whose `- Execution:` line does not start with `Authorized` or `In progress`, and says the user must approve it first. It still refuses a task without Allowed files or a done command.
+1. (Superseded by `2026-12-17-orca-parallel-readiness`; see Rebase Addendum.) `aes-task.sh set <task>` refuses a task whose `- Execution:` line does not start with `Authorized` or `In progress`, and says the user must approve it first. It still refuses a task without Allowed files or a done command.
 2. A dev worker whose brief names an approved task runs `aes-task.sh set <task>` as its first step and can then edit its Allowed files in the same session.
 3. `aes-task.sh pause "<reason>"` records a one-shot pause for the active task in this worktree. The next stop skips the done command, still blocks on changed files outside Allowed files, does not write or count toward `NOT-DONE`, and tells the user the task is paused and not done, with the reason. The pause is used up by that stop; the following stop runs the normal checks.
 4. `pause` without a reason, or with no active task, is refused.
@@ -131,9 +131,9 @@ Two small hook changes (`set` approval check, one-shot `pause`) plus role-file a
 
 | Slice | Complete Behaviour | Acceptance Criteria | Blocked By | Status | Checkpoint |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `set` requires approval | S1 to S3 pass; `enforcement.md` and `upgrade.md` describe it | None | Verified: both regression scripts pass | `46af7db` |
-| 2 | One-shot `pause` | S4 to S7 pass; `enforcement.md` describes it | 1 | Verified: both regression scripts pass | `9b83dc6` |
-| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Verified: done command passes; S8 grep reviewed | `217b752` |
+| 1 | `set` requires approval | S1 to S3 pass; `enforcement.md` and `upgrade.md` describe it | None | Superseded by pull request #11 at rebase; this commit now adds only the task contract | `6b3489a` (was `46af7db`) |
+| 2 | One-shot `pause` | S4 to S7 pass; `enforcement.md` describes it | 1 | Verified: both regression scripts pass | `6a0a13b` (was `9b83dc6`) |
+| 3 | Orca path in role files | S8; CHANGELOG and DEVELOPMENT updated | 2 | Verified: done command passes; S8 grep reviewed | `3ea0bdf` (was `217b752`) |
 
 ## Allowed Scope
 
@@ -204,12 +204,12 @@ Use a one-behaviour-at-a-time red-green loop for S1 to S7.
 - Primary owning task: This task
 - Related accepted behaviours affected: `set` behaviour from the hooks work merged in PR #8 and #10 (no task record in `tasks/`)
 - Cross-task bugs or repairs: None known
-- Required addendum before acceptance: None
+- Required addendum before acceptance: Rebase Addendum (below)
 
 ## Assumptions
 
 - Orca runs workers as Claude Code sessions in the worker's worktree, so the project's `.claude/settings.json` hooks apply there.
-- Managed projects that approved tasks in chat already write `Execution: Authorized` (as `references/contract.md` prescribes), so the stricter `set` will not lock them out.
+- (Withdrawn at rebase.) Approval in chat no longer counts: pull request #11 requires the line written by `aes-task.sh approve`, and `aes-upgrade.py plan` warns about tasks that lack it.
 
 ## Working Hypotheses
 
@@ -218,6 +218,15 @@ Use a one-behaviour-at-a-time red-green loop for S1 to S7.
 ## Open Questions
 
 - None blocking. The approval summary asks about the stricter `set` and the new `pause` power.
+
+## Rebase Addendum
+
+Approved by the user in chat on 2026-12-17 ("是的 继续", after the conflict list for the two branches).
+
+- `orca-parallel-readiness` (pull request #11) implements the approval check for `set` more strictly: only the line `aes-task.sh approve` writes counts. This task's looser check (`Authorized` or `In progress`) is dropped; S1 and S2 are now covered by #11's tests, and an `Authorized by t (test fixture)` line no longer counts as approval.
+- Kept from this task: the one-shot `pause` (S4 to S7), the `pause` wording in `enforcement.md`, the worker's pause-before-waiting rule, and "a scope change continues in a new session in the same worktree" (S8).
+- Taken from #11: `set` refusal text and usage (with `pause` added), batch `approve`, spec-agent and `DEVELOPMENT.md` ownership wording.
+- Delivery: this branch is stacked on #11. Merge #11 first; if #11 is squash-merged, rebase this branch on the new `main` again.
 
 ## Status
 

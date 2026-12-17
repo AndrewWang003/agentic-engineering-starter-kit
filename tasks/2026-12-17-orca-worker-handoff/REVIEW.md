@@ -4,6 +4,14 @@
 
 Made the AES hooks and role files usable by dev workers started by an external orchestrator such as Orca: `aes-task.sh set` now requires an approved task, a new one-shot `aes-task.sh pause` lets a worker end a turn to wait for an answer without a false NOT-DONE record, and the spec, dispatcher, and dev-worker roles describe activation, pausing, and scope changes in the way the hooks enforce them.
 
+## Rebase Addendum Review
+
+- 2026-12-17: rebased onto `orca-parallel-readiness` at `6f62a51` (pull request #11). Conflicts in 10 files were resolved in favour of #11's recorded-approval `set`; this task's own `approved()` check and its test fixtures were dropped, and S1 and S2 are now evidenced by #11's checks ("set: refused while no approval is recorded", "set: an approval line not written by approve is refused", "set: accepts a task that approve approved").
+- `pause` checks pass unchanged under the stricter `set` (11 checks).
+- After rebase: `enforcement-hooks-test.sh` passes (126 checks, also under macOS `/bin/bash` 3.2), and `aes-upgrade-test.sh` passes.
+- No text outside `tasks/` still says that `Authorized` or `In progress` is enough for `set`.
+- Not re-run: the red-first evidence for S1 and S2 belongs to #11's review.
+
 ## Files Changed
 
 - `templates/claude/hooks/aes/aes-task.sh`: approval check in `set`; new `pause`; `clear` also removes a pause.
