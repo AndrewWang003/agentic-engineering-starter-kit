@@ -5,9 +5,9 @@ These instructions apply to this project, which is managed with AESK (Agentic En
 ## Agentic Engineering Starter Kit
 
 - `AGENTIC_ENGINEERING.md` identifies this instance and its source kit. This project's `.agents/skills/` and `templates/` are the workflow source of truth; do not rely on machine-global Skills.
-- When an orchestrator assigns you a role, also follow `.agents/roles/<role>.md`.
-- Adopt later source-kit versions only through an approved upgrade (`start-project` `references/upgrade.md`); never synchronize or overwrite workflow files automatically.
-- In Claude Code, `.claude/hooks/aes/` enforces the active task's Allowed files and done command. With no active task, only `tasks/`, `DEVELOPMENT.md`, and the project documents the hooks list may change; any other change, however small, needs an approved task. To stop and ask the user mid-task, write the question to the task's PAUSED note (see `start-task`). Do not edit, bypass, or disable the hooks; only the user may turn them off.
+- When work runs through Orca, follow `.agents/roles/README.md`; a reviewer worker also follows `.agents/roles/reviewer.md`.
+- Adopt later source-kit versions only through an approved upgrade (Upgrading in `start-project` `references/onboarding.md`); never synchronize or overwrite workflow files automatically.
+- `.github/scripts/aesk-task-check.sh <task> <base>` checks a task's Allowed files, approval, and done command. Run it before reporting a task done; CI runs it on every pull request when the workflow is installed.
 
 ## Precedence
 
@@ -41,17 +41,6 @@ Status: Not yet defined
 - Relevant available Skills: Status: Not yet defined
 - Known capability gaps and unverified behaviour: Status: Not yet defined
 
-## Model Routing
-
-Optional. When several agents run through an orchestrator, the dispatcher (`.agents/roles/dispatcher.md`) uses this table to pick the agent for each issue's `model:*` label. The routing maintainer proposes changes in pull requests the user approves.
-
-| Label | Agent | Model | Effort | Use for |
-| --- | --- | --- | --- | --- |
-| `model:light` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Small, mechanical changes |
-| `model:std` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Ordinary features and fixes |
-| `model:hard` | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Cross-module, risky, or ambiguous work |
-| Reviewer | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | A different model family from the dev worker |
-
 ## Working Rules
 
 - Before planning medium or large work, read in order: the current user instruction, `AGENTS.md`, the accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask instead of guessing.
@@ -60,7 +49,7 @@ Optional. When several agents run through an orchestrator, the dispatcher (`.age
 - Permission to edit is not permission to commit, push, or publish. Create checkpoint commits only when the task contract authorizes them, after a complete slice passes its validation.
 - After a contracted task is implemented and validated, run `review-task` without being asked.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
-- Keep `DEVELOPMENT.md` short and current: update it when status, gates, risks, verified checks, or next steps change, and leave history to task records, Git, or `CHANGELOG.md`. As an orchestrated dev worker, leave it to the merge agent.
+- Keep `DEVELOPMENT.md` short and current: update it when status, gates, risks, verified checks, or next steps change, and leave history to task records, Git, or `CHANGELOG.md`. As an Orca worker, leave it to the coordinator.
 - Before handoff, report changed files, checks run, skipped checks, known limits, and the next gate.
 
 ## Always-On Guardrails

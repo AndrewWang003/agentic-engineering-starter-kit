@@ -46,14 +46,6 @@ body:
       options: ["S", "M", "L"]
     validations:
       required: true
-  - type: dropdown
-    id: model
-    attributes:
-      label: Model tier
-      description: Set the matching model label too.
-      options: ["light", "std", "hard"]
-    validations:
-      required: true
   - type: checkboxes
     id: ui
     attributes:

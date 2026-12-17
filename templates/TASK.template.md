@@ -10,7 +10,7 @@ Status: Not yet defined
 
 - Contract: Draft
 - Execution: Not authorized
-- Approved: Not yet; only `aes-task.sh approve`, run by the user, fills this line
+- Approved: Not yet; filled as `by <who> on <date>` only after the user's explicit yes
 - Acceptance: Not submitted
 - Acceptance authority: User | Agent
 - Checkpoint commits: Authorized | Not authorized
@@ -64,7 +64,7 @@ Every acceptance scenario needs at least one row that names its test or check in
 - Done command (one command whose passing output proves the task is done): Status: Not yet defined
 - Other required checks: Status: Not yet defined
 
-The enforcement hooks read the Allowed files list and the Done command line exactly as written above; keep their format.
+The task check (`.github/scripts/aesk-task-check.sh`) reads the Allowed files list and the Done command line exactly as written above; keep their format.
 
 ## Facts And Unknowns
 

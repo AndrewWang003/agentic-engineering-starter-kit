@@ -1,13 +1,13 @@
 # AESK: Agentic Engineering Starter Kit
 
-A small set of Markdown templates, Skills, and Claude Code hooks for building small software projects with AI coding agents (Codex, Claude) with more structure than pure vibe coding:
+A small set of Markdown templates, Skills, and one check script for building small software projects with AI coding agents (Codex, Claude) with more structure than pure vibe coding:
 
 - important project knowledge lives in files, not only in chat;
 - medium and large work gets a written task contract with an explicit file scope and a done command;
-- the agent stays inside that scope, and in Claude Code hooks enforce it;
+- the agent stays inside that scope, and every pull request is checked against it;
 - a task is complete only with evidence, and the user keeps the decisions that need a human.
 
-It is not a multi-agent platform, workflow engine, project management app, database, memory system, or autonomous software factory. It can describe how to run several agents through an external orchestrator such as Orca, but does not run them itself.
+It is not a multi-agent platform, workflow engine, project management app, database, memory system, or autonomous software factory. Parallel work runs on Orca, which already handles worktrees, dependencies, questions, and reports; AESK adds only what Orca does not: the task contract, the evidence, and which decisions stay with you.
 
 ## Why I Built This
 
@@ -42,18 +42,17 @@ For a clear, small request, skip the optional Skills and go straight to `start-p
 ## What Is Included
 
 - `.agents/skills/`: the Skills above, the single source of truth for each workflow.
-- `templates/`: project foundation (`PROJECT`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `AGENTIC_ENGINEERING`), task contracts (`TASK`, `TASK-SMALL`), the review report, GitHub issue and pull request forms, and the enforcement hooks in `templates/claude/hooks/aes/`.
-- `.agents/roles/`: optional role files (spec, dispatcher, dev worker, reviewer, merge, release, routing maintainer) for running several agents through an orchestrator such as Orca.
-- `tools/aes-upgrade.py`: upgrades an already managed project to a newer kit version, file by file and only after approval.
-- `examples/`: a minimal example project and regression tests for the hooks and the upgrade tool.
+- `templates/`: project foundation (`PROJECT`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `AGENTIC_ENGINEERING`), task contracts (`TASK`, `TASK-SMALL`), the review report, GitHub issue and pull request forms, and the task check (`github/scripts/aesk-task-check.sh`, plus a CI workflow that runs it).
+- `.agents/roles/`: one page on running work through Orca (the worker brief and who decides what) and the reviewer role.
+- `examples/`: a minimal example project and a regression test for the task check.
 - `tasks/`: real task contracts and reviews from building this kit.
 
 ## Quick Start
 
 Open an agent in this repository and ask it to:
 
-- **Start a new project.** `start-project` runs a short guided discovery, shows a summary to approve, confirms the destination folder, and creates an independent managed project there: its own rules, Skills, templates, hooks, and an optional first Git commit. Nothing is created before you approve, and the new project does not inherit this kit's history.
-- **Adopt the kit in an existing repository.** `start-project` onboards it: it keeps the existing `CLAUDE.md`, `AGENTS.md`, and notes (only adding to them), never touches source code, and writes only the paths you approve. An already onboarded project is upgraded with `tools/aes-upgrade.py` instead.
+- **Start a new project.** `start-project` runs a short guided discovery, shows a summary to approve, confirms the destination folder, and creates an independent managed project there: its own rules, Skills, templates, task check, and an optional first Git commit. Nothing is created before you approve, and the new project does not inherit this kit's history.
+- **Adopt the kit in an existing repository.** `start-project` onboards it: it keeps the existing `CLAUDE.md`, `AGENTS.md`, and notes (only adding to them), never touches source code, and writes only the paths you approve. An already onboarded project is upgraded by comparing its AESK files with the kit and taking only what you approve.
 - **Change an existing managed project.** Open the agent in that project and use `start-task`.
 
 A managed project's local files are its source of truth. Later improvements to this kit reach it only through an approved upgrade. You can also copy or adapt the templates by hand if you do not want the guided workflow.
@@ -61,7 +60,7 @@ A managed project's local files are its source of truth. Later improvements to t
 ## The Task Lifecycle
 
 1. The agent inspects the repository and writes a task contract from `templates/TASK-SMALL.template.md` (low-risk, few files) or `templates/TASK.template.md`. The contract names the Allowed files and one done command, and for behaviour changes the acceptance scenarios with a test per scenario.
-2. You approve the contract, execution scope, checkpoint-commit policy, and acceptance authority in one step. With the hooks installed you run `bash .claude/hooks/aes/aes-task.sh approve <task>` in your own terminal; agents cannot.
+2. You approve the contract, execution scope, checkpoint-commit policy, and acceptance authority in one step, in chat. The agent records it on the contract's `Approved` line; several contracts can share one `yes`.
 3. The agent implements one vertical slice at a time, test first where tests fit, and runs the done command. When it needs your decision mid-task, it pauses with a written question instead of guessing.
 4. `review-task` checks spec fit and project standards separately and records the evidence. Unless the contract delegated acceptance to the agent and everything was observable, it hands you a manual test guide in your language and the task waits for your acceptance.
 
@@ -70,25 +69,20 @@ Each contract records its state near the top:
 ```text
 Contract: Draft | Accepted
 Execution: Not authorized | Authorized | In progress | Paused
-Approved: by <who> on <when>, scope <fingerprint> (aes-task.sh approve)
+Approved: by <who> on <when> (how)
 Acceptance: Not submitted | Pending QA | Accepted
 Acceptance authority: User | Agent
 ```
 
-The rules behind these fields are in `.agents/skills/start-task/references/contract.md`. Small, low-risk changes (a typo, a heading, a direct question) skip the contract; in a project with the hooks, a source change still needs a short approved task, while `tasks/`, `DEVELOPMENT.md`, and a few project documents can change without one.
+The rules behind these fields are in `.agents/skills/start-task/references/contract.md`. Small, low-risk changes (a typo, a heading, a direct question) skip the contract.
 
-## Enforcement Hooks
+## Scope Check
 
-Rules in Markdown are advice. In Claude Code, the hooks in `.claude/hooks/aes/` make the core ones hold:
+Rules in Markdown are advice; the check makes the core ones hold where it counts, at the pull request. `bash .github/scripts/aesk-task-check.sh tasks/<task> <base>` fails when the contract has no `Approved` line, a changed file is outside its Allowed files (the task's own files and `DEVELOPMENT.md` are always allowed), or the done command fails. A worker runs it before reporting done, and `.github/workflows/aesk-task-check.yml` runs it on every pull request whose description has a `Task: tasks/<task>` line, whichever agent wrote it.
 
-- at session start they tell the agent the active task, its Allowed files, and its done command;
-- they block edits outside the active task's Allowed files;
-- they block finishing until every change is in scope and the done command passes, and after three failed attempts record the task as NOT done;
-- they let an agent pause to ask you, and refuse a task whose scope changed after you approved it.
+## Running On Orca
 
-A CI workflow template runs the same scope check and done command for agents without hooks (Codex, Gemini). Details, worktrees, subfolder projects, and known limits: `.agents/skills/start-project/references/enforcement.md`.
-
-File, command, and variable names (`.claude/hooks/aes/`, `aes-task.sh`, `tools/aes-upgrade.py`, `AES_HOOKS`) keep the `aes` prefix from the kit's earlier name, so projects that already use them keep working.
+Write one contract per piece of work, approve them in chat, commit them, then let Orca start a worker per task with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request. A separate reviewer worker, from another model family when available, runs `review-task`; you accept and merge.
 
 ## Terminology
 
@@ -102,9 +96,9 @@ The flow adapts ideas from AIHero's [Main Flow](https://www.aihero.dev/skills) a
 
 The kit is file-based and removable. Removing it does not touch the project's source code, and there is no database, server, or runtime to migrate. Work in this order:
 
-1. If the enforcement hooks are installed, run `bash .claude/hooks/aes/aes-task.sh clear` (it forgets the active task, kept in the Git folder), then `bash .claude/hooks/aes/aes-install.sh --uninstall`, and restart Claude Code. Uninstall before deleting any hook file: settings entries left behind make every session report a missing hook script.
-2. Delete what AESK added for agents: `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt` if it exists, the `.claude/skills/<name>` links that point into `.agents/skills/`, `.agents/` (Skills, roles, and `aes-manifest.txt`), and `templates/`.
-3. Delete `.github/workflows/aes-task-check.yml` if it was added, and the issue and pull request templates under `.github/` if you no longer want them.
+1. If the project still has the older enforcement hooks, remove them first as Upgrading in `.agents/skills/start-project/references/onboarding.md` describes.
+2. Delete what AESK added for agents: the `.claude/skills/<name>` links that point into `.agents/skills/`, `.agents/` (Skills and roles), and `templates/`.
+3. Delete `.github/scripts/aesk-task-check.sh` and `.github/workflows/aesk-task-check.yml` if they were added, and the issue and pull request templates under `.github/` if you no longer want them.
 4. Keep, archive, or delete the project documents, which may hold knowledge worth keeping: `AGENTIC_ENGINEERING.md`, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, `AGENTS.md`, and `tasks/`. In `CLAUDE.md`, remove the `@AGENTS.md` line if `AGENTS.md` goes, or the whole file if that line is all it holds.
 
 ## Credits And License

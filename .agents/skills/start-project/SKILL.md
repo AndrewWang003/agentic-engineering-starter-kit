@@ -17,7 +17,7 @@ Classify first; ask at most two focused questions when the route is not evident.
 
 - **A. New project**: no repository represents the idea, or the destination is empty or not yet created. Continue below.
 - **B. Change inside an existing project** (feature, fix, refactor, investigation, migration, release, algorithm improvement): stop, explain briefly that it belongs to `start-task`, and recommend it. Never create a new, nested, or separate planning project, and never treat such work as a new project's first version.
-- **C. Adopt AESK in an existing repository**, whether or not it has its own `CLAUDE.md` or `AGENTS.md`: follow `references/onboarding.md`. If it already has `AGENTIC_ENGINEERING.md` or `.agents/aes-manifest.txt`, follow `references/upgrade.md` instead. Then recommend `start-task` for the actual change.
+- **C. Adopt AESK in an existing repository**, whether or not it has its own `CLAUDE.md` or `AGENTS.md`: follow `references/onboarding.md`. If it already has `AGENTIC_ENGINEERING.md`, follow Upgrading in that reference instead. Then recommend `start-task` for the actual change.
 
 ## 1. Discover
 

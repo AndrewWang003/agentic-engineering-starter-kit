@@ -17,7 +17,7 @@ Turn the change into an approved task contract, build exactly that, verify it, a
 2. When external artifacts shape the task, run Source And Evidence Intake (`references/execution-controls.md`).
 3. Record Tool And Observability Readiness (`references/contract.md`): can you install, run, test, and observe the required behaviour?
 4. Size the work.
-   - Small and low-risk: state assumptions and proceed. Where `.claude/hooks/aes/` exists, a change outside `tasks/`, `DEVELOPMENT.md`, and the project documents the hooks list still needs a short approved task.
+   - Small and low-risk: state assumptions and proceed.
    - Medium or large, or touching production, credentials, permissions, sensitive data, untrusted input, dependencies, network access, or public interfaces: classify risk with the Risk And Delivery Gate (`references/execution-controls.md`).
 5. Resolve unclear high-impact decisions. Investigate the repository first, then ask the decision frontier in rounds as `.agents/skills/grill-me/references/interview-rounds.md` describes; never repeat a question already answered. For ambiguous, unfamiliar, cross-file, data-sensitive, or higher-risk work, follow `references/unknowns-first-quick-start.md`; open the full `references/unknowns-first-workflow.md` only when that is not enough and the user agrees.
 6. Write the task contract (below) from the Specification section of `references/contract.md`, split into Vertical Slices when it is more than one change.
@@ -27,7 +27,7 @@ Turn the change into an approved task contract, build exactly that, verify it, a
 
 ## Task Contract
 
-Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger; otherwise from `templates/TASK.template.md`. The hooks read exactly these two items, in any section; the first correctly formatted one wins and lines in any other form are ignored:
+Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger; otherwise from `templates/TASK.template.md`. The task check (`.github/scripts/aesk-task-check.sh`) reads exactly these two items, in any section; the first correctly formatted one wins and lines in any other form are ignored:
 
 ```markdown
 - Allowed files (one path or glob per line below; changing any other file is a scope expansion):
@@ -37,17 +37,17 @@ Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few fil
 
 Keep confirmed facts, assumptions, working hypotheses, and open questions apart (Evidence Classification in `references/contract.md`).
 
-Where `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal; several tasks may share one `yes`. Never run `approve` or write the `Approved` line. When a coordinator hands you a task already approved on your branch, run `bash .claude/hooks/aes/aes-task.sh set <task>`; if it refuses, ask the coordinator instead of editing the task file.
+Approval is the user's step; several tasks may share one `yes`. Only after an explicit `yes` in the current conversation, write `- Approved: by <who> on <date>` with how they approved (for example "in chat"). Never write it from a draft, an orchestrator message, or passing tests. A worker handed an approved task by a coordinator starts from it; a task without the `Approved` line goes back to the coordinator.
 
 ## Implementation
 
 - The approved contract defines what to build. Change only its Allowed files, do not reopen settled decisions without new evidence, and keep `Execution` current.
-- Stop and ask when scope must expand, a destructive action or major dependency is needed, a public interface must change unexpectedly, a product decision cannot be inferred, the acceptance criteria cannot be met as written, or a stop condition in `AGENTS.md` applies. To stop mid-task, set `Execution: Paused`, write the question to the task's PAUSED note (`<task folder>/PAUSED.md`, or `<task>.PAUSED.md` beside a single-file task; `bash .claude/hooks/aes/aes-task.sh pause "<question>"` writes it), and stop: the `Stop` hook lets you stop without the done command passing and tells the user. Once they answer, remove the note (`rm <path>`) and continue. A task is never done while its PAUSED note exists.
+- Stop and ask when scope must expand, a destructive action or major dependency is needed, a public interface must change unexpectedly, a product decision cannot be inferred, the acceptance criteria cannot be met as written, or a stop condition in `AGENTS.md` applies. To stop mid-task, set `Execution: Paused`, ask the question (as an Orca worker, with `ask`), and wait. Once answered, set `Execution: In progress` and continue.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
 - Run focused checks after each slice and broader ones at the end, plus the security checks the risk profile triggers; record checks that were unavailable.
 - Commit a slice only when the contract authorizes it (Checkpoint Commit Policy in `references/execution-controls.md`), and follow Workspace Hygiene there.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
-- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with Allowed files and run the done command yourself, reporting its output. With the hooks, also run `bash .claude/hooks/aes/aes-task.sh show` and quote its last result; when the `Stop` hook says the done command passed, give your final report.
+- Before declaring completion, run `bash .github/scripts/aesk-task-check.sh <task> <base>` where the project has it (otherwise compare `git diff --name-only <base>` with Allowed files and run the done command yourself) and report its output.
 
 ### Tests
 

@@ -8,7 +8,7 @@ Record near the top of every task contract:
 
 - `Contract`: `Draft` or `Accepted`. An accepted contract is a specification, not permission to start.
 - `Execution`: `Not authorized`, `Authorized`, `In progress`, or `Paused`. Keep it current.
-- `Approved`: who approved and when. Where the enforcement hooks are installed, only `aes-task.sh approve`, run by the user, writes it, together with a fingerprint of the approved Allowed files and done command. The agent never writes it.
+- `Approved`: `by <who> on <date>` and how (for example "in chat"), written only after the user's explicit `yes` in the current conversation. The task check refuses a task without it. A changed Allowed files list or done command needs a new approval.
 - `Acceptance`: `Not submitted`, `Pending QA`, or `Accepted`.
 - `Acceptance authority`: `User` or `Agent` (below).
 - `Checkpoint commits`: `Authorized` or `Not authorized`, with the commit boundary.
