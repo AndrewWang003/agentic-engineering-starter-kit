@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Narrowed the multi-agent scope rule: the kit still contains no runtime, scheduler, or queue of its own, but may describe how to run several agents through an external orchestrator such as Orca.
 - Refreshed against `mattpocock/skills` `49dd158`: interviews now ask the decision frontier in numbered rounds with recommended answers, from one shared `grill-me/references/interview-rounds.md`.
 - Added implementation-coupled, tautological, and horizontal-slicing test anti-patterns, seam notes, and a reproduce-first rule for hard bugs.
 - Moved conditional `start-task` controls and `start-project` initialization into reference files behind explicit pointers.
