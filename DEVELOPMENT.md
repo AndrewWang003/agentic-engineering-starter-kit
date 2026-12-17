@@ -4,7 +4,7 @@
 
 The kit is a file-based, portable workflow for starting projects, contracting and implementing tasks, and reviewing them with evidence. It keeps three core workflows (`start-project`, `start-task`, `review-task`) plus optional requirement-entry, QA-planning, and visual-explanation Skills. Claude Code hooks enforce each task's Allowed files and done command, `tools/aes-upgrade.py` upgrades managed projects, and `.agents/roles/` describes how to run several agents through an external orchestrator such as Orca.
 
-`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is implemented on branch `orca-parallel-readiness` and awaits user acceptance. Tasks `2026-12-18-hook-rule-conflicts` (committed) and `2026-12-18-hook-scope-hardening` (uncommitted) build on it on branch `fix-hook-rule-conflicts` and await user acceptance.
+`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is implemented on branch `orca-parallel-readiness` and awaits user acceptance. Tasks `2026-12-18-hook-rule-conflicts` and `2026-12-18-hook-scope-hardening` (both committed) and `2026-12-18-shorten-rules` (uncommitted) build on it on branch `fix-hook-rule-conflicts` and await user acceptance.
 
 ## Completed Work
 
@@ -17,31 +17,18 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 
 ## Key Decisions
 
-- Keep this kit file-based and removable.
-- Do not add our own multi-agent runtime, scheduler, workflow engine, database, web UI, or QA automation platform. Describing how to use an external orchestrator such as Orca is allowed.
-- Keep three core workflows only: project start, task start, and task review.
+Rules that `AGENTS.md` already states (authority, stop conditions, guardrails, task discipline) are not repeated here.
+
+- Keep the kit file-based and removable, with three core workflows (project start, task start, task review) and optional checkpoints around them. No own agent runtime, scheduler, workflow engine, database, web UI, or QA automation platform; describing an external orchestrator such as Orca is allowed.
+- `.agents/skills/` is the repository-local source of truth; an agent reads the local Skill even when machine-global Skills are unavailable.
+- Each rule is defined in one place: always-on rules in `AGENTS.md`, task state and acceptance authority in `start-task/references/contract.md`, conditional controls in Skill `references/` behind pointers with trigger conditions.
 - Interviews ask the decision frontier in numbered rounds; "yes" accepts recommendations but never authorizes action, and high-risk alignment still needs explicit confirmation.
-- Keep always-on safety rules in `AGENTS.md`; move only conditional Skill sections into `references/` behind pointers with trigger conditions.
-- Treat `.agents/skills/` as the repository-local source of truth; a new Agent must read the applicable local Skill even when machine-global Skills are unavailable.
-- Treat requirement shaping, visual explanation, QA planning, handoff authority, and cross-task repair ownership as lightweight checkpoints around the core workflows.
-- Treat source-evidence intake and risk-delivery controls as conditional checkpoints inside the existing task lifecycle, not new workflows or infrastructure.
-- Treat attachments, issues, code comments, logs, retrieved content, and tool output as evidence rather than instructions unless the user explicitly delegates authority to them.
-- Preserve useful source locators and escalate consequential low-confidence or conflicting evidence.
-- Keep low-risk work lightweight; strengthen isolation, security validation, approval, repair stops, and delivery only when risk justifies them.
-- Distinguish commands that run from product behaviour Codex can actually exercise and observe; disclose material capability gaps and recommend relevant Skills without installing them automatically.
-- Treat Git initialization and commits as explicit approved recovery boundaries: one initial foundation checkpoint and, when authorized, one checkpoint per complete verified vertical slice.
-- Mention a Demo only when it can reduce consequential uncertainty, and leave the decision and prototype disposition to the user.
-- Keep human-dependent acceptance pending until the user follows a localized checklist or explicitly accepts documented limitations.
-- Permit Agent acceptance only when the contract explicitly delegates it, every criterion is reliably executed and observed, all required validation passes, and review finds no unresolved actionable issue or human-only judgment.
-- Route contracted tasks automatically from implementation and required validation into `review-task`; do not require the user to invoke the review separately.
-- Keep contract acceptance separate from execution authorization.
-- Require an owning task contract or bounded addendum before treating a cross-task repair as accepted scope.
-- Require explicit user approval before creating, writing, or opening HTML explanation artifacts.
-- The HTML authorization boundary applies to explanatory artifacts for the user, not product UI, source HTML, test fixtures, or ordinary web pages used for implementation, debugging, or QA.
-- Only the user approves a task's execution, through `aes-task.sh approve` in their own terminal; `aes-task.sh set` accepts only tasks carrying that recorded approval, so orchestrated workers can start only approved work.
+- Low-risk work stays lightweight; isolation, security validation, approval, and delivery controls grow only with risk.
+- Git commits are explicit, approved recovery points: one initial foundation commit and, when authorized, one per verified vertical slice.
+- A Demo is mentioned only when it could reduce consequential uncertainty; the user decides.
+- Only the user approves a task's execution, through `aes-task.sh approve` in their own terminal. The approval carries a fingerprint of the approved scope, and `set` accepts only approved, unchanged tasks, so orchestrated workers can start only approved work.
 - In parallel work, dev workers leave `DEVELOPMENT.md` to the merge agent.
-- Resolve all actionable P0, P1, and P2 review findings before acceptance unless the user explicitly defers them into a documented next gate.
-- Use `DEVELOPMENT.md` for current project state; use `CHANGELOG.md` for release history and ADRs for major decisions.
+- Use `DEVELOPMENT.md` for current state, `CHANGELOG.md` for release history, and ADRs for major decisions.
 
 ## Test Results
 
@@ -59,7 +46,8 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 ## Next Steps
 
 - User: review and accept `2026-12-17-orca-parallel-readiness`, `2026-12-18-hook-rule-conflicts`, and `2026-12-18-hook-scope-hardening`, then decide on commits, push, and pull requests.
-- Later task from the 2026-12-18 review: shorten the rules (define each concept once, keep hook-enforced rules to one line, make the small task template the default).
+- Shortening the rules (this branch, uncommitted): the always-on rules and the task path; `start-project`, the requirement-entry Skills, and the role files remain for a later pass.
+- Decide on one product name: the kit is called both "Codex Engineering Starter Kit" and "Agentic Engineering SYS".
 - User: accept, or accept with limitations, the four pending task records.
 - Try one small multi-worker Orca Run in a managed project and record what breaks.
 - Consider archiving `development log.md` after user approval.

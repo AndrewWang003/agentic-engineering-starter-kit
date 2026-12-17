@@ -1,118 +1,54 @@
 # Task Contract Controls
 
-Detail for `start-task` steps 3, 7, 8, and 10. Read the section the step points to.
-
-## Tool And Observability Readiness
-
-Before implementation, record only the capabilities relevant to this task:
-
-- install, development, test, build, and launch commands;
-- the test interface through which Codex must observe the real result;
-- required fixtures, sample files, test accounts, credentials, devices, or services;
-- whether Codex can execute the behaviour and whether it can observe the outcome;
-- relevant Skills already available and missing capabilities worth recommending;
-- behaviours that remain unverified because a capability is unavailable.
-
-Running a command is not the same as observing the product. For example, a successful web build does not verify browser interaction, and a successful desktop compilation does not verify the application window. Recommend a relevant Skill when it would close a material validation gap. Do not install Skills or plugins without user approval, and do not claim completion for behaviour Codex could neither exercise nor observe.
-
-## Specification
-
-Synthesize the current conversation and repository evidence into the task contract. Do not restart discovery from zero.
-
-If `to-spec` already created a task contract, verify it against the live repository and reuse it. Ask only about newly discovered high-impact gaps; do not repeat the completed interview.
-
-The specification should state:
-
-- the user-visible or system-visible problem;
-- the expected solution and behaviours;
-- user value, when relevant;
-- implementation decisions that materially constrain the work;
-- the stable public behaviour or interface through which the result will be tested;
-- testing decisions and comparable existing tests;
-- acceptance scenarios and test strategy when behavior correctness needs an explicit checkpoint;
-- explicit out-of-scope behaviour.
-
-Prefer an existing stable testing interface over introducing a new one. Confirm a new public interface with the user before implementation.
+The one place that defines task state, approval, and acceptance authority. `start-task`, `review-task`, `AGENTS.md`, and the task templates point here.
 
 ## Task State And Authorization
 
-Keep task contract acceptance separate from execution authorization.
+Record near the top of every task contract:
 
-The task contract should state:
+- `Contract`: `Draft` or `Accepted`. An accepted contract is a specification, not permission to start.
+- `Execution`: `Not authorized`, `Authorized`, `In progress`, or `Paused`. Keep it current.
+- `Approved`: who approved and when. Where the enforcement hooks are installed, only `aes-task.sh approve`, run by the user, writes it, together with a fingerprint of the approved Allowed files and done command. The agent never writes it.
+- `Acceptance`: `Not submitted`, `Pending QA`, or `Accepted`.
+- `Acceptance authority`: `User` or `Agent` (below).
+- `Checkpoint commits`: `Authorized` or `Not authorized`, with the commit boundary.
+- The authorized slice or scope, and the next gate.
 
-- `Contract`: `Draft` or `Accepted`;
-- `Execution`: `Not authorized`, `Authorized`, `In progress`, or `Paused`;
-- `Approved`: who approved and when, written only by `aes-task.sh approve` when the hooks are installed; the agent never writes it, and updating `Execution` leaves it in place;
-- `Acceptance`: `Not submitted`, `Pending QA`, or `Accepted`;
-- `Acceptance authority`: `Agent` or `User`;
-- authorized slice or scope;
-- next gate before implementation or continuation.
-- whether checkpoint commits are authorized and their intended boundary.
+Rules:
 
-Do not infer authorization from a draft contract, an accepted-but-unapproved contract, passing tests, a later commit, or an existing implementation. If authoritative files disagree about status or permission to proceed, stop and ask the user to reconcile them before editing or broadening scope.
-
-Logically separate approvals may share one user interaction. When the approval summary clearly identifies the contract, execution scope, checkpoint policy, and acceptance authority, one explicit approval can authorize all four; do not ask for them again during ordinary in-scope execution.
+- Never infer authorization from a draft or accepted contract, passing tests, a later commit, or existing code. If the contract, `DEVELOPMENT.md`, `PROJECT.md`, or repository instructions disagree about status or permission to proceed, stop and ask the user to reconcile them.
+- One explicit approval may cover the contract, execution scope, checkpoint commits, and acceptance authority when the approval summary names all four. Do not ask again for ordinary in-scope work afterwards.
+- Permission to edit is never permission to commit, push, or publish.
 
 ## Acceptance Authority
 
-Record who may make the final acceptance decision:
+- `Agent` only when the contract explicitly delegates it, every acceptance criterion can be reliably executed and observed by the agent, all required validation passes, review leaves no actionable finding, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains.
+- `User` in every other case. It is the default, and changing it needs the user's approval.
+- Acceptance authority never covers production, release, push, publication, destructive action, or scope expansion.
 
-- `Agent`: Use only when every acceptance criterion can be reliably executed and observed by Codex, all required validation passes, review has no unresolved actionable findings, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains.
-- `User`: Use when any acceptance criterion depends on human judgment or on behaviour Codex cannot reliably execute and observe.
+## Specification
 
-Default to `User` unless the task contract explicitly delegates acceptance to `Agent`. Acceptance authority does not authorize production, release, push, publication, destructive action, or scope expansion. Changing the recorded authority requires user approval.
+Synthesize the conversation and repository evidence; do not restart discovery. If `to-spec` already wrote the contract, check it against the live repository and ask only about new high-impact gaps. State:
+
+- the problem and the expected behaviour, and user value when relevant;
+- implementation decisions that constrain the work;
+- the stable public behaviour or interface the tests use, with comparable existing tests. Prefer an existing interface; confirm a new public one with the user;
+- acceptance scenarios and a test strategy that names at least one test or check per scenario, when correctness needs them;
+- what is out of scope.
+
+## Tool And Observability Readiness
+
+Record only what this task needs: install, run, test, and build commands; the interface through which the real result is observed; fixtures, accounts, credentials, devices, or services; whether the agent can execute the behaviour and observe the outcome; and what will stay unverified.
+
+Running a command is not observing the product: a successful web build does not prove browser behaviour, and a desktop compile does not prove the window works. Suggest a relevant Skill when it would close a material gap, never install one without approval, and never claim behaviour the agent could neither exercise nor observe.
 
 ## Vertical Slices
 
-For work that cannot be completed safely as one small change, create a short sequence of vertical slices.
-
-Each slice should:
-
-- deliver a narrow but complete path through the affected layers;
-- be independently demoable or verifiable;
-- fit within one focused implementation pass;
-- list genuine blockers;
-- carry its own acceptance criteria.
-
-Do not split ordinary feature work into separate data, backend, frontend, and test phases. A broad mechanical refactor may instead use an expand, migrate, contract sequence when individual vertical slices cannot remain valid.
-
-Ask the user to approve the granularity and blockers as part of task-contract approval.
-
-## Task Contract Must Include
-
-- Task ID and name
-- Background
-- User value, when relevant
-- Goal
-- Current behaviour, when relevant
-- Expected behaviour
-- Specification summary
-- Testing interface
-- Tool and observability readiness, including relevant or suggested Skills and unverified behaviour
-- Source and evidence intake, when external artifacts materially affect the task
-- Acceptance scenarios and test strategy, when relevant
-- Vertical slices and blockers, when needed
-- Task state and authorization: `Contract`, `Execution`, `Acceptance`, authorized scope, and next gate
-- Acceptance authority and the evidence conditions that make Agent acceptance safe, when delegated
-- Risk and delivery profile, when the tier changes execution controls
-- Checkpoint commit policy and recorded slice checkpoints, when relevant
-- Owning task or addendum, when cross-task behaviour is affected
-- Allowed scope
-- Forbidden scope
-- Acceptance criteria
-- Required validation
-- Approval-required situations
-- Assumptions
-- Working hypotheses, when relevant
-- Status
+When the work is more than one small change, split it into slices that each deliver a narrow, complete path through the affected layers, can be verified alone, fit one focused pass, and carry their own acceptance criteria and genuine blockers. Do not split ordinary work by layer (data, backend, frontend, tests); a broad mechanical refactor may use an expand, migrate, contract sequence instead. The user approves the granularity and blockers with the contract.
 
 ## Evidence Classification
 
-Keep verified facts separate from theories:
-
-- Use `Confirmed` for repository behaviour directly observed in code, data, or commands.
-- Use `Assumptions` for reasonable operating assumptions that are not yet verified.
-- Use `Working hypotheses` for possible root causes, likely explanations, or suspected failure sources.
-- Use `Open questions` for facts that must be answered before safe implementation.
-
-Do not record possible root causes as confirmed facts. Do not recommend implementation changes before the relevant working hypotheses are investigated or accepted as the basis for the task.
+- `Confirmed`: observed directly in code, data, or command output.
+- `Assumptions`: reasonable but not yet verified.
+- `Working hypotheses`: possible root causes or explanations. Never record one as confirmed, and do not change code for it until it is investigated or accepted as the task's basis.
+- `Open questions`: facts that must be answered before safe implementation.
