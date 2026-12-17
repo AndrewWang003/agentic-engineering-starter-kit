@@ -30,7 +30,7 @@ Check the result against the task contract and project standards on two separate
 15. Record lessons learned without blending them into the two review verdicts.
 16. Check workspace hygiene: distinguish intentional durable files from temporary or rebuildable output, and report any cleanup candidate without deleting it.
 17. Produce a detailed manual acceptance handoff for user-visible or system-visible behaviour that needs human confirmation.
-18. Apply the task contract's acceptance authority: accept only when Agent authority is explicit and all evidence conditions are satisfied; otherwise leave acceptance pending for the user. Once the task is accepted and `.claude/hooks/` exists, run `bash .claude/hooks/aes-task.sh clear`.
+18. If `NOT-DONE.md` exists in the task folder, do not accept; report its failed check. Apply the task contract's acceptance authority: accept only when Agent authority is explicit and all evidence conditions are satisfied; otherwise leave acceptance pending for the user. Once the task is accepted and `.claude/hooks/` exists, run `bash .claude/hooks/aes-task.sh clear`.
 19. Recommend project rule changes only when justified, and classify each lesson first: a mechanical mistake (a fixed pattern, banned API, or file-location rule) points to an automated check, which needs user approval before any script or automation is added; a judgement call points to project standards. Keep `AGENTS.md` additions to rules every task needs, and do not add a rule from one isolated incident.
 20. Recommend a new reusable Skill only when a workflow has repeated or clearly has cross-project value.
 

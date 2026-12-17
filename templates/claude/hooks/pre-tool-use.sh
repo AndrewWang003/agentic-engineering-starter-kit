@@ -12,6 +12,11 @@ file="$(aes_json .tool_input.file_path)"
 case "$file" in /*) ;; *) file="$AES_ROOT/$file" ;; esac
 case "$file" in "$AES_ROOT"/*) rel="${file#"$AES_ROOT"/}" ;; *) exit 0 ;; esac
 
+case "$rel" in tasks/*/NOT-DONE.md)
+  echo "AES: blocked edit to $rel. Only the Stop hook writes or removes it, once the done command passes." >&2
+  exit 2 ;;
+esac
+
 task="$(aes_active_task)"
 if [ -z "$task" ]; then
   case "$rel" in tasks/* | DEVELOPMENT.md) exit 0 ;; esac

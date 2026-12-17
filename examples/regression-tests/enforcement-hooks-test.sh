@@ -75,8 +75,13 @@ check "retry 2" 2 "$(stop s2 true)"
 check "retry 3" 2 "$(stop s2 true)"
 out="$(printf '{"session_id":"s2","stop_hook_active":true}' | bash $h/stop.sh 2>/dev/null)"; rc=$?
 check "gives up after 3 attempts" 0 "$rc"
-printf '%s' "$out" | python3 -c 'import json,sys; assert "not verified" in json.load(sys.stdin)["systemMessage"]'; check "warns the user when giving up" 0 $?
+printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "NOT done" in m and "outside the Allowed files" in m'; check "tells the user the task is NOT done and why" 0 $?
+grep -q "outside the Allowed files" tasks/t1/NOT-DONE.md; check "giving up writes NOT-DONE.md with the failed check" 0 $?
+check "agent cannot edit NOT-DONE.md" 2 "$(edit s2 "$repo/tasks/t1/NOT-DONE.md")"
+printf '{"session_id":"s2b","source":"startup"}' | bash $h/session-start.sh | grep -q "NOT-DONE.md"; check "next session is warned" 0 $?
 git checkout -q src/b.txt
+check "stop passes once fixed" 0 "$(stop s2 false)"
+gone=0; [ -f tasks/t1/NOT-DONE.md ] || gone=1; check "passing removes NOT-DONE.md" 1 "$gone"
 
 python3 -c 'import sys; p="tasks/t1/TASK.md"; s=open(p).read(); open(p,"w").write(s.replace("  - `docs/*`\n", "  - `docs/*`\n  - `src/b.txt`\n"))'
 check "widened scope blocked in same session" 2 "$(edit s2 "$repo/src/b.txt")"
@@ -98,6 +103,8 @@ bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: in scope and done 
 echo x >NOTES.md && git commit -qam out
 bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: out-of-scope file fails" 1 $?
 bash $h/ci-check.sh tasks/t1 no-such-branch >/dev/null 2>&1; check "ci: unknown base fails closed" 1 $?
+git checkout -q HEAD~1 -- NOTES.md && git commit -qm back && echo x >tasks/t1/NOT-DONE.md && git add -A && git commit -qm notdone
+bash $h/ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: NOT-DONE.md fails" 1 $?
 
 bash $h/aes-task.sh clear >/dev/null
 check "cleared task blocks src again" 2 "$(edit s7 "$repo/src/a.txt")"

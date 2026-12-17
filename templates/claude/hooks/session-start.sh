@@ -23,6 +23,9 @@ fi
 
 aes_check_frozen_scope "$dir" "$task" >/dev/null
 echo "AES active task: $task (read $task/TASK.md before working)."
+if [ -f "$AES_ROOT/$task/NOT-DONE.md" ]; then
+  echo "WARNING: an earlier session stopped without finishing this task. Read $task/NOT-DONE.md, tell the user, and fix the failed check first. Never report the task as done while that file exists."
+fi
 echo "Allowed files (edits elsewhere are blocked):"
 aes_allowed "$task" | sed 's/^/- /'
 done_cmd="$(aes_done_cmd "$task")"

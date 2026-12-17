@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # CI backstop for agents without Claude Code hooks (Codex, Gemini, people).
 # Usage: bash .claude/hooks/ci-check.sh tasks/<task-folder> <base-ref>
-# Fails if a changed file is outside the task's Allowed files or the done command fails.
+# Fails if a changed file is outside the task's Allowed files, the task has NOT-DONE.md, or the done command fails.
 . "$(dirname "$0")/aes-lib.sh"
 task="${1%/}"; base="$2"
 [ -n "$task" ] && [ -n "$base" ] || { echo "Usage: ci-check.sh tasks/<task-folder> <base-ref>" >&2; exit 1; }
@@ -12,6 +12,7 @@ done_cmd="$(aes_done_cmd "$task")"
 [ -n "$done_cmd" ] || { echo "$task/TASK.md has no done command." >&2; exit 1; }
 
 status=0
+[ ! -f "$AES_ROOT/$task/NOT-DONE.md" ] || { echo "$task/NOT-DONE.md exists: an agent stopped without finishing this task."; status=1; }
 changed="$(git -C "$AES_ROOT" diff --name-only "$base"...HEAD)" || { echo "Cannot diff against $base." >&2; exit 1; }
 outside="$(printf '%s\n' "$changed" | while IFS= read -r f; do
   [ -z "$f" ] || aes_path_allowed "$f" "$task" "$allowed" || echo "$f"

@@ -30,4 +30,5 @@ conflicts.
 
 ## Hands Back
 
-The merged commit and new `VER`, or why the pull request went back.
+The merged commit and new `VER`, and whether the merge was clean (tests
+passed, nothing sent back), or why the pull request went back.
