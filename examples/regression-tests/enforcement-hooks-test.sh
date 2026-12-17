@@ -174,6 +174,85 @@ bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
 printf '# T013\n' >tasks/T013-old.md
 bash $h/aes-ci-check.sh tasks/T013-old.md HEAD >/dev/null 2>&1; check "ci: incomplete flat task fails closed" 1 $?
 
+# Task usability: review files, the done-command pass message, strict field lines, check, approve.
+check "flat task: its review file may be written" 0 "$(edit f3 "$repo/tasks/T012-login-review.md")"
+check "folder task: REVIEW.md may be written" 0 "$(echo tasks/t1 >"$(git rev-parse --absolute-git-dir)/aes-active-task"; edit u0 "$repo/tasks/t1/REVIEW.md")"
+bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
+start u1; echo ok2 >src/b.txt
+out="$(printf '{"session_id":"u1","stop_hook_active":false}' | bash $h/aes-stop.sh 2>/dev/null)"; rc=$?
+check "stop pass: exits 0" 0 "$rc"
+printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"]; assert "done command passed" in m and "grep -q ok src/b.txt" in m'; check "stop pass: tells the user the done command passed" 0 $?
+bash $h/aes-task.sh show | grep -q "Last done command: passed"; check "show reports the last done command result" 0 $?
+git checkout -q src/b.txt
+cat >tasks/T014-prose.md <<'MD'
+# T014 prose
+
+- Done command is decided after the spike.
+- Allowed files: see the notes below.
+- Done command: npm test
+MD
+bash $h/aes-task.sh check tasks/T014-prose.md >/dev/null 2>&1; check "check: prose and unformatted lines are not read as the fields" 1 $?
+msg="$(bash $h/aes-task.sh check tasks/T014-prose.md 2>&1)"
+printf '%s' "$msg" | grep -q "No correctly formatted line was found"; check "check: says no correctly formatted line was found" 0 $?
+printf '%s' "$msg" | grep -q "line 3: - Done command is decided"; check "check: lists near misses with line numbers" 0 $?
+printf '%s' "$msg" | grep -q "line 5: - Done command: npm test"; check "check: an unquoted done command is a near miss" 0 $?
+cat >>tasks/T014-prose.md <<'MD'
+- Allowed files (one path or glob per line below):
+  - `src/b.txt`
+- Done command (one command whose passing output proves the task is done): `grep -q ok src/b.txt`
+MD
+bash $h/aes-task.sh check tasks/T014-prose.md >/dev/null 2>&1; check "check: the formatted lines are found after prose lines" 0 $?
+bash $h/aes-task.sh check tasks/T014-prose.md | grep -q "^Done command: grep -q ok src/b.txt$"; check "check: shows the done command it will run" 0 $?
+check "check sets nothing" 0 "$(is [ "$(bash $h/aes-task.sh show | head -n 1)" = "tasks/T012-login.md" ])"
+cat >tasks/T015-approve.md <<'MD'
+# T015 approve
+
+- Contract: Draft
+- Execution: Not authorized
+- Acceptance: Not submitted
+- Acceptance authority: User | Agent
+- Checkpoint commits: Not authorized
+- Next gate before implementation or continuation: User approval of contract
+- Allowed files (one path or glob per line below):
+  - `src/b.txt`
+- Done command (one command whose passing output proves the task is done): `grep -q ok src/b.txt`
+
+## Status
+
+Contract: Draft; Execution: Not authorized; Acceptance: Not submitted
+MD
+approve_tty() { # approve_tty <task> <answer>: runs approve in a pseudo-terminal, as a user would
+  python3 - "$h/aes-task.sh" "$1" "$2" <<'PY' >/dev/null 2>&1
+import os, pty, sys
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp("bash", ["bash", sys.argv[1], "approve", sys.argv[2]])
+os.write(fd, (sys.argv[3] + "\n").encode())
+while True:
+    try:
+        if not os.read(fd, 1024): break
+    except OSError: break
+sys.exit(os.waitpid(pid, 0)[1] >> 8)
+PY
+  echo $?
+}
+check "approve: refused while a choice is undecided" 1 "$(approve_tty tasks/T015-approve.md yes)"
+sed 's/^- Acceptance authority: User | Agent$/- Acceptance authority: User/' tasks/T015-approve.md >"$work/t15" && cat "$work/t15" >tasks/T015-approve.md
+bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null >/dev/null 2>&1; check "approve: refused without a terminal (agents)" 1 $?
+bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null 2>&1 | grep -q "Agents must not run it"; check "approve: the refusal says it is the user's step" 0 $?
+check "approve: answering no approves nothing" 1 "$(approve_tty tasks/T015-approve.md no)"
+check "approve: typing yes in a terminal approves" 0 "$(approve_tty tasks/T015-approve.md yes)"
+grep -q "^- Contract: Approved$" tasks/T015-approve.md && grep -q "^- Execution: Authorized by t on .* UTC (aes-task.sh approve)$" tasks/T015-approve.md \
+  && grep -q "^Contract: Approved; Execution: Authorized; Acceptance: Not submitted$" tasks/T015-approve.md \
+  && grep -q "^- Next gate before implementation or continuation: None; execution approved$" tasks/T015-approve.md \
+  && grep -q "^- Checkpoint commits: Not authorized$" tasks/T015-approve.md
+check "approve: updates every approval field and records who and when" 0 $?
+check "approve: sets the active task" 0 "$(is [ "$(bash $h/aes-task.sh show | head -n 1)" = "tasks/T015-approve.md" ])"
+check "approve: an old task without approval fields gets an Approval section" 0 "$(approve_tty tasks/T012-login.md yes)"
+grep -q "^## Approval$" tasks/T012-login.md && grep -q "^- Execution: Authorized by t on" tasks/T012-login.md; check "approve: the Approval section records who and when" 0 $?
+git checkout -q -- tasks 2>/dev/null; rm -f tasks/T014-prose.md tasks/T015-approve.md
+bash $h/aes-task.sh set tasks/T012-login.md >/dev/null
+
 # Worktrees: each one has its own active task.
 git add -A && git commit -qm flat && git worktree add -q "$work/wt" -b wt-branch
 wt_task="$(cd "$work/wt" && CLAUDE_PROJECT_DIR="$work/wt" bash .claude/hooks/aes/aes-task.sh show)"

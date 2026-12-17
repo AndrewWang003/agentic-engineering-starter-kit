@@ -45,7 +45,7 @@ mkdir -p .claude/hooks src tasks
 printf '#!/bin/sh\ngit config user.name cloud-bot\n' >.claude/hooks/session-start.sh
 echo '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "bash .claude/hooks/session-start.sh"}]}]}}' >.claude/settings.json
 echo 'app' >src/app.js
-printf '# T001 map pins\n' >tasks/T001-map-pins.md
+printf '# T001 map pins\n\n- Done command is decided later.\n- Allowed files: see notes\n' >tasks/T001-map-pins.md   # prose, not the field lines
 mkdir -p tasks/T002-ok && printf '# T002\n\n- Allowed files:\n  - src/app.js\n- Done command (exit 0 = done): `true`\n' >tasks/T002-ok/TASK.md
 printf '.claude/*\n!.claude/settings.json\n!.claude/hooks/\n' >.gitignore   # as CatchStamp ignores .claude/
 git add -A && git commit -qm base

@@ -73,7 +73,7 @@ When the work cannot be one small change, split it into vertical slices that eac
 
 - Treat the approved task contract as the definition of what to build.
 - Change only the files listed under `Allowed files`. If another file must change, stop and ask before editing it.
-- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh set <task folder or task file>` once execution is approved; the hooks then enforce Allowed files and the done command.
+- When `.claude/hooks/aes/` exists, run `bash .claude/hooks/aes/aes-task.sh check <task>` after writing the contract. Approval is the user's step: ask them to run `bash .claude/hooks/aes/aes-task.sh approve <task>` in their own terminal, which records the approval and sets the active task. Never run `approve` yourself or edit the approval fields to approved. The hooks then enforce Allowed files and the done command.
 - Do not reopen settled product decisions during implementation without new evidence.
 - Pause when a discovery requires a material contract change.
 - If implementation uncovers a real bug owned by another task or accepted behaviour boundary, update that owning task contract or add a bounded addendum before treating the repair as accepted scope.
@@ -82,7 +82,7 @@ When the work cannot be one small change, split it into vertical slices that eac
 - After a slice passes, create and record a checkpoint commit only when the task contract explicitly authorizes it.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
 - Keep scratch scripts and routine generated output outside the repository; record the intended location of any durable evidence.
-- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with `Allowed files`, run the done command, and report its output.
+- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with `Allowed files`, run the done command yourself, and report its output. The `Stop` hook runs it again, but you do not see that result.
 - Before committing or declaring completion, inspect untracked files and report any rebuildable output that can be safely cleaned with user approval.
 
 When automated tests are appropriate, prefer a red-green loop one behaviour at a time at the agreed testing interface:
@@ -102,7 +102,15 @@ For a hard bug, first build one command that fails on this bug, then form hypoth
 
 ## Task Contract And Evidence
 
-Write the contract from `templates/TASK.template.md`, checking it against the Task Contract Must Include list in `references/contract.md`. Keep `Confirmed` facts, `Assumptions`, `Working hypotheses`, and `Open questions` separate as the Evidence Classification section there describes; never record a possible root cause as confirmed.
+Write the contract from `templates/TASK.template.md`, or from `templates/TASK-SMALL.template.md` for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger. Check it against the Task Contract Must Include list in `references/contract.md`. The hooks read exactly these two lines (in any section; the first correctly formatted one wins, and lines in any other form are ignored):
+
+```markdown
+- Allowed files (one path or glob per line below; changing any other file is a scope expansion):
+  - `path/or/glob`
+- Done command (one command whose passing output proves the task is done): `the command`
+```
+
+Keep `Confirmed` facts, `Assumptions`, `Working hypotheses`, and `Open questions` separate as the Evidence Classification section there describes; never record a possible root cause as confirmed.
 
 ## Autonomy Boundary
 

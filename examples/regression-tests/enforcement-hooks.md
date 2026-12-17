@@ -14,6 +14,9 @@ Run `bash examples/regression-tests/enforcement-hooks-test.sh` from the source-k
 - The CI check fails on an out-of-scope file, an unknown base, or a `NOT-DONE.md`, and passes otherwise.
 - The project's own `.claude/hooks/session-start.sh` and its settings entry survive install and uninstall; uninstall removes only the AES entries and is idempotent.
 - A single-file task (`tasks/T012-login.md`) without Allowed files or a done command cannot be set; if it is active anyway, every edit outside its own file is blocked with the reason, and so is finishing. A complete one works like a folder task, with its NOT-DONE file at `tasks/T012-login.NOT-DONE.md`. A missing task file blocks edits too.
+- A task's review file (`tasks/T012-login-review.md`, `tasks/<folder>/REVIEW.md`) can be written while it is active. A passing done command is announced to the user and shown by `show`.
+- Prose lines such as `- Done command is decided later` or an unquoted `- Done command: npm test` are not read as the fields; `check` says no correctly formatted line was found and lists them with line numbers, and finds the real lines after them. `check` sets nothing.
+- `approve` is refused without a terminal and while a choice is undecided; typing anything but `yes` approves nothing; typing `yes` in a terminal updates every approval field, records who and when (adding an `## Approval` section to a task that has none), and sets the active task.
 - A new worktree starts with no active task; the main checkout keeps its own.
 
 ## Failure Result

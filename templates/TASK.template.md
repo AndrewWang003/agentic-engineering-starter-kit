@@ -13,6 +13,8 @@ Status: Not yet defined
 - Authorized slice or scope: Status: Not yet defined
 - Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commit policy, and acceptance authority
 
+When `.claude/hooks/aes/` exists, the user approves by running `bash .claude/hooks/aes/aes-task.sh approve <task>` in a terminal; it updates these fields, records who approved and when, and sets the active task. Agents never run it.
+
 Do not treat an accepted contract, passing tests, later commit, or existing implementation as authorization to begin or broaden execution.
 
 One explicit approval may cover the contract, execution scope, checkpoint policy, and acceptance authority when the approval summary identifies all four. `Agent` acceptance is allowed only when every criterion is reliably executable and observable, all required validation passes, review has no unresolved actionable findings, and no human-only judgment remains. Otherwise use `User`.

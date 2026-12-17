@@ -54,7 +54,7 @@ When the harness supports isolated reviewers, the two axes may be reviewed in se
 
 ## Output
 
-Create or update a review report using `templates/REVIEW.template.md`.
+Create or update a review report using `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or `tasks/<task-id>-review.md` for a single-file task `tasks/<task-id>.md`. The enforcement hooks allow both paths while the task is active.
 
 ## Manual Acceptance Handoff
 
