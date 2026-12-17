@@ -4,7 +4,7 @@
 
 The kit is a file-based, portable workflow for starting projects, contracting and implementing tasks, and reviewing them with evidence. It keeps three core workflows (`start-project`, `start-task`, `review-task`) plus optional requirement-entry, QA-planning, and visual-explanation Skills. Claude Code hooks enforce each task's Allowed files and done command, `tools/aes-upgrade.py` upgrades managed projects, and `.agents/roles/` describes how to run several agents through an external orchestrator such as Orca.
 
-`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is merged (pull request #11, 2026-12-18); its task record still awaits user acceptance. Task `2026-12-17-orca-worker-handoff` is in pull request #12.
+`main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is merged (pull request #11, 2026-12-18); its task record still awaits user acceptance. Task `2026-12-17-orca-worker-handoff` is merged (pull request #12, 2026-12-18) at the user's request before the user ran the acceptance checks; its task record still awaits user acceptance.
 
 ## Completed Work
 
@@ -60,7 +60,7 @@ The kit is a file-based, portable workflow for starting projects, contracting an
 ## Next Steps
 
 - User: accept, or accept with limitations, `2026-12-17-orca-parallel-readiness` (merged in #11).
-- User: review pull request #12 and accept or send back `2026-12-17-orca-worker-handoff` (`pause` and role wording).
+- User: run the acceptance checks in `tasks/2026-12-17-orca-worker-handoff/REVIEW.md` (regression script, role wording, the two behaviour changes), then accept, accept with limitations, or send back `2026-12-17-orca-worker-handoff`; it is already merged in #12.
 - User: accept, or accept with limitations, the four pending task records.
 - Try one small multi-worker Orca Run in a managed project and record what breaks.
 - Consider archiving `development log.md` after user approval.
