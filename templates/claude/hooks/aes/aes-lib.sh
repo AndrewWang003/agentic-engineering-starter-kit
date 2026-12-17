@@ -35,12 +35,25 @@ aes_off() { [ "${AES_HOOKS:-on}" = "off" ]; }
 
 aes_git_dir() { git -C "$AES_ROOT" rev-parse --absolute-git-dir 2>/dev/null; }
 
+# The project's folder inside its repository: empty at the repository root, otherwise like "app/".
+aes_prefix() { git -C "$AES_ROOT" rev-parse --show-prefix 2>/dev/null; }
+
+# A per-worktree AES state file in the Git folder (aes_git_file active-task). A project in a subfolder gets its own
+# name, so several AES projects in one repository keep separate active tasks.
+aes_git_file() {
+  local g p
+  g="$(aes_git_dir)"; [ -n "$g" ] || return 1
+  p="$(aes_prefix)"
+  if [ -z "$p" ]; then printf '%s/aes-%s\n' "$g" "$1"
+  else printf '%s/aes-%s-%s\n' "$g" "$1" "$(printf '%s' "$p" | cksum | cut -d ' ' -f 1)"; fi
+}
+
 # Active task, relative to the project root. Stored per worktree, never committed. A task is either a folder
 # holding TASK.md (tasks/2026-12-17-login) or a single Markdown file (tasks/T012-login.md).
 aes_active_task() {
-  local g
-  g="$(aes_git_dir)" || return 0
-  [ -f "$g/aes-active-task" ] && head -n 1 "$g/aes-active-task" | tr -d '\r'
+  local f
+  f="$(aes_git_file active-task)" || return 0
+  [ -f "$f" ] && head -n 1 "$f" | tr -d '\r'
 }
 
 # The file holding the task contract, or nothing if it does not exist.
@@ -74,11 +87,30 @@ aes_pause_reason() {
   awk 'NF && !/^#/ { print substr($0, 1, 200); exit }' "$AES_ROOT/$(aes_pause_file "$1")" 2>/dev/null | tr -d '\000-\037'
 }
 
-# The approval that only aes-task.sh approve writes ("by <who> on <when> (aes-task.sh approve)"), or nothing.
-# Tasks approved before the separate Approved line existed carry it on their Execution line; both count.
+# The approval that only aes-task.sh approve writes ("by <who> on <when>, scope <fingerprint> (aes-task.sh approve)"),
+# or nothing. Tasks approved before the separate Approved line existed carry it on their Execution line; both count.
 aes_approval() {
   sed -n -E -e 's/^- Approved: (by .* \(aes-task\.sh approve\))$/\1/p' \
     -e 's/^- Execution: Authorized (by .* \(aes-task\.sh approve\))$/\1/p' "$AES_ROOT/$1" 2>/dev/null | head -n 1
+}
+
+# Fingerprint of a task's scope: its Allowed files and done command, exactly as the hooks read them.
+aes_scope_fingerprint() {
+  printf 'done=%s\n%s\n' "$(aes_done_cmd "$1")" "$(aes_allowed "$1")" | git hash-object --stdin 2>/dev/null | cut -c 1-12
+}
+
+# The scope fingerprint approve recorded, or nothing (approvals made before fingerprints have none).
+aes_approved_fingerprint() {
+  sed -n -E 's/^- Approved: by .*, scope ([0-9a-f]+) \(aes-task\.sh approve\)$/\1/p' "$AES_ROOT/$1" 2>/dev/null | head -n 1
+}
+
+# Why the task's current scope is not the scope the user approved, or nothing. Hooks fail closed while this prints.
+aes_scope_unapproved() {
+  local f want
+  f="$(aes_task_file "$1")"; [ -n "$f" ] || return 0
+  want="$(aes_approved_fingerprint "$f")"; [ -n "$want" ] || return 0
+  [ "$want" = "$(aes_scope_fingerprint "$1")" ] && return 0
+  printf 'The Allowed files or done command of %s changed after the user approved them. Change them back, or ask the user to approve the new scope by running, in their own terminal: bash .claude/hooks/aes/aes-task.sh approve %s' "$f" "$1"
 }
 
 # The two contract lines the hooks read, exactly (see AES_CONTRACT_HELP). Other lines that merely start the
@@ -218,10 +250,16 @@ aes_state_dir() {
   printf '%s/aes-hooks-%s/%s-%s' "${TMPDIR:-/tmp}" "$(id -u)" "$key" "$sid"
 }
 
-# Files changed in the worktree (tracked and untracked), one relative path per line.
+# Files changed in the project (tracked and untracked), one project-relative path per line. Git reports paths
+# from the repository root, so a project in a subfolder drops its prefix and ignores changes outside it.
 aes_changed_files() {
-  git -C "$AES_ROOT" status --porcelain --untracked-files=all 2>/dev/null |
-    sed -e 's/^...//' -e 's/^.* -> //' -e 's/^"\(.*\)"$/\1/'
+  local p f
+  p="$(aes_prefix)"
+  git -C "$AES_ROOT" status --porcelain --untracked-files=all -- . 2>/dev/null |
+    sed -e 's/^...//' -e 's/^.* -> //' -e 's/^"\(.*\)"$/\1/' |
+    while IFS= read -r f; do
+      case "$f" in "$p"*) printf '%s\n' "${f#"$p"}" ;; esac
+    done
 }
 
 # Changed files with a content hash ("path<TAB>hash"), so a file edited again after the session started

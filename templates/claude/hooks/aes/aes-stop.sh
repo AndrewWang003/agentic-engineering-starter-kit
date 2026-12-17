@@ -73,8 +73,9 @@ EOF_ALL
 fi
 [ -n "$needs_check" ] || exit 0
 problem="$(aes_task_problem "$task")"
+[ -n "$problem" ] || problem="$(aes_scope_unapproved "$task")"
 [ -z "$problem" ] || [ -n "$paused" ] || block "The active task $task cannot be enforced yet. $problem"
-state_now() { (git -C "$AES_ROOT" diff HEAD 2>/dev/null; aes_changed_snapshot) | cksum; }
+state_now() { (git -C "$AES_ROOT" diff --relative HEAD 2>/dev/null; aes_changed_snapshot) | cksum; }
 
 outside=""
 while IFS= read -r f; do
@@ -98,7 +99,7 @@ state="$(state_now)"
 [ "$state" = "$(cat "$dir/passed" 2>/dev/null)" ] && exit 0
 
 log="$dir/done.log"
-last="$(aes_git_dir)/aes-last-done"
+last="$(aes_git_file last-done)"
 if (cd "$AES_ROOT" && bash -c "$done_cmd") >"$log" 2>&1; then
   rm -f "$AES_ROOT/$nd"
   state="$(state_now)"

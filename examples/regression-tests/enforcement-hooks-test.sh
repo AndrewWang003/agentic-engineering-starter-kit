@@ -282,7 +282,7 @@ bash $h/aes-task.sh approve tasks/T015-approve.md </dev/null 2>&1 | grep -q "Age
 check "approve: answering no approves nothing" 1 "$(approve_tty no tasks/T015-approve.md)"
 check "approve: typing yes in a terminal approves" 0 "$(approve_tty yes tasks/T015-approve.md)"
 grep -q "^- Contract: Accepted$" tasks/T015-approve.md && grep -q "^- Execution: Authorized$" tasks/T015-approve.md \
-  && grep -q "^- Approved: by t on .* UTC (aes-task.sh approve)$" tasks/T015-approve.md \
+  && grep -q "^- Approved: by t on .* UTC, scope [0-9a-f]\{12\} (aes-task.sh approve)$" tasks/T015-approve.md \
   && grep -q "^Contract: Accepted; Execution: Authorized; Acceptance: Not submitted$" tasks/T015-approve.md \
   && grep -q "^- Next gate before implementation or continuation: None; execution approved$" tasks/T015-approve.md \
   && grep -q "^- Checkpoint commits: Not authorized$" tasks/T015-approve.md
@@ -298,6 +298,25 @@ sed 's/^- Execution: In progress$/- Execution: Paused/' tasks/T015-approve.md >"
 bash $h/aes-task.sh check tasks/T015-approve.md | grep -q "^Approval: by t on"; check "check: still reports the approval after Execution moves to Paused" 0 $?
 check "approve: approving again works" 0 "$(approve_tty yes tasks/T015-approve.md)"
 check "approve: approving again keeps one Approved line" 1 "$(grep -c "^- Approved:" tasks/T015-approve.md)"
+# The approval is bound to the scope it approved: changing Allowed files or the done command needs a new approval.
+cp tasks/T015-approve.md "$work/t15ok"
+sed 's/^  - `src\/b.txt`$/  - `src\/b.txt`\
+  - `src\/a.txt`/' "$work/t15ok" >tasks/T015-approve.md
+bash $h/aes-task.sh clear >/dev/null
+bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null 2>&1; check "scope: set refuses a task whose Allowed files changed after approval" 1 $?
+bash $h/aes-task.sh check tasks/T015-approve.md | grep -q "^Approval: no longer valid. The Allowed files or done command"; check "scope: check reports the approval is no longer valid" 0 $?
+echo tasks/T015-approve.md >"$(git rev-parse --absolute-git-dir)/aes-active-task"   # active from an earlier session
+check "scope: an active task with a changed scope blocks its Allowed files" 2 "$(edit sc1 "$repo/src/a.txt")"
+check "scope: its own task file may still be edited back" 0 "$(edit sc1 "$repo/tasks/T015-approve.md")"
+printf '{"session_id":"sc2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "changed after the user approved"; check "scope: session start says the scope changed after approval" 0 $?
+sed 's/grep -q ok src\/b.txt/true/' "$work/t15ok" >tasks/T015-approve.md
+bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null 2>&1; check "scope: set refuses a task whose done command changed after approval" 1 $?
+start sc3; echo changed >src/b.txt
+printf '{"session_id":"sc3","stop_hook_active":false}' | bash $h/aes-stop.sh 2>&1 >/dev/null | grep -q "changed after the user approved"; check "scope: finishing is blocked while the scope differs from the approval" 0 $?
+git checkout -q src/b.txt
+check "scope: approving the new scope works" 0 "$(approve_tty yes tasks/T015-approve.md)"
+bash $h/aes-task.sh set tasks/T015-approve.md >/dev/null; check "scope: set accepts it after the user approves again" 0 $?
+cat "$work/t15ok" >tasks/T015-approve.md
 for n in 16 17 18; do
   printf '# T0%s\n\n- Allowed files (one path or glob per line below):\n  - `src/b.txt`\n- Done command (one command whose passing output proves the task is done): `true`\n' "$n" >tasks/T0$n-old.md
 done
@@ -327,6 +346,13 @@ check "pause: a change outside the Allowed files still blocks" 2 "$(stop p1 fals
 git checkout -q NOTES.md
 printf '{"session_id":"p2","source":"startup"}' | bash $h/aes-session-start.sh | grep -q "PAUSED: .*Should login also cover"; check "pause: the next session is told" 0 $?
 bash $h/aes-task.sh check tasks/T012-login.PAUSED.md >/dev/null 2>&1; check "pause: a PAUSED note is not a task" 1 $?
+printf '# T019\n\n- Allowed files (x):\n  - `src/b.txt`\n- Done command (x): `true`\n' >tasks/T019-unapproved.md
+bash $h/aes-task.sh set tasks/T019-unapproved.md >/dev/null 2>&1   # refused; T012 stays active
+git add -A && git commit -qm unapproved
+out="$(bash $h/aes-ci-check.sh tasks/T019-unapproved.md HEAD~1 2>&1)"; rc=$?
+check "ci: a task without recorded approval fails" 1 "$rc"
+printf '%s' "$out" | grep -q "no approval recorded"; check "ci: says the approval is missing" 0 $?
+git rm -q tasks/T019-unapproved.md
 git add -A && git commit -qm paused
 bash $h/aes-ci-check.sh tasks/T012-login.md HEAD~1 >/dev/null 2>&1; check "ci: a paused task fails" 1 $?
 start p3; cp tasks/T012-login.md "$work/t12"
@@ -346,6 +372,31 @@ check "the main checkout keeps its task" 0 "$(edit f5 "$repo/src/b.txt")"
 check "the worktree blocks code edits until its own task is set" 2 "$(printf '{"session_id":"w1","tool_input":{"file_path":"%s"}}' "$work/wt/src/b.txt" | CLAUDE_PROJECT_DIR="$work/wt" bash "$work/wt/.claude/hooks/aes/aes-pre-tool-use.sh" 2>/dev/null; echo $?)"
 (cd "$work/wt" && CLAUDE_PROJECT_DIR="$work/wt" bash .claude/hooks/aes/aes-task.sh set tasks/T012-login.md >/dev/null); check "a worker sets the approved task committed on its branch" 0 $?
 check "the worker may then edit that task's Allowed files" 0 "$(printf '{"session_id":"w2","tool_input":{"file_path":"%s"}}' "$work/wt/src/b.txt" | CLAUDE_PROJECT_DIR="$work/wt" bash "$work/wt/.claude/hooks/aes/aes-pre-tool-use.sh" 2>/dev/null; echo $?)"
+
+# A project in a subfolder of a repository: paths are project-relative, and each project keeps its own task.
+mono="$work/mono"; mkdir -p "$mono/app/src" "$mono/app/tasks" "$mono/app/.claude/hooks" "$mono/other" "$mono/app2/.claude/hooks"
+(
+  cd "$mono" && git init -q && git checkout -q -b main && git config user.email t@example.com && git config user.name t
+  cp -R "$kit/templates/claude/hooks/aes" app/.claude/hooks/aes && cp -R "$kit/templates/claude/hooks/aes" app2/.claude/hooks/aes
+  echo a >app/src/a.txt; echo o >other/o.txt
+  printf '# T1\n\n- Allowed files (x):\n  - `src/a.txt`\n- Done command (x): `grep -q good src/a.txt`\n- Execution: Authorized by t on 2026-12-18 00:00 UTC (aes-task.sh approve)\n' >app/tasks/T1-a.md
+  git add -A && git commit -qm base
+)
+cd "$mono/app" || exit 1
+export CLAUDE_PROJECT_DIR="$mono/app"
+bash $h/aes-task.sh set tasks/T1-a.md >/dev/null; check "subfolder: set a task" 0 $?
+printf '{"session_id":"m1","source":"startup"}' | bash $h/aes-session-start.sh >/dev/null
+echo good >src/a.txt; echo changed >../other/o.txt
+check "subfolder: an Allowed file is in scope and changes outside the project are ignored" 20 "$(finish m1)"
+echo x >src/b.txt
+check "subfolder: a project file outside the Allowed files still blocks" 2 "$(stop m1 false)"
+rm src/b.txt
+check "subfolder: a second project in the repository has its own (no) active task" 0 "$(is [ "$(CLAUDE_PROJECT_DIR="$mono/app2" bash "$mono/app2/.claude/hooks/aes/aes-task.sh" show | head -n 1)" = "No active task." ])"
+git -C "$mono" checkout -q other/o.txt && git checkout -q -b feature && git commit -qam work
+echo y >../other/o.txt && git commit -qam other
+bash $h/aes-ci-check.sh tasks/T1-a.md main >/dev/null 2>&1; check "subfolder: ci compares project-relative paths and ignores the rest of the repository" 0 $?
+cd "$repo" || exit 1
+export CLAUDE_PROJECT_DIR="$repo"
 
 # Uninstall removes only the AES entries.
 bash $h/aes-install.sh --uninstall >/dev/null

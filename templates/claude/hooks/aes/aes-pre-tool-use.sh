@@ -35,6 +35,7 @@ fi
 
 aes_always_allowed "$rel" "$task" && exit 0
 problem="$(aes_task_problem "$task")"
+[ -n "$problem" ] || problem="$(aes_scope_unapproved "$task")"
 if [ -n "$problem" ]; then
   printf 'AES: blocked edit to %s. The active task %s cannot be enforced yet, so every other file is blocked. %s\n' "$rel" "$task" "$problem" >&2
   exit 2

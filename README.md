@@ -228,12 +228,12 @@ Every medium or large task should record these state fields near the top:
 ```text
 Contract: Draft | Accepted
 Execution: Not authorized | Authorized | In progress | Paused
-Approved: by <who> on <when> (aes-task.sh approve)
+Approved: by <who> on <when>, scope <fingerprint> (aes-task.sh approve)
 Acceptance: Not submitted | Pending QA | Accepted
 Acceptance authority: User | Agent
 ```
 
-With the enforcement hooks installed, only the user's `aes-task.sh approve` writes the `Approved` line; the agent keeps `Execution` current without touching it. To stop and ask the user mid-task, the agent writes its question to the task's PAUSED note, which lets it stop before the done command passes.
+With the enforcement hooks installed, only the user's `aes-task.sh approve` writes the `Approved` line; the agent keeps `Execution` current without touching it. The fingerprint binds the approval to the Allowed files and done command it approved: changing either needs a new `approve`. To stop and ask the user mid-task, the agent writes its question to the task's PAUSED note, which lets it stop before the done command passes.
 
 Use `Agent` acceptance only when every criterion is reliably executable and observable by Codex, all required validation passes, review has no unresolved actionable findings, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains. Otherwise use `User`.
 
@@ -409,14 +409,12 @@ Even for small work, Codex should still inspect before editing and report what w
 
 ## How To Stop Using The Kit
 
-The kit is file-based and removable. A real project can stop using it by deleting or archiving:
+The kit is file-based and removable. Removing it does not touch the project's source code, and there is no database, server, or runtime to migrate. Work in this order:
 
-- `PROJECT.md`
-- `AGENTS.md`
-- `DEVELOPMENT.md`
-- `tasks/`
-
-This does not damage the project's source code. There is no database, server, runtime, or hidden state to migrate.
+1. If the enforcement hooks are installed, run `bash .claude/hooks/aes/aes-task.sh clear` (it forgets the active task, kept in the Git folder), then `bash .claude/hooks/aes/aes-install.sh --uninstall`, and restart Claude Code. Uninstall before deleting any hook file: settings entries left behind make every session report a missing hook script.
+2. Delete what AES added for agents: `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt` if it exists, the `.claude/skills/<name>` links that point into `.agents/skills/`, `.agents/` (Skills, roles, and `aes-manifest.txt`), and `templates/`.
+3. Delete `.github/workflows/aes-task-check.yml` if it was added, and the issue and pull request templates under `.github/` if you no longer want them.
+4. Keep, archive, or delete the project documents, which may hold knowledge worth keeping: `AGENTIC_ENGINEERING.md`, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, `AGENTS.md`, and `tasks/`. In `CLAUDE.md`, remove the `@AGENTS.md` line if `AGENTS.md` goes, or the whole file if that line is all it holds.
 
 ## Credits And License
 

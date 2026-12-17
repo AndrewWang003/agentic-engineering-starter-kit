@@ -24,6 +24,7 @@ fi
 
 aes_check_frozen_scope "$dir" "$task" >/dev/null
 problem="$(aes_task_problem "$task")"
+[ -n "$problem" ] || problem="$(aes_scope_unapproved "$task")"
 if [ -n "$problem" ]; then
   printf 'AES active task: %s. It cannot be enforced yet, so edits outside the task file and DEVELOPMENT.md are blocked. %s\n' "$task" "$problem"
   exit 0

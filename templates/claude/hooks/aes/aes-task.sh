@@ -35,7 +35,9 @@ case "$1" in
     u="$(undecided "$f")"
     [ -z "$u" ] || printf 'Still to decide before approval:\n%s\n' "$u"
     a="$(aes_approval "$f")"
-    if [ -n "$a" ]; then echo "Approval: $a"
+    s="$(aes_scope_unapproved "$t")"
+    if [ -n "$s" ]; then echo "Approval: no longer valid. $s"
+    elif [ -n "$a" ]; then echo "Approval: $a"
     else echo "Approval: not recorded. The user runs: bash .claude/hooks/aes/aes-task.sh approve $t"; fi
     ;;
   approve)
@@ -72,10 +74,13 @@ case "$1" in
     when="$(date -u '+%Y-%m-%d %H:%M UTC')"
     # The approval goes on its own "- Approved:" line, so the agent can later move Execution to In progress or
     # Paused without losing it. With no Approved line yet, it goes right after the Execution line.
-    for f in "${files[@]}"; do
+    # The Approved line also records the scope fingerprint, so a later change to Allowed files or the done command
+    # needs a new approval.
+    for i in "${!files[@]}"; do
+      f="${files[$i]}"
       tmp="$AES_ROOT/$f.aes-approve.$$"
       has=0; grep -q '^- Approved:' "$AES_ROOT/$f" && has=1
-      awk -v by="by $who on $when (aes-task.sh approve)" -v has="$has" '
+      awk -v by="by $who on $when, scope $(aes_scope_fingerprint "${tasks[$i]}") (aes-task.sh approve)" -v has="$has" '
         /^- Contract:/ { print "- Contract: Accepted"; next }
         /^- Execution:/ { print "- Execution: Authorized"; ex = 1; if (!has && !put) { print "- Approved: " by; put = 1 }; next }
         /^- Approved:/ { if (!put) { print "- Approved: " by; put = 1 }; next }
@@ -86,7 +91,7 @@ case "$1" in
       ' "$AES_ROOT/$f" >"$tmp" && mv "$tmp" "$AES_ROOT/$f" || { rm -f "$tmp"; echo "Could not update $f." >&2; exit 1; }
     done
     if [ "${#tasks[@]}" -eq 1 ]; then
-      echo "$t" >"$g/aes-active-task"
+      echo "$t" >"$(aes_git_file active-task)"
       echo "Approved by $who on $when and recorded in ${files[0]}. Active task: $t. Start a new Claude Code session to work on it."
     else
       echo "Approved by $who on $when and recorded in ${#files[@]} task files. No active task was set."
@@ -101,13 +106,16 @@ case "$1" in
       printf 'Not set. %s has no "- Approved: by ... (aes-task.sh approve)" line. Ask the user to run, in their own terminal: bash .claude/hooks/aes/aes-task.sh approve %s\nIn a worktree, the approval must already be in the task file on this branch. Never write the Approved line yourself.\n' "$(aes_task_file "$t")" "$t" >&2
       exit 1
     fi
-    echo "$t" >"$g/aes-active-task"
+    s="$(aes_scope_unapproved "$t")"
+    [ -z "$s" ] || { printf 'Not set. %s\n' "$s" >&2; exit 1; }
+    echo "$t" >"$(aes_git_file active-task)"
     echo "Active task: $t. Edits are now limited to its Allowed files."
     ;;
   show)
     cur="$(aes_active_task)"; echo "${cur:-No active task.}"
-    [ -f "$g/aes-last-done" ] && echo "Last done command: $(cat "$g/aes-last-done")"
+    last="$(aes_git_file last-done)"
+    [ -f "$last" ] && echo "Last done command: $(cat "$last")"
     ;;
-  clear) rm -f "$g/aes-active-task" "$g/aes-last-done"; echo "No active task." ;;
+  clear) rm -f "$(aes_git_file active-task)" "$(aes_git_file last-done)"; echo "No active task." ;;
   *) echo "$usage" >&2; exit 1 ;;
 esac

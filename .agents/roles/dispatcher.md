@@ -17,7 +17,8 @@ The main agent in the orchestrator. Not a separate bot.
 - When a worker asks to touch a file outside its Allowed files, does not
   grant it: the hooks freeze scope for the session and only the user approves
   a change. Takes the request to the user. After the user approves the updated
-  contract, stops that worker and starts it again in a new session.
+  contract with `aes-task.sh approve` (the approval records the new scope),
+  stops that worker and starts it again in a new session.
 - Answers other worker questions only from the task contract or an earlier
   user decision; otherwise asks the user and tells the worker it is waiting.
 - Stops affected workers when a direction change is approved.
