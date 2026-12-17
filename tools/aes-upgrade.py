@@ -233,6 +233,8 @@ def build(dest, opts):
 
 
 ALLOWED_RE = re.compile(r"^- Allowed files( \([^)]*\))?:\s*$")
+APPROVED_RE = re.compile(r"^- Execution: Authorized by .* \(aes-task\.sh approve\)$", re.M)
+ACCEPTED_RE = re.compile(r"^- Acceptance: Accepted", re.M)
 DONE_RE = re.compile(r"^- Done command( \([^)]*\))?: `[^`]+`\s*$")
 
 
@@ -300,11 +302,19 @@ def warnings(dest, state):
                    % (len(hidden), ", ".join(shown)))
     if state["hooks_on"]:
         tasks = task_contracts(dest)
-        missing = [t for t in tasks if not all(task_fields(open(os.path.join(dest, t), errors="replace").read()))]
+        texts = {t: open(os.path.join(dest, t), errors="replace").read() for t in tasks}
+        missing = [t for t in tasks if not all(task_fields(texts[t]))]
         if missing:
             out.append("%d of %d tasks have no Allowed files or no Done command. Once the AES hooks are committed, "
                        "every session, worktree and cloud session blocks source edits until the active task has both. "
                        "First: %s." % (len(missing), len(tasks), ", ".join(missing[:3])))
+        unapproved = [t for t in tasks if t not in missing
+                      and not APPROVED_RE.search(texts[t]) and not ACCEPTED_RE.search(texts[t])]
+        if unapproved:
+            out.append("%d of %d tasks have Allowed files and a Done command but no approval recorded by "
+                       "aes-task.sh approve. With these hooks, aes-task.sh set refuses them until the user runs "
+                       "approve in their own terminal (one command can list several tasks); a task that is already "
+                       "active keeps working. First: %s." % (len(unapproved), len(tasks), ", ".join(unapproved[:3])))
     github = [p for s, p, _, _, _ in state["items"] if s == "add" and p.startswith(".github/")]
     if github:
         out.append("%d new files under .github/ are visible to anyone who can see the repository on GitHub "

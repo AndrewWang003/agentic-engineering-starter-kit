@@ -62,6 +62,10 @@ A user can approve a batch of task contracts once, an Orca coordinator can dispa
   - `DEVELOPMENT.md`
   - `CHANGELOG.md`
   - `tasks/2026-12-17-orca-parallel-readiness/*`
+  - `tools/aes-upgrade.py`
+  - `examples/regression-tests/aes-upgrade-test.sh`
+  - `examples/regression-tests/aes-upgrade.md`
+  - `.agents/skills/start-project/references/upgrade.md`
 - Done command (one command whose passing output proves the task is done): `bash examples/regression-tests/enforcement-hooks-test.sh && bash examples/regression-tests/aes-upgrade-test.sh && git diff --check main`
 
 ## Forbidden Scope
@@ -83,6 +87,10 @@ A user can approve a batch of task contracts once, an Orca coordinator can dispa
 - The done command.
 - Skill structure validation for `start-task` and `start-project`.
 - Manual cross-read of role files against `enforcement.md` and the hooks.
+
+## Addendum: Upgrade Warning
+
+Approved by the user in chat on 2026-12-17 ("加提示并开 PR") after review finding P2: `tools/aes-upgrade.py plan` warns how many tasks have complete fields but no approval recorded by `approve`, because the updated `set` refuses them. The four files above (`tools/aes-upgrade.py` and the upgrade test, its description, and `upgrade.md`) were added to Allowed files for this. Pushing the branch and opening a pull request are authorized; merging is not.
 
 ## Known Limit Accepted Up Front
 

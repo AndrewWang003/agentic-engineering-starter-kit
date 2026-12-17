@@ -11,6 +11,7 @@ Made the hooks and role files hold when an Orca coordinator runs several workers
 - Docs: `.agents/skills/start-project/references/enforcement.md`, `.agents/skills/start-task/SKILL.md`, `templates/TASK.template.md`.
 - Roles: `.agents/roles/README.md` (authority note, Running On Orca), `dispatcher.md`, `dev-worker.md`, `merge.md`, `spec.md`, `routing-maintainer.md`.
 - Template: `templates/AGENTS.template.md` (Model Routing table; dev workers leave `DEVELOPMENT.md` to the merge agent).
+- Upgrade (addendum): `tools/aes-upgrade.py` (approval warning), `examples/regression-tests/aes-upgrade-test.sh`, `examples/regression-tests/aes-upgrade.md`, `.agents/skills/start-project/references/upgrade.md`.
 - Status: `DEVELOPMENT.md`, `CHANGELOG.md`, this task's `TASK.md` and `REVIEW.md`.
 
 ## Review Baseline
@@ -34,14 +35,14 @@ Pass.
 
 ### Findings
 
-- P2, behaviour change for existing projects: after upgrading, a managed project's tasks that were approved in chat, not through `approve`, can no longer be `set`; the user must run `approve` once. A task that is already active keeps working, because the hooks check approval only at `set` time. `tools/aes-upgrade.py plan` does not yet warn about this. Recorded as a remaining risk; not fixed here because the upgrade tool is outside Allowed files.
+- P2, behaviour change for existing projects (resolved by addendum): after upgrading, a managed project's tasks that were approved in chat, not through `approve`, can no longer be `set`; the user must run `approve` once. A task that is already active keeps working, because the hooks check approval only at `set` time. `tools/aes-upgrade.py plan` now warns how many complete, not-yet-accepted tasks lack recorded approval, and `upgrade.md` tells the user what to run.
 - P3: batch `approve` writes the task files one after another. If a later write fails, earlier tasks stay approved and the error names the failed file. Acceptable for a local, user-run command.
 - P3: the approval line is plain text; a deliberate forgery is not stopped, only made visible in the diff. Accepted up front in the contract.
 - `README.md` does not mention the Orca section; `CHANGELOG.md` and `.agents/roles/README.md` carry it. Not changed (outside Allowed files).
 
 ### Summary
 
-Pass with the P2 risk above for the user to decide on.
+Pass.
 
 ## Acceptance Criteria Results
 
@@ -57,7 +58,7 @@ Pass with the P2 risk above for the user to decide on.
 | Command or Check | Result | Notes |
 | --- | --- | --- |
 | `bash examples/regression-tests/enforcement-hooks-test.sh` | Pass | Run before the test update: the old fixtures failed against the new `set` (expected RED) |
-| `bash examples/regression-tests/aes-upgrade-test.sh` | Pass | |
+| `bash examples/regression-tests/aes-upgrade-test.sh` | Pass | 54 checks, including the new approval warning and its absence without `--hooks` |
 | `git diff --check main` | Pass | |
 | `quick_validate.py` on `start-task` and `start-project` | Pass | |
 | `bash -n` on all hook scripts | Pass | `shellcheck` is not installed; not run |
@@ -70,7 +71,7 @@ Pass with the P2 risk above for the user to decide on.
 
 ## Remaining Risks
 
-- The P2 upgrade behaviour change above.
+- Projects upgrading must run `approve` once for each unaccepted task approved in chat; the plan warns them.
 - The Orca mapping may need adjusting after the first real multi-worker Run.
 
 ## Manual Acceptance Handoff
