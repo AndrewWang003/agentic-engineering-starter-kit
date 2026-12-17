@@ -1,0 +1,30 @@
+name: Direction change
+description: A change to scope, architecture, or an earlier decision. Update the docs first.
+labels: ["type:change", "needs-you"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What changes
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+    validations:
+      required: true
+  - type: checkboxes
+    id: docs
+    attributes:
+      label: Docs updated before this issue
+      options:
+        - label: PROJECT.md
+        - label: ARCHITECTURE.md
+        - label: Affected specs
+        - label: Decision record
+  - type: textarea
+    id: affected
+    attributes:
+      label: Affected issues and running work
+      description: Open issues, branches, or agents that must stop or be updated.

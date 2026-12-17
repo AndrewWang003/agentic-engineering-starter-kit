@@ -1,0 +1,39 @@
+name: Bug
+description: Behaviour that differs from what the spec or user expects.
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The VER value or commit where it was seen.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Logs, screenshots, or failing test output.
+  - type: textarea
+    id: allowed-files
+    attributes:
+      label: Allowed files
+      description: One path or glob per line, if already known.

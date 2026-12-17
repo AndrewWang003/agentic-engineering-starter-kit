@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `start-project` now creates `ARCHITECTURE.md`, GitHub issue and pull request templates, and Claude Code loading files (`CLAUDE.md`, `.claude/skills/`); label commands live in `templates/github/LABELS.md`.
 - Refreshed against `mattpocock/skills` `49dd158`: interviews now ask the decision frontier in numbered rounds with recommended answers, from one shared `grill-me/references/interview-rounds.md`.
 - Added implementation-coupled, tautological, and horizontal-slicing test anti-patterns, seam notes, and a reproduce-first rule for hard bugs.
 - Moved conditional `start-task` controls and `start-project` initialization into reference files behind explicit pointers.
