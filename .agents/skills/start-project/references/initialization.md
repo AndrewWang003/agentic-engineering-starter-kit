@@ -8,9 +8,11 @@ Before writing the destination, validate that this source kit contains the compl
 
 - `templates/AGENTIC_ENGINEERING.template.md`
 - `templates/AGENTS.template.md`
+- `templates/ARCHITECTURE.template.md`
 - `templates/DEVELOPMENT.template.md`
 - `templates/PROJECT.template.md`
 - `templates/REVIEW.template.md`
+- `templates/github/`, with `ISSUE_TEMPLATE/config.yml`, `ISSUE_TEMPLATE/feature.yml`, `ISSUE_TEMPLATE/bug.yml`, `ISSUE_TEMPLATE/change.yml`, `pull_request_template.md`, and `LABELS.md`
 - the local Skill directories `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`;
 - the role files in `.agents/roles/`: `README.md`, `spec.md`, `dispatcher.md`, `dev-worker.md`, `reviewer.md`, `merge.md`, `release.md`, and `routing-maintainer.md`;
 - every local Skill metadata file and every file under each Skill's `references/` directory, including `grill-me/references/interview-rounds.md`, `start-project/references/initialization.md`, `start-task/references/execution-controls.md`, `start-task/references/unknowns-first-workflow.md`, and `review-task/references/smell-baseline.md`.
@@ -22,17 +24,22 @@ Create the managed project foundation:
 - `AGENTIC_ENGINEERING.md`
 - `PROJECT.md`
 - `AGENTS.md`
+- `ARCHITECTURE.md`, from `templates/ARCHITECTURE.template.md`, filled with the modules, file ownership, and dependency order agreed during discovery
 - `DEVELOPMENT.md`
 - `README.md`
 - `templates/`, containing the project, agent, development, task, and review templates
 - `.agents/skills/`, containing the complete local Skill set and its metadata or references
 - `tasks/`, with `.gitkeep` while it is otherwise empty
+- `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`, copied from `templates/github/`
+- `CLAUDE.md`, containing only `@AGENTS.md`, and `.claude/skills/<name>` as a relative symlink to `../../.agents/skills/<name>` for each local Skill, so Claude Code loads the same rules and Skills
 
 Also establish a minimal `.gitignore` appropriate to the selected technology
 when one is missing, and explain which common rebuildable or system-generated
 files it excludes. Do not add broad ignore patterns that could hide user data.
 
 Use the templates in this kit as the starting point.
+
+Do not create GitHub labels, a remote, or a GitHub Project during initialization. Report that `templates/github/LABELS.md` holds the label commands for the user to run, or approve, once a remote exists.
 
 Create `AGENTIC_ENGINEERING.md` from `templates/AGENTIC_ENGINEERING.template.md`. Fill its source-kit identity and source-kit version or commit when available. It must identify the destination as a managed project, point only to local rules, local Skills, local templates, project state, and task records, and state that later source-kit adoption requires an explicit task.
 
@@ -44,7 +51,7 @@ Do not use generic placeholder project details when confirmed information is ava
 
 Record open and deferred decisions honestly instead of inventing them.
 
-After creation, validate that the managed project contains the required foundation, the exact local Skill set, each referenced local file, and no prohibited source-kit history or Git metadata. Run available local Skill structure checks and confirm generated instructions contain only local workflow paths before continuing to the Git baseline.
+After creation, validate that the managed project contains the required foundation, the exact local Skill set, each referenced local file, a `.claude/skills/` link that resolves for every local Skill, the `.github/` templates, and no prohibited source-kit history or Git metadata. Run available local Skill structure checks and confirm generated instructions contain only local workflow paths before continuing to the Git baseline.
 
 ## Establish The Git Baseline
 

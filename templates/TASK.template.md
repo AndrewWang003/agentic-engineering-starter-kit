@@ -108,6 +108,8 @@ Status: Not yet defined
 
 ## Test Strategy
 
+Every acceptance scenario needs at least one row. Name the test or check in `Command Or Check`.
+
 | Scenario | Validation Level | Command Or Check | Notes |
 | --- | --- | --- | --- |
 | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined |
@@ -120,7 +122,8 @@ Status: Not yet defined
 
 ## Allowed Scope
 
-- Status: Not yet defined
+- Allowed files (one path or glob per line; changing any other file is a scope expansion): Status: Not yet defined
+- Allowed behaviour changes: Status: Not yet defined
 
 ## Forbidden Scope
 
@@ -132,7 +135,8 @@ Status: Not yet defined
 
 ## Required Validation
 
-- Status: Not yet defined
+- Done command (one command whose passing output proves the task is done): Status: Not yet defined
+- Other required checks: Status: Not yet defined
 
 ## Workspace Hygiene
 

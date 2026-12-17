@@ -28,7 +28,7 @@ The Codex Engineering Starter Kit is a lightweight, file-based, portable workflo
 ## Key Decisions
 
 - Keep this kit file-based and removable.
-- Do not add a multi-agent runtime, workflow engine, database, web UI, or QA automation platform.
+- Do not add our own multi-agent runtime, scheduler, workflow engine, database, web UI, or QA automation platform. Describing how to use an external orchestrator such as Orca is allowed.
 - Keep three core workflows only: project start, task start, and task review.
 - Interviews ask the decision frontier in numbered rounds; "yes" accepts recommendations but never authorizes action, and high-risk alignment still needs explicit confirmation.
 - Keep always-on safety rules in `AGENTS.md`; move only conditional Skill sections into `references/` behind pointers with trigger conditions.
