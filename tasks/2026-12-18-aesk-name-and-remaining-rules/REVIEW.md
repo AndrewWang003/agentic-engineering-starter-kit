@@ -63,5 +63,5 @@ Hook and upgrade-tool changes are names in messages and comments only: every cha
 
 ## Acceptance
 
-- Decision: Pending
+- Decision: Accepted (the user asked to commit, merge, and push on 2026-12-18)
 - Authority: User

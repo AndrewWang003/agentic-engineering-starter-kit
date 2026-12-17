@@ -129,6 +129,25 @@ rm -f "$nojq/python3"
 check "works without jq or python3" 2 "$(printf '{"session_id":"s6","tool_input":{"file_path":"%s"}}' "$repo/NOTES.md" | PATH="$nojq" bash $h/aes-pre-tool-use.sh 2>/dev/null; echo $?)"
 
 start() { printf '{"session_id":"%s","source":"startup"}' "$1" | bash $h/aes-session-start.sh >/dev/null; }
+# pause: a worker that asks a question mid-task writes the task's PAUSED note with aes-task.sh pause and may stop.
+start q1; echo bad >src/a.txt
+bash $h/aes-task.sh pause "asked the dispatcher about the API" >/dev/null; check "pause: recorded" 0 $?
+grep -q "asked the dispatcher about the API" tasks/t1/PAUSED.md; check "pause: writes the question to the task's PAUSED note" 0 $?
+out="$(printf '{"session_id":"q1","stop_hook_active":false}' | bash $h/aes-stop.sh 2>/dev/null)"; rc=$?
+check "pause: the next stop goes through while the done command fails" 0 "$rc"
+printf '%s' "$out" | python3 -c 'import json,sys; m=json.load(sys.stdin)["systemMessage"].lower(); assert "paused" in m and "not done" in m and "asked the dispatcher about the api" in m'; check "pause: tells the user it is paused, not done, and why" 0 $?
+check "pause: writes no NOT-DONE.md" 1 "$(is [ -f tasks/t1/NOT-DONE.md ])"
+check "pause: lasts until the note is removed" 0 "$(stop q1 false)"
+rm tasks/t1/PAUSED.md
+check "pause: normal checks once the note is removed" 2 "$(stop q1 false)"
+echo good >src/a.txt
+check "pause: done command passes after it" 20 "$(finish q1)"
+echo out >NOTES.md; bash $h/aes-task.sh pause "x" >/dev/null
+check "pause: still blocks a change outside the Allowed files" 2 "$(stop q1 false)"
+git checkout -q NOTES.md; rm -f tasks/t1/PAUSED.md
+bash $h/aes-task.sh pause >/dev/null 2>&1; check "pause: refused without a reason" 1 $?
+check "pause: a refused pause writes no note" 1 "$(is [ -f tasks/t1/PAUSED.md ])"
+
 start s8                       # src/a.txt is already changed (in scope) when this session starts
 echo bad >src/a.txt
 check "resumed task: re-editing an already-changed file to a failing state blocks" 2 "$(stop s8 false)"
@@ -161,6 +180,7 @@ bash $h/aes-ci-check.sh tasks/t1 main >/dev/null 2>&1; check "ci: NOT-DONE.md fa
 
 bash $h/aes-task.sh clear >/dev/null
 check "cleared task blocks src again" 2 "$(edit s7 "$repo/src/a.txt")"
+bash $h/aes-task.sh pause "x" >/dev/null 2>&1; check "pause: refused with no active task" 1 $?
 
 # Single-file tasks (tasks/<id>.md), as in projects with a flat task list.
 git checkout -q main

@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Check, approve, set, show, or clear the active AESK task for this worktree. Run from the project root.
+# Check, approve, set, pause, show, or clear the active AESK task for this worktree. Run from the project root.
 # A task is a folder holding TASK.md or a single Markdown file:
 #   bash .claude/hooks/aes/aes-task.sh check tasks/T012-login.md     # validate the two fields; sets nothing
 #   bash .claude/hooks/aes/aes-task.sh approve tasks/T012-login.md   # the user, in a terminal: approve + set
 #   bash .claude/hooks/aes/aes-task.sh approve tasks/T012 tasks/T013 # the user: approve several with one yes; sets none
 #   bash .claude/hooks/aes/aes-task.sh set tasks/2026-12-17-login    # set a task that approve has approved
+#   bash .claude/hooks/aes/aes-task.sh pause "asked the dispatcher whether src/api.ts may change"   # write the PAUSED note
 #   bash .claude/hooks/aes/aes-task.sh show
 #   bash .claude/hooks/aes/aes-task.sh clear
 . "$(dirname "$0")/aes-lib.sh"
 g="$(aes_git_dir)" || { echo "Not a Git repository." >&2; exit 1; }
 [ -n "$g" ] || { echo "Not a Git repository." >&2; exit 1; }
-usage="Usage: aes-task.sh check|set tasks/<task-folder or task.md> | approve tasks/<task> [tasks/<task> ...] | show | clear"
+usage="Usage: aes-task.sh check|set tasks/<task-folder or task.md> | approve tasks/<task> [tasks/<task> ...] | pause \"<reason>\" | show | clear"
 t="${2%/}"; t="${t#./}"
 
 need_task() { [ -n "$t" ] || { echo "$usage" >&2; exit 1; }; }
@@ -110,6 +111,18 @@ case "$1" in
     [ -z "$s" ] || { printf 'Not set. %s\n' "$s" >&2; exit 1; }
     echo "$t" >"$(aes_git_file active-task)"
     echo "Active task: $t. Edits are now limited to its Allowed files."
+    ;;
+  pause)
+    # Writes the active task's PAUSED note, so the Stop hook lets the agent stop to wait for an answer and
+    # session start, review, and CI all see that the task is paused. Remove the note once the question is answered.
+    shift; reason="$(printf '%s' "$*" | tr '\n\t\r' '   ')"
+    cur="$(aes_active_task)"
+    [ -n "$cur" ] || { echo "Not paused. There is no active task in this worktree." >&2; exit 1; }
+    [ -n "$(printf '%s' "$reason" | tr -d '[:space:]')" ] || {
+      echo "Not paused. Give the question, for example: aes-task.sh pause \"asked the dispatcher whether src/api.ts may change\"" >&2; exit 1; }
+    pf="$(aes_pause_file "$cur")"
+    printf '# Paused\n\n%s\n' "$reason" >"$AES_ROOT/$pf" || { echo "Not paused. Cannot write $pf." >&2; exit 1; }
+    echo "Paused $cur: wrote $pf. Set Execution: Paused in the task, then stop and wait. Once the question is answered, remove the note (rm $pf) and continue; the done command runs again at the next stop. Changes outside the Allowed files still block."
     ;;
   show)
     cur="$(aes_active_task)"; echo "${cur:-No active task.}"

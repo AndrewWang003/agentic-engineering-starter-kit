@@ -8,7 +8,7 @@
 
 - Contract: Accepted
 - Execution: Authorized by the user in chat on 2026-12-18 ("好，开一个新分支先修前三条", after a review listing the three conflicts below)
-- Acceptance: Pending QA
+- Acceptance: Accepted by the user in chat on 2026-12-18 ("这个可以提交 合并 推送了")
 - Acceptance authority: User
 - Checkpoint commits: Not authorized (the user asked for a branch, not commits); changes stay uncommitted on `fix-hook-rule-conflicts` until the user decides
 - Next gate: User acceptance after `review-task`
@@ -77,4 +77,4 @@ An agent that follows the written rules is never blocked or recorded as failed b
 
 ## Status
 
-Contract: Accepted; Execution: Authorized; Acceptance: Pending QA
+Contract: Accepted; Execution: Authorized; Acceptance: Accepted

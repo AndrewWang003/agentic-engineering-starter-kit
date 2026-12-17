@@ -44,4 +44,4 @@ Against the previous commit's hooks, 11 of the new checks fail (run in a tempora
 
 ## Acceptance
 
-Acceptance authority: User. `Acceptance: Pending QA`.
+Acceptance authority: User. `Acceptance: Accepted` (the user asked to commit, merge, and push on 2026-12-18).

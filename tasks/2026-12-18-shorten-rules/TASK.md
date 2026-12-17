@@ -8,7 +8,7 @@
 
 - Contract: Accepted
 - Execution: Authorized by the user in chat on 2026-12-18 ("提交。然后你做精简", after the review proposed defining each concept once, keeping hook-enforced rules to a line, and making the small task template the default)
-- Acceptance: Pending QA
+- Acceptance: Accepted by the user in chat on 2026-12-18 ("这个可以提交 合并 推送了")
 - Acceptance authority: User
 - Checkpoint commits: Not authorized for this task yet; the user decides after review
 - Next gate: User acceptance after `review-task`
@@ -64,4 +64,4 @@ Each rule is defined in one place and pointed to elsewhere; the task path reads 
 
 ## Status
 
-Contract: Accepted; Execution: Authorized; Acceptance: Pending QA
+Contract: Accepted; Execution: Authorized; Acceptance: Accepted

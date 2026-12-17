@@ -79,5 +79,5 @@ Hook-read fields kept: `- Contract:`, `- Execution:`, `- Approved:`, `- Acceptan
 
 ## Acceptance
 
-- Decision: Pending
+- Decision: Accepted (the user asked to commit, merge, and push on 2026-12-18)
 - Authority: User

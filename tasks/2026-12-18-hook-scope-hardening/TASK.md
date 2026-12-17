@@ -8,7 +8,7 @@
 
 - Contract: Accepted
 - Execution: Authorized by the user in chat on 2026-12-18 ("嗯哪 提交。 然后继续 456", items 4 to 6 of the 2026-12-18 review)
-- Acceptance: Pending QA
+- Acceptance: Accepted by the user in chat on 2026-12-18 ("这个可以提交 合并 推送了")
 - Acceptance authority: User
 - Checkpoint commits: Not authorized for this task yet; the user decides after review
 - Next gate: User acceptance after `review-task`
@@ -65,4 +65,4 @@ From the 2026-12-18 review:
 
 ## Status
 
-Contract: Accepted; Execution: Authorized; Acceptance: Pending QA
+Contract: Accepted; Execution: Authorized; Acceptance: Accepted

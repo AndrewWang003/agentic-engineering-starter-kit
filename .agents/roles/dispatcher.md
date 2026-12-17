@@ -18,7 +18,7 @@ The main agent in the orchestrator. Not a separate bot.
   grant it: the hooks freeze scope for the session and only the user approves
   a change. Takes the request to the user. After the user approves the updated
   contract with `aes-task.sh approve` (the approval records the new scope),
-  stops that worker and starts it again in a new session.
+  stops that worker and starts a new worker session in the same worktree.
 - Answers other worker questions only from the task contract or an earlier
   user decision; otherwise asks the user and tells the worker it is waiting.
 - Stops affected workers when a direction change is approved.

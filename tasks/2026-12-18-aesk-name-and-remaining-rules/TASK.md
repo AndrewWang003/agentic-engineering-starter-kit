@@ -8,7 +8,7 @@
 
 - Contract: Accepted
 - Execution: Authorized by the user in chat on 2026-12-18 ("这三件事一起做。项目名字改为 AESK（Agentic Engineering starter kit）"), covering the three follow-ups listed in `DEVELOPMENT.md`
-- Acceptance: Pending QA
+- Acceptance: Accepted by the user in chat on 2026-12-18 ("这个可以提交 合并 推送了")
 - Acceptance authority: User
 - Checkpoint commits: Not authorized; the user decides after review
 - Next gate: User acceptance after `review-task`
@@ -62,4 +62,4 @@
 
 ## Status
 
-Contract: Accepted; Execution: Authorized; Acceptance: Pending QA
+Contract: Accepted; Execution: Authorized; Acceptance: Accepted

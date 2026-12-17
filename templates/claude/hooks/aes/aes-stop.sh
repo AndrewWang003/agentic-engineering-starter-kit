@@ -2,7 +2,7 @@
 # Stop hook: while the task has changes, block finishing until every new change is in scope and the done command passes.
 # After 3 blocked attempts in a row it stops blocking so it cannot loop forever, but records the task as NOT done:
 # it writes the task's NOT-DONE file (seen by the next session, review, and CI) and tells the user which check failed.
-# An agent that must stop to ask the user writes the task's PAUSED note first: the scope check still applies, but
+# An agent that must stop to ask the user writes the task's PAUSED note first (by hand or with aes-task.sh pause): the scope check still applies, but
 # the done command is skipped and nothing is recorded as NOT done; the user is told the task is paused and why.
 . "$(dirname "$0")/aes-lib.sh"
 aes_read_input
@@ -89,7 +89,7 @@ EOF_CHANGED
 
 if [ -n "$paused" ]; then
   echo 0 >"$dir/retries"
-  printf '{"systemMessage": "AESK: %s is paused, waiting for your answer: %s (see %s; the done command was not run)."}\n' "$task" "$(aes_pause_reason "$task" | sed 's/[\\"]/\\&/g')" "$pf"
+  printf '{"systemMessage": "AESK: %s is paused and not done, waiting for your answer: %s (see %s; the done command was not run)."}\n' "$task" "$(aes_pause_reason "$task" | sed 's/[\\"]/\\&/g')" "$pf"
   exit 0
 fi
 

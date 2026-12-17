@@ -41,6 +41,10 @@ Scope: one file added to Allowed files during implementation (`examples/regressi
 
 ## Acceptance
 
-Acceptance authority: User. `Acceptance: Pending QA`.
+Acceptance authority: User. `Acceptance: Accepted` (the user asked to commit, merge, and push on 2026-12-18).
 
 Manual check, if wanted: in a managed project with these hooks, approve a small task, start a session, make the done command fail, ask the agent to pause with a question, and confirm that it stops after one attempt with "is paused, waiting for your answer", and that no `NOT-DONE` file appears.
+
+## Addendum: Merge With Pull Request #12
+
+`main` had gained #12 (`2026-12-17-orca-worker-handoff`), which added a one-shot `aes-task.sh pause "<reason>"` recorded in the Git folder. The user chose to combine it with this task's PAUSED note: `pause` now writes the task's PAUSED note, so there is one pause mechanism that session start, `review-task`, and CI all see, and it lasts until the note is removed. The Stop hook no longer reads a Git-folder flag. #12's tests were rewritten for this (the stop after a pause goes through until the note is removed, then normal checks apply), and the role files, `start-task`, and `enforcement.md` describe the same steps. All 170 enforcement checks and the upgrade checks pass after the merge, also under macOS Bash 3.2.
