@@ -1,0 +1,31 @@
+# AES task check: the CI backstop for agents that do not run Claude Code hooks (Codex, Gemini, people).
+# Copy to .github/workflows/ only with the user's approval. It needs .claude/hooks/ in the repository.
+# The pull request body must contain a line such as: Task: tasks/2026-12-17-login
+name: AES task check
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  task-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Find the task folder
+        id: task
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          dir="$(printf '%s\n' "$PR_BODY" | sed -n 's/^Task:[[:space:]]*`\{0,1\}\(tasks\/[A-Za-z0-9._-]*\).*/\1/p' | head -n 1)"
+          if [ -z "$dir" ]; then
+            echo "Add a line 'Task: tasks/<task-folder>' to the pull request description." >&2
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+      # Add the project's own setup steps here (language runtime, dependency install) so the done command can run.
+      - name: Check scope and run the done command
+        env:
+          TASK_DIR: ${{ steps.task.outputs.dir }}
+          BASE_REF: origin/${{ github.base_ref }}
+        run: bash .claude/hooks/ci-check.sh "$TASK_DIR" "$BASE_REF"

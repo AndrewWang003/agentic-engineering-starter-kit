@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Stop hook: while the task has changes, block finishing until every new change is in scope and the done command passes.
+# After 3 blocked attempts in a row it stops blocking so it cannot loop forever, but records the task as NOT done:
+# it writes <task>/NOT-DONE.md (seen by the next session, review, and CI) and tells the user which check failed.
+. "$(dirname "$0")/aes-lib.sh"
+aes_read_input
+aes_off && exit 0
+[ -n "$(aes_git_dir)" ] || exit 0
+task="$(aes_active_task)"
+[ -n "$task" ] || exit 0
+
+dir="$(aes_state_dir)"
+mkdir -p "$dir" 2>/dev/null
+[ "$(aes_json .stop_hook_active)" = "true" ] || echo 0 >"$dir/retries"
+
+block() {
+  local n
+  n=$(( $(cat "$dir/retries" 2>/dev/null || echo 0) + 1 ))
+  echo "$n" >"$dir/retries"
+  if [ "$n" -gt 3 ]; then
+    {
+      echo "# NOT DONE"
+      echo
+      echo "The Stop hook gave up after 3 failed attempts on $(date -u '+%Y-%m-%d %H:%M UTC')."
+      echo "This task is not done. Do not accept or merge it until this file is gone."
+      echo "The Stop hook deletes this file once every change is in scope and the done command passes."
+      echo
+      echo "## Failed check"
+      echo
+      printf '%s\n' "$1"
+      [ -n "$2" ] && printf '\n```text\n%s\n```\n' "$2"
+    } >"$AES_ROOT/$task/NOT-DONE.md"
+    printf '{"systemMessage": "AES: %s is NOT done. The agent stopped after 3 failed attempts. Failed check: %s See %s/NOT-DONE.md."}\n' "$task" "$(printf '%s' "$1" | tr '\n' ' ' | sed 's/[\\"]/\\&/g')" "$task"
+    exit 0
+  fi
+  echo "AES: you cannot finish yet. $1" >&2
+  [ -n "$2" ] && printf '%s\n' "$2" >&2
+  exit 2
+}
+
+aes_check_frozen_scope "$dir" "$task" || block "$AES_SCOPE_CHANGED_MSG"
+
+allowed="$(aes_allowed "$task")"
+snapshot="$(aes_changed_snapshot)"
+# New changes: files whose content differs from when the session started. Only these are scope-checked,
+# so a file that was already dirty and untouched does not block.
+if [ -f "$dir/baseline" ]; then
+  changed="$(printf '%s\n' "$snapshot" | grep -v -x -F -f "$dir/baseline" | cut -f 1)"
+else
+  changed="$(printf '%s\n' "$snapshot" | cut -f 1)"
+fi
+# The done command also runs when a file in the Allowed files was already changed when the session
+# started (a resumed task), and whenever NOT-DONE.md exists, so it can be cleared. Task notes and
+# DEVELOPMENT.md that were already changed do not count on their own.
+needs_check=""
+[ -n "$changed" ] && needs_check=1
+[ -f "$AES_ROOT/$task/NOT-DONE.md" ] && needs_check=1
+if [ -z "$needs_check" ]; then
+  while IFS= read -r f; do
+    case "$f" in "" | "$task"/* | DEVELOPMENT.md) continue ;; esac
+    aes_path_allowed "$f" "$task" "$allowed" && { needs_check=1; break; }
+  done <<EOF_ALL
+$(printf '%s\n' "$snapshot" | cut -f 1)
+EOF_ALL
+fi
+[ -n "$needs_check" ] || exit 0
+state_now() { (git -C "$AES_ROOT" diff HEAD 2>/dev/null; aes_changed_snapshot) | cksum; }
+
+outside=""
+while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  aes_path_allowed "$f" "$task" "$allowed" || outside="$outside$f
+"
+done <<EOF_CHANGED
+$changed
+EOF_CHANGED
+[ -z "$outside" ] || block "These changed files are outside the Allowed files of $task. Revert them or ask the user to approve a scope change:" "$outside"
+
+done_cmd="$(aes_done_cmd "$task")"
+[ -n "$done_cmd" ] || block "$task/TASK.md has no done command. Ask the user to add one."
+
+state="$(state_now)"
+[ "$state" = "$(cat "$dir/passed" 2>/dev/null)" ] && exit 0
+
+log="$dir/done.log"
+if (cd "$AES_ROOT" && bash -c "$done_cmd") >"$log" 2>&1; then
+  rm -f "$AES_ROOT/$task/NOT-DONE.md"
+  state="$(state_now)"
+  echo "$state" >"$dir/passed"
+  echo 0 >"$dir/retries"
+  exit 0
+fi
+block "The done command failed: $done_cmd. Fix the cause, or report the failure to the user. Last lines of its output:" "$(tail -n 30 "$log")"

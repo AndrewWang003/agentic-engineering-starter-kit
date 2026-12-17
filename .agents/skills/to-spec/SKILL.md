@@ -38,7 +38,7 @@ Include:
 - confirmed facts;
 - implementation decisions already agreed;
 - testing interface and testing decisions, with at least one named test or check for every acceptance scenario;
-- allowed files as an explicit list of paths or globs, plus allowed behaviour changes and forbidden scope;
+- allowed files as an explicit list of paths or globs, one per indented line under `Allowed files` as in the task template, plus allowed behaviour changes and forbidden scope;
 - acceptance criteria;
 - required validation, including one done command whose passing output proves the task is done;
 - vertical slices and blockers when needed;

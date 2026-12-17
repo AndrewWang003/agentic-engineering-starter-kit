@@ -122,7 +122,8 @@ Every acceptance scenario needs at least one row. Name the test or check in `Com
 
 ## Allowed Scope
 
-- Allowed files (one path or glob per line; changing any other file is a scope expansion): Status: Not yet defined
+- Allowed files (one path or glob per line below, indented; changing any other file is a scope expansion):
+  - Status: Not yet defined
 - Allowed behaviour changes: Status: Not yet defined
 
 ## Forbidden Scope
@@ -136,6 +137,8 @@ Every acceptance scenario needs at least one row. Name the test or check in `Com
 ## Required Validation
 
 - Done command (one command whose passing output proves the task is done): Status: Not yet defined
+
+The enforcement hooks read the Allowed files list and the done command line exactly as written above; keep their format.
 - Other required checks: Status: Not yet defined
 
 ## Workspace Hygiene
