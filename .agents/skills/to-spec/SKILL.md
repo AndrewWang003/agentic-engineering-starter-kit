@@ -37,10 +37,10 @@ Include:
 - concise user stories or behavioural scenarios when useful;
 - confirmed facts;
 - implementation decisions already agreed;
-- testing interface and testing decisions;
-- allowed and forbidden scope;
+- testing interface and testing decisions, with at least one named test or check for every acceptance scenario;
+- allowed files as an explicit list of paths or globs, plus allowed behaviour changes and forbidden scope;
 - acceptance criteria;
-- required validation;
+- required validation, including one done command whose passing output proves the task is done;
 - vertical slices and blockers when needed;
 - assumptions, working hypotheses, open questions, and deferred decisions;
 - approval-required situations;
@@ -66,6 +66,8 @@ Include:
 Hand the draft to `start-project` for approval and destination confirmation.
 
 ## Open Questions
+
+If the allowed files, the test for a scenario, or the done command cannot be named yet, record it as an open question instead of guessing.
 
 Do not invent missing decisions. Record non-blocking unknowns honestly. When a high-impact unknown blocks a reliable specification, stop with `Needs clarification` and recommend returning to `grill-me` or `grill-mode`.
 
