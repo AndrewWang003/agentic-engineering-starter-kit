@@ -49,7 +49,7 @@ A non-expert or semi-technical user who wants Codex to help build small projects
 
 ## Intentionally Excluded
 
-- Multi-agent orchestration.
+- Building our own multi-agent orchestration or runtime. Use an external orchestrator such as Orca; the kit only provides the rules and role files it needs.
 - Autonomous software factories.
 - Custom agent runtimes.
 - Databases or vector search.

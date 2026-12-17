@@ -141,6 +141,7 @@ Ask the user to approve the granularity and blockers as part of task-contract ap
 ## Implementation Discipline
 
 - Treat the approved task contract as the definition of what to build.
+- Change only the files listed under `Allowed files`. If another file must change, stop and ask before editing it.
 - Do not reopen settled product decisions during implementation without new evidence.
 - Pause when a discovery requires a material contract change.
 - If implementation uncovers a real bug owned by another task or accepted behaviour boundary, update that owning task contract or add a bounded addendum before treating the repair as accepted scope.
@@ -149,6 +150,7 @@ Ask the user to approve the granularity and blockers as part of task-contract ap
 - After a slice passes, create and record a checkpoint commit only when the task contract explicitly authorizes it.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
 - Keep scratch scripts and routine generated output outside the repository; record the intended location of any durable evidence.
+- Before declaring completion, compare the changed files (for example `git diff --name-only <base>`) with `Allowed files`, run the done command, and report its output.
 - Before committing or declaring completion, inspect untracked files and report any rebuildable output that can be safely cleaned with user approval.
 
 When automated tests are appropriate, prefer a red-green loop one behaviour at a time at the agreed testing interface:
