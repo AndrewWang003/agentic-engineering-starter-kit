@@ -22,6 +22,7 @@ These instructions apply to the Codex Engineering Starter Kit repository, which 
 - Treat this repository as the portable source of truth for its workflow; do not rely on machine-global Skills.
 - Read the current user request, this `AGENTS.md`, accepted task contracts and ADRs, `PROJECT.md`, `DEVELOPMENT.md`, and `README.md` in that order when each exists and applies.
 - Load the applicable local Skill from `.agents/skills/<skill-name>/SKILL.md` before following its workflow. If the Agent cannot load Skills automatically, it must read and follow that Markdown file directly.
+- When an orchestrator assigns a role, read `.agents/roles/<role>.md` and follow it with this file.
 - The local workflow entrypoints are `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`.
 - A Bootstrap Agent must not infer permission to overwrite a destination, create a nested Git repository, create a remote, install anything, or begin the first implementation task. The destination and project summary must be approved first.
 
