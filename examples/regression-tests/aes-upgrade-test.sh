@@ -100,6 +100,7 @@ out="$(up plan "$p")"
 printf '%s' "$out" | grep -qE "^Will (add|update)|^Will add"; check "second plan has nothing to add or update" 1 $?
 printf '%s' "$out" | grep -q "ARCHITECTURE.md is missing"; check "second plan still lists the manual items" 0 $?
 printf '%s' "$out" | grep -q "Upgrade Record"; check "second plan still asks for the Upgrade Record entry" 0 $?
+printf '%s' "$out" | grep -q ".gitignore hides .* the .claude/skills links"; check "second plan still warns that .gitignore hides the installed links" 0 $?
 printf '\n## Upgrade Record\n\n- 2026-12-17: AES %s\n' "$(cd "$work/kit" && git rev-parse --short=7 HEAD)" >>AGENTIC_ENGINEERING.md
 out="$(up plan "$p")"
 printf '%s' "$out" | grep -q "Upgrade Record"; check "a recorded upgrade is no longer asked for" 1 $?

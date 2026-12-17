@@ -283,17 +283,21 @@ def ignored_paths(dest, paths):
 
 def warnings(dest, state):
     out = []
-    written = [p for s, p, _, _, _ in state["items"] if s in ("add", "update", "link")]
-    if any(s == "settings" for s, _, _, _, _ in state["items"]):
-        written.append(".claude/settings.json")
-    written.append(MANIFEST)
-    hidden = ignored_paths(dest, written)
+    # AES paths this checkout has or apply would write: if .gitignore hides them, only this checkout has them.
+    paths = [p for s, p, _, _, _ in state["items"] if s in ("add", "update", "same", "link")]
+    for name in sorted({p.split("/")[2] for p in state["cur"] if p.startswith(".agents/skills/") and p.count("/") >= 3}):
+        if os.path.islink(os.path.join(dest, ".claude/skills", name)):
+            paths.append(".claude/skills/" + name)
+    if state["hooks_on"]:
+        paths.append(".claude/settings.json")
+    paths.append(MANIFEST)
+    hidden = ignored_paths(dest, sorted(set(paths)))
     if hidden:
         links = [p for p in hidden if p.startswith(".claude/skills/")]
         rest = [p for p in hidden if not p.startswith(".claude/skills/")]
         shown = rest + (["the .claude/skills links (%d)" % len(links)] if links else [])
-        out.append("The project's .gitignore hides %d of the paths apply writes, so they exist only in this "
-                   "checkout; other worktrees, clones and cloud sessions will not have them: %s."
+        out.append("The project's .gitignore hides %d AES paths (new or already installed), so they exist only in "
+                   "this checkout; other worktrees, clones and cloud sessions will not have them: %s."
                    % (len(hidden), ", ".join(shown)))
     if state["hooks_on"]:
         tasks = task_contracts(dest)
