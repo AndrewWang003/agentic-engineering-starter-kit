@@ -37,17 +37,12 @@ Use this route when:
 
 - an existing repository already exists;
 - the user wants to use this Starter Kit with it;
-- the repository lacks sufficient project-level documentation or Codex working instructions.
+- this applies whether or not the repository already has its own agent instructions, such as `CLAUDE.md` or `AGENTS.md`.
 
 In this route:
 
 - do not treat the repository as a new project;
 - do not redesign or reorganize the repository;
-- inspect only what is needed to propose a lightweight onboarding;
-- propose a minimal `PROJECT.md`, if missing;
-- propose a minimal `AGENTS.md`, if missing;
-- identify basic development and test commands when they are obvious;
-- propose a `tasks/` directory, if useful;
-- require user approval before writing files.
+- read `references/onboarding.md` and follow it: inventory first, keep every existing instruction and memory file, propose every path change, and write only what the user approves.
 
 After onboarding, recommend `start-task` for the actual requested change.

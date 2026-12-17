@@ -2,6 +2,8 @@
 
 Phase 5 of `start-project`. Read this only after the project summary is approved and the destination is confirmed in Phase 4.
 
+This file creates a new project. For an existing repository (Route C), use `references/onboarding.md`, which keeps existing files instead of creating them.
+
 ## Validate The Source Kit And Create The Foundation
 
 Before writing the destination, validate that this source kit contains the complete portable set:
