@@ -139,7 +139,7 @@ Matches the contract: every hook scenario was a script check written red first; 
 
 ## Remaining Risks
 
-- Projects whose tasks have no `- Execution: Authorized` or `In progress` line will be refused by `set` after upgrading. `tools/aes-upgrade.py plan` warns about tasks lacking Allowed files or a done command, but not about unapproved ones.
+- Projects whose tasks lack the approval line written by `aes-task.sh approve` are refused by `set` after upgrading (from #11). `tools/aes-upgrade.py plan` warns how many such tasks there are (also from #11).
 - `pause` relies on agents following `dev-worker.md`; misuse is visible but not prevented.
 
 ## Lessons Learned
@@ -179,7 +179,7 @@ Matches the contract: every hook scenario was a script check written red first; 
 ### Known Limits And Unobserved Behaviour
 
 - 没有用真实 Orca worker 跑过；第 4 项就是为此准备的，也可以留到之后的 FishCam 试点。
-- `aes-upgrade.py plan` 不会提示"有任务未批准"，升级后的项目可能在 `set` 时才发现。
+- 升级后的项目里，没有用 `approve` 批准过的任务不能 `set`；`aes-upgrade.py plan` 会提示有几个这样的任务（来自 #11），需要你逐个运行一次 `approve`。
 
 ### Feedback Format
 
