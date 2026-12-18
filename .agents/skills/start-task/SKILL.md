@@ -45,6 +45,7 @@ Approval is the user's step; several tasks may share one `yes`. Only after an ex
 - Stop and ask when scope must expand, a destructive action or major dependency is needed, a public interface must change unexpectedly, a product decision cannot be inferred, the acceptance criteria cannot be met as written, or a stop condition in `AGENTS.md` applies. To stop mid-task, set `Execution: Paused`, ask the question (as an Orca worker, with `ask`), and wait. Once answered, set `Execution: In progress` and continue.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
 - Run focused checks after each slice and broader ones at the end, plus the security checks the risk profile triggers; record checks that were unavailable.
+- The done command runs in every task check (the worker's, CI's, sometimes a reviewer's). When the full suite is slow and the project's CI or merge step already runs it, name the task's focused checks as the done command and say in the contract where the full suite runs.
 - Commit a slice only when the contract authorizes it (Checkpoint Commit Policy in `references/execution-controls.md`), and follow Workspace Hygiene there.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
 - Before declaring completion, run `bash .github/scripts/aesk-task-check.sh <task> <base>` where the project has it (otherwise compare `git diff --name-only <base>` with Allowed files and run the done command yourself) and report its output.
