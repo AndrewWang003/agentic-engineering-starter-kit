@@ -2,6 +2,8 @@
 
 ## Current Status
 
+Task `2026-12-18-parallel-controls` awaits user acceptance. The checker and managed project templates use a trusted base contract, risk-based review and combined verification. No managed project was upgraded.
+
 The kit is a file-based, portable workflow for starting projects, contracting and implementing tasks, and reviewing them with evidence. It keeps three core workflows (`start-project`, `start-task`, `review-task`) plus optional requirement-entry, QA-planning, and visual-explanation Skills. Work runs through Orca; `.agents/roles/README.md` gives the worker brief and who decides what. `templates/github/scripts/aesk-task-check.sh` checks a task's Allowed files, approval, and done command, run by the worker before reporting and by CI on every pull request. The Claude Code hooks, the upgrade tool, and six role files were removed on branch `aesk-slim` (task `2026-12-18-orca-slim`) because Orca already does what they duplicated. Task `2026-12-18-orca-efficiency` (pull request #15, merged 2026-12-18 at the user's request; its task record still awaits user acceptance) narrows what an Orca worker reads, makes the separate reviewer risk-based, and makes onboarding and upgrades check `.gitignore` and process-rule conflicts, from the review of the planned FishCam upgrade.
 
 `main` is published to `origin` (GitHub) and work arrives through pull requests. Task `2026-12-17-orca-parallel-readiness` is merged (pull request #11, 2026-12-18); its task record still awaits user acceptance. Task `2026-12-17-orca-worker-handoff` is merged (pull request #12, 2026-12-18) at the user's request before the user ran the acceptance checks; its task record still awaits user acceptance. Branch `fix-hook-rule-conflicts` (tasks `2026-12-18-hook-rule-conflicts`, `2026-12-18-hook-scope-hardening`, `2026-12-18-shorten-rules`, `2026-12-18-aesk-name-and-remaining-rules`, accepted by the user) is merged into `main` on 2026-12-18 at the user's request, with #12's one-shot `pause` folded into the PAUSED note.
@@ -33,7 +35,7 @@ Rules that `AGENTS.md` already states (authority, stop conditions, guardrails, t
 
 ## Test Results
 
-- `bash examples/regression-tests/task-check-test.sh`: 8 of 8 pass on branch `aesk-slim` (2026-12-18), under macOS Bash 3.2.
+- `bash examples/regression-tests/task-check-test.sh`: 30 of 30 pass on the combined candidate (2026-12-18), under macOS Bash 3.2.
 - Older per-task validation evidence lives in each task's `REVIEW.md`; the removed hook and upgrade tests are in Git history before `aesk-slim`.
 
 ## Known Issues
@@ -45,6 +47,8 @@ Rules that `AGENTS.md` already states (authority, stop conditions, guardrails, t
 - Branch `fix-hook-review-gaps` holds uncommitted hook fixes that `aesk-slim` makes obsolete; the user decides whether to drop it.
 
 ## Next Steps
+
+- Confirm a separate contract approval route before enabling required CI. Exercise a dependent Orca run and the hosted workflow before rollout.
 
 - User: accept, or accept with limitations, `2026-12-17-orca-parallel-readiness` (merged in #11).
 - User: accept `2026-12-18-orca-slim` (branch `aesk-slim`); if accepted, the open acceptance of `2026-12-17-orca-worker-handoff` (#12) becomes moot, since its hooks are removed.

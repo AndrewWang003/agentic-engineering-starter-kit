@@ -78,11 +78,22 @@ The rules behind these fields are in `.agents/skills/start-task/references/contr
 
 ## Scope Check
 
-Rules in Markdown are advice; the check makes the core ones hold where it counts, at the pull request. `bash .github/scripts/aesk-task-check.sh tasks/<task> <base>` fails when the contract has no `Approved` line, a changed file is outside its Allowed files (the task's own files and `DEVELOPMENT.md` are always allowed), or the done command fails. A worker runs it before reporting done, and `.github/workflows/aesk-task-check.yml` runs it on every pull request whose description has a `Task: tasks/<task>` line, whichever agent wrote it.
+Run `bash .github/scripts/aesk-task-check.sh tasks/<id> <trusted-base>` from the project directory. Use a maintainer-controlled base containing the approved contract. The optional CI template reads the checker and contract from the PR base SHA. Include exactly one `Task: tasks/<id>` line in the PR description.
+
+- Before rollout, arrange a separately authorized path for contract approvals, reapprovals and final records. Repositories requiring this check on every PR need that path first. A new contract cannot approve its own implementation PR.
+- Use exact `Contract: Accepted`, `Execution: Authorized` or `Execution: In progress` and dated `Approved: by <who> on YYYY-MM-DD` bullets. Migrate older formats before dispatch. Keep progress outside the frozen specification. Paused or changed terms block the command.
+- Use two spaces before each scope bullet. `src/` covers a tree. `src/*.js` matches one level. Both ends of moves count. Task records are implicit. Shared `DEVELOPMENT.md` and `VER` require explicit paths and belong to the coordinator.
+- The check covers project-relative paths. Protect the base, workflow and setup separately. Approved tests can still run changed project code. Use isolated runners without secrets. Review authorization and the task-to-PR mapping independently.
 
 ## Running On Orca
 
-Write one contract per piece of work, approve them in chat, commit them, then let Orca start a worker per task with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request. When the contract records Medium or High risk, a separate reviewer worker, from another model family when available, runs `review-task`; otherwise the worker's own review is enough. Workers read only their contract and `AGENTS.md`, so keep each contract self-contained, and keep a slow full test suite out of the done command when CI or the merge step already runs it. You accept and merge.
+1. List each task, Allowed files, interfaces, data, behaviour, dependencies and a combined user scenario. Give shared changes one owner. Wait for prerequisites to merge into the base before starting consumers, even for disjoint files.
+2. Ask once per batch. Include checkpoint policy, acceptance authority and separate opt-ins for pushing named branches and opening draft PRs. Without those permissions hand back local evidence. Merge and release stay with the user.
+3. Land approved contracts on the trusted base through the authorized project process before implementation. Use exact state lines and a dated approval. Only Execution may move between Authorized and In progress in a worker diff. Record progress, hashes and observations beside the contract in PROGRESS.md (use the review file for single-file tasks). Pause and ask on changes. Reapprove and land revised terms before resuming.
+4. Low-risk workers run their own task review. For Medium or High risk, or on user request, a separate reviewer runs it and returns the report without pushing. The coordinator saves the report and records acceptance under the contract authority after verification, separately from worker changes.
+5. Before each merge, verify the candidate combined with the latest base. Record both SHAs, verify the task check for that pair of revisions and exercise the agreed cross-task scenario. Invalidate stale evidence on either SHA change. Block on conflict, failure or missing evidence and route repairs to the owner. Summarize each task in one row with tests, review, integration and user action.
+
+See `.agents/roles/README.md` for the worker brief. The managed project's Orca Handoff in `AGENTS.md` governs delivery and review.
 
 ## Terminology
 

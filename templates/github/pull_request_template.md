@@ -17,6 +17,10 @@ Task: tasks/
 [done command and other required checks, with their output]
 ```
 
+## Integration (parallel work)
+
+Record dependency merges, head and base SHAs, combined scenario and observed result. Recheck before merge if either revision changes.
+
 ## Self-Check
 
 - [ ] `bash .github/scripts/aesk-task-check.sh <task> <base>` passes (Allowed files, approval, done command).

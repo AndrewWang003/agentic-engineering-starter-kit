@@ -19,6 +19,12 @@ Verdict: Status: Not yet reviewed
 - Planned validation covered, and deviations: Status: Not yet reviewed
 - Scope deviations: Status: None known
 
+## Parallel Verification (when applicable)
+
+- Reviewed head and latest base SHAs, combined revision, dependency merges:
+- Combined user scenario, command, observed outcome and outstanding device checks:
+- Coordinator summary row: Task | Tests | Independent review | Integration | User action
+
 ## Project Standards
 
 Verdict: Status: Not yet reviewed

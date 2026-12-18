@@ -22,12 +22,12 @@ Turn the change into an approved task contract, build exactly that, verify it, a
 5. Resolve unclear high-impact decisions. Investigate the repository first, then ask the decision frontier in rounds as `.agents/skills/grill-me/references/interview-rounds.md` describes; never repeat a question already answered. For ambiguous, unfamiliar, cross-file, data-sensitive, or higher-risk work, follow `references/unknowns-first-quick-start.md`; open the full `references/unknowns-first-workflow.md` only when that is not enough and the user agrees.
 6. Write the task contract (below) from the Specification section of `references/contract.md`, split into Vertical Slices when it is more than one change.
 7. For a behaviour change whose acceptance scenarios, boundary cases, or validation strategy could change the solution, run `qa-planning-checkpoint`.
-8. Ask for one approval covering the contract, execution scope, checkpoint commits, and acceptance authority (Task State And Authorization in `references/contract.md`).
-9. Implement (below), then run `review-task` without waiting to be asked.
+8. Ask for one approval covering the contract, execution scope, checkpoint commits, acceptance authority, and any requested branch push and draft PR rights (Task State And Authorization in `references/contract.md`).
+9. Implement (below), then trigger `review-task` automatically. Under Orca, self-review low-risk work. For Medium or High risk or on user request, pass evidence to a separate reviewer for formal review.
 
 ## Task Contract
 
-Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger; otherwise from `templates/TASK.template.md`. The task check (`.github/scripts/aesk-task-check.sh`) reads exactly these two items, in any section; the first correctly formatted one wins and lines in any other form are ignored:
+Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger; otherwise from `templates/TASK.template.md`. The task check (`.github/scripts/aesk-task-check.sh`) requires exactly one of each below in the approved base contract plus the exact state bullets in the template. Use two spaces before each path, a trailing slash for a subtree and * within one segment:
 
 ```markdown
 - Allowed files (one path or glob per line below; changing any other file is a scope expansion):
@@ -62,4 +62,4 @@ For a hard bug, first build one command that fails on it and confirm the failure
 
 ## Autonomy Boundary
 
-After approval you may inspect, plan, edit within scope, run commands, fix your own failures, update the task record, and run `review-task`. Commits need the contract's checkpoint authorization. Do not turn minor changes into bureaucracy.
+After approval you may inspect, plan, edit within scope, run commands, fix your own failures, update the task record, and arrange formal review as above. Commits need the contract's checkpoint authorization. Do not turn minor changes into bureaucracy.

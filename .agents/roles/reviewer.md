@@ -9,9 +9,9 @@ model family from the worker that wrote it when one is available.
 - Runs `review-task` on the pull request's task.
 - First checks spec compliance: every scenario has a test or check that
   passed, and the task check passes. Read the task check's result from the
-  pull request's CI run on its current head; run
+  pull request's CI run on its current head and base. Run
   `bash .github/scripts/aesk-task-check.sh <task> <base>` yourself only when
-  CI did not run it for that head.
+  CI did not run it for that pair of revisions.
 - Then checks code quality.
 - Flags user interface changes that need the user's on-device check.
 
@@ -21,5 +21,5 @@ model family from the worker that wrote it when one is available.
 
 ## Hands Back
 
-Pass or fail on spec compliance, quality findings by severity, and whether
+The review report and proposed state for the coordinator, head and base SHAs, combined scenario and observed result, pass or fail on spec compliance, quality findings by severity, and whether
 the user still needs to check the change on a device.
