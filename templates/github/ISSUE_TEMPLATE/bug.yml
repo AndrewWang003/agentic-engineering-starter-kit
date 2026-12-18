@@ -1,5 +1,5 @@
 name: Bug
-description: Behaviour that differs from what the spec or user expects. This is intake; the fix gets its own task contract.
+description: Behaviour that differs from what the spec or user expects.
 labels: ["type:bug"]
 body:
   - type: textarea
@@ -32,3 +32,8 @@ body:
     attributes:
       label: Evidence
       description: Logs, screenshots, or failing test output.
+  - type: textarea
+    id: allowed-files
+    attributes:
+      label: Allowed files
+      description: One path or glob per line, if already known.

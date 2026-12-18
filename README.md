@@ -23,7 +23,6 @@ I refined it while building FillNest, a browser extension. The `tasks/` folder k
 fuzzy idea ──grill-me──> agreed requirement ──to-spec──> project draft or task contract
 new project:      start-project  discovery -> approved summary and destination -> managed project foundation
 existing project: start-task     contract -> one user approval -> implement in slices -> verify -> review-task
-parallel on Orca: to-spec        one contract per piece -> one approval -> pointer issue each -> one worker each -> draft PR (Closes #N)
 ```
 
 Three core workflows carry the work; the rest are optional aids:
@@ -83,7 +82,7 @@ Rules in Markdown are advice; the check makes the core ones hold where it counts
 
 ## Running On Orca
 
-Let `to-spec` split the work into one contract per piece (disjoint Allowed files, a `Depends on` line for the order), approve them in chat, and commit them. If you track work in GitHub issues, open one issue per contract as a pointer only (contract path, goal, dependencies); the contract stays the one place for scope, scenarios, and the done command, because that is what the check reads. Then let Orca start a worker per task, linked to its issue, with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request that closes the issue. A separate reviewer worker, from another model family when available, runs `review-task`; you accept and merge.
+Write one contract per piece of work, approve them in chat, commit them, then let Orca start a worker per task with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request. A separate reviewer worker, from another model family when available, runs `review-task`; you accept and merge.
 
 ## Terminology
 

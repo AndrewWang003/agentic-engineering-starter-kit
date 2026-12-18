@@ -14,8 +14,6 @@ Status: Not yet defined
 - Acceptance: Not submitted
 - Acceptance authority: User | Agent
 - Checkpoint commits: Not authorized
-- Depends on: None | task ids that must merge before this one starts
-- Issue: None | #<number>, the pointer issue opened after approval
 - Next gate before implementation or continuation: User approval of contract and acceptance authority
 
 ## Goal

@@ -1,8 +1,6 @@
 Closes #
 Task: tasks/
 
-<!-- Closes: the task's pointer issue; delete the line if the task has none. Task: the task folder or file, read by the task check. -->
-
 ## What Changed
 
 [One or two sentences.]
