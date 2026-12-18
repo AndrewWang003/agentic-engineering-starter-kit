@@ -24,7 +24,7 @@
 - Project and repository: <name and owner/repository>
 - Notion project, goals and features: <safe references>
 - Optional engineering view: Off
-- Progress owner: Main
+- Progress owner: Orca Main for dispatched work or the solo owner for solo work
 
 ## Orca preferences
 
@@ -32,7 +32,7 @@
 - Use free Gemini first for equivalent work while available. Prefer GPT otherwise. Reserve Opus for a specific advantage and explain it.
 - Paid fallback: Disabled.
 
-These are project settings only. Verify authorization separately. See [tracking](.agents/skills/manage-product/SKILL.md) and [selection](.agents/roles/model-selection.md).
+These are project settings only. Verify authorization separately. Project-relative guides are `.agents/skills/manage-product/SKILL.md` for tracking and `.agents/roles/model-selection.md` for selection.
 
 ## Upgrade Policy
 

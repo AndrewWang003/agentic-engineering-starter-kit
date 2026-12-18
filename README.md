@@ -17,7 +17,7 @@ Ask in your own language. Main is the project coordinator in Orca.
 | “Prefer GPT this batch” | Override [project preferences](templates/AGENTIC_ENGINEERING.template.md) for that batch only |
 | “Review the change” | Compare evidence with the contract and provide manual checks |
 
-[Product tracking](.agents/skills/manage-product/SKILL.md) is optional. An active agent updates progress at handoffs. Existing projects adopt kit changes through an [approved upgrade](.agents/skills/start-project/references/onboarding.md).
+[Product tracking](.agents/skills/manage-product/SKILL.md) is optional. Orca Main or the solo owner updates authorized records at handoffs. Existing projects adopt kit changes through an [approved upgrade](.agents/skills/start-project/references/onboarding.md).
 
 ## How much process?
 
@@ -37,7 +37,7 @@ Choose before work starts. Solo work without a required check can use a manual s
 | --- | --- | --- |
 | Approval or revised terms | Maintainer verifies consent and the exact command | Authorized records-only commit on the trusted base, or a separately reviewed records PR |
 | Implementation | Worker changes only the agreed scope | Check against the approved base, then review and verify the combined result |
-| Final records | Coordinator or solo owner records the actual decision | Separate authorized records change after implementation lands. Pending and accepted tasks are closed to further delivery |
+| Final records | Coordinator or solo owner records the actual decision | Separate authorized records change after implementation lands. Use a new linked repair task after merge |
 
 The optional CI template checks **implementation PRs**. It runs on every PR when installed. A new contract, changed approval or final record cannot authorize itself through this check. If every PR must pass it and there is no separately authorized path for records, leave this workflow disabled. Never skip checks based on a PR label or description.
 
@@ -47,10 +47,10 @@ In a managed project, use a trusted copy of the checker from the project directo
 bash .github/scripts/aesk-task-check.sh tasks/<id> <trusted-base-SHA>
 ```
 
-- Preserve the template bullets, including `Acceptance: Not submitted`, and use a dated approval. Migrate older contracts before dispatch. Indent paths with two spaces. `src/` covers a subtree and `src/*.js` matches one level.
-- The check compares terms and scope before and after the command. It includes both sides of moves, staged and unstaged changes and non-ignored new files. Task records are implicit. List shared `DEVELOPMENT.md` and `VER` explicitly for coordinator work.
+- Preserve the template bullets, including `Acceptance: Not submitted`, and use a dated approval. Migrate older contracts before dispatch. Indent paths with two spaces. `src/` covers a subtree and `src/*.js` matches one level. Only `*` is a wildcard. Paths such as `app/[id]/page.tsx` are literal.
+- The check compares terms and scope before and after the command. It includes both sides of moves, staged and unstaged changes and non-ignored new files. Task records are implicit. For `tasks/T9-login.md` use `tasks/T9-login-review.md`. Older short review names need explicit scope. List shared `DEVELOPMENT.md` and `VER` explicitly for coordinator work.
 - Include one `Task: tasks/<id>` line in the PR body. CI reads the checker and contract from the base SHA. For a subfolder set `PROJECT_DIR` and review paths outside it separately.
-- Review the task mapping, consent, workflow and setup independently. Tests can run changed code. Use isolated runners without secrets. The check cannot authenticate chat consent or prevent edits.
+- Reuse CI only for a clean candidate and matching [verification evidence](.agents/skills/start-task/references/contract.md#verification-evidence). Review the task mapping, consent, workflow and setup independently. Tests can run changed code. Use isolated runners without secrets. The check cannot authenticate chat consent or prevent edits.
 
 ## Running on Orca
 

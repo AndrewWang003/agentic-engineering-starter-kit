@@ -13,17 +13,27 @@ On handoff or restart reuse only rights independently verified against the user'
 Choose before implementation. A failed required check blocks delivery. Do not deliver against a task in Pending QA or Accepted acceptance state. Changes to scope, commands or acceptance criteria require fresh user approval in either mode.
 
 - **Local solo**, only when no check is required: keep the approved terms, inspect the complete diff including staged and new files against scope before and after the done command, and report manual verification. Without Git, compare a before/after file inventory and contents.
-- **Checked** for Orca, project-required checks and implementation PRs using AESK CI: the maintainer independently verifies user consent and lands the contract on the trusted base first, by an authorized local commit or separately reviewed records-only PR. Freeze terms. Only Execution may alternate between Authorized and In progress. Record Paused when blocked. Reflect withdrawals on the trusted base before further delivery. Keep evidence and checkpoint hashes in optional `PROGRESS.md` beside the contract (single-file tasks use the review record). Pause on changed terms. Reapprove and land revisions before resuming. From the project directory run `bash "<trusted-checker-path>" <task> <trusted-base-SHA>` with the base copy of `.github/scripts/aesk-task-check.sh`. Use two spaces before each path. A trailing slash allows a subtree and `*` matches within one segment. Missing prerequisites block delivery.
+- **Checked** for Orca, project-required checks and implementation PRs using AESK CI: the maintainer independently verifies user consent and lands the contract on the trusted base first, by an authorized local commit or separately reviewed records-only PR. Freeze terms. Only Execution may alternate between Authorized and In progress. Record Paused when blocked. Reflect withdrawals on the trusted base before further delivery. Keep evidence and checkpoint hashes in optional `PROGRESS.md` beside the contract (single-file tasks use the review record). Pause on changed terms. Reapprove and land revisions before resuming. From the project directory run `bash "<trusted-checker-path>" <task> <trusted-base-SHA>` with the base copy of `.github/scripts/aesk-task-check.sh`. Missing prerequisites block delivery.
+
+### Allowed files
+
+Indent each path with two spaces. A trailing slash allows a subtree. Only `*` is a wildcard and it stays within one path segment. Brackets and question marks are literal. For a single-file task, replace the final `.md` with `-review.md` to name its review. List any legacy short review path explicitly in Allowed files.
+
+### Verification evidence
+
+Reuse CI evidence only for a clean candidate with the same head, base and tested integration result. Inspect staged, unstaged and non-ignored untracked files. If any are present, run the check on the actual worktree and review the full diff including new files. Record the tested revisions and any local changes. Changes to the candidate, base or integration invalidate affected checks and review even if the head SHA is unchanged.
 
 ## Acceptance Authority
 
 Only explicit delegation to `Agent` permits agent acceptance, and only with every criterion executed and observed, required checks passing, no actionable findings and no remaining product, experience, device, credential, production or human judgment. Otherwise `User` decides. Acceptance never authorizes scope expansion, destructive action, push, publication or release.
 
-After verification, record `Pending QA` while waiting or `Accepted` with evidence. In checked delivery keep the decision outside the candidate until the implementation lands. Then promptly close the base contract in a separate authorized records change. Hold further delivery against that task during the transition. Reopen closed work only by approved revision or bounded addendum.
+After verification, record `Pending QA` while waiting or `Accepted` with evidence. In checked delivery keep the decision outside the candidate until the implementation lands. Then promptly close the base contract in a separate authorized records change. Hold further delivery against that task during the transition.
 
 ## Repair
 
-Return in-scope failures on an active, unmerged candidate to its owner. Repeat affected checks and review. After merge, link a new repair contract or approved bounded addendum for unmet criteria. For a regression after acceptance, open a linked bug task. Changed expectations return to requirement confirmation. Preserve prior decisions and require approval for new terms.
+Return in-scope failures on an active, unmerged candidate to its owner. Repeat affected checks and review. Changes to active terms require an approved revision or bounded addendum.
+
+After merge or closure, preserve the original contract and acceptance evidence. Create a new linked repair task for unmet criteria or a linked bug task for regressions after acceptance. The new contract needs its own approval and execution rights. For checked delivery, land it on the trusted base with `Acceptance: Not submitted` before work starts. An addendum alone cannot reactivate a closed task. Changed expectations return to requirement confirmation.
 
 ## Specification
 

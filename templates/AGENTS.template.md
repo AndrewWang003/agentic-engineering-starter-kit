@@ -51,5 +51,5 @@ Status: Not yet defined
 ## Working Rules
 
 - Inspect before editing. Outside Orca, for substantial work read the user request, these rules, accepted contract and ADRs, PROJECT, ARCHITECTURE, DEVELOPMENT, then README. Stop on conflicting scope, status or authority.
-- Fixes owned by another task need an approved revision or bounded addendum.
+- Follow Repair in the contract controls for cross-task fixes and closed work.
 - Keep DEVELOPMENT.md current and brief. Report changed files, checks, observations, omissions, risks and the next decision. Claim completion only with evidence.
