@@ -17,7 +17,7 @@ Use it before `start-task` implementation when the task affects behaviour, corre
 2. Extract the behaviour under test and its stated acceptance criteria.
 3. Find the boundary, negative, error, state-transition, concurrency, accessibility, security, or integration cases that matter here.
 4. Write the output below, and ask for approval only when a product rule, boundary, or validation cost cannot be safely inferred.
-5. Hand it to `start-task`, which records it in the contract's Acceptance Scenarios and Test Strategy.
+5. Return scenarios and checks to `to-spec` for the draft. For a direct `start-task` request, update the plan before approval.
 
 ## Output
 

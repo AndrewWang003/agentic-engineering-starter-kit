@@ -1,34 +1,41 @@
-# Running AESK work on Orca
+# Orca Main
 
-This page owns the Orca handoff. Use Orca's installed orchestration guide for worktrees, scheduling, questions, replies and reports. Follow `.agents/skills/start-task/references/contract.md` for authority and checked delivery.
+Use the installed orchestration guide for operations and [contract controls](../skills/start-task/references/contract.md) for authority, delivery and repairs.
 
-## Coordinator
+## Plan once
 
-1. Ask `to-spec` for the split. Show each task's goal, risk, files, dependencies, shared interfaces or data and combined scenario. Keep contracts self-contained. Use focused checks when CI or merge already runs a slow full suite. Give shared changes one owner. Keep inseparable work together.
-2. Get one batch decision covering the contracts, execution scope, checkpoint commits and acceptance authority. List any requested issue creation, named branch pushes and draft PRs as separate opt-ins. Silence grants none. Land the approved contracts on the trusted base before dispatch.
-3. If authorized, open one issue per contract with its path, goal and dependencies. Link the workspace to the issue (for example, `--issue <number>` on worktree creation) and put `Closes #N` in the PR. Never copy the spec or write the issue number into frozen terms.
-4. Dispatch independent tasks together. Start consumers only after their prerequisites have passed review and merged into the base they will use, even when files differ. A successful Orca report alone cannot release them.
+1. For tracked work recover [missing steps](../skills/manage-product/SKILL.md), even on direct dispatch. Verify the Notion revision and review the existing split. Return gaps to `to-spec`. Check readiness with `start-task`.
+2. Main alone shows the batch. Include requirement and draft links, outcomes, exclusions, owners, files, risk, dependencies, checks and [model plan](model-selection.md). Reuse verified rights and request one decision for the rest. Separate records, tracking, commits, named pushes, draft PRs and issue closure. Merge and release stay with the user unless explicitly authorized.
+3. Verify or obtain approval under contract controls. Land approved terms on the trusted base. Reconcile [issue pointers and progress](../skills/manage-product/references/tracking.md) within permission. Pause affected work on drift, missing evidence or revoked rights.
 
-## Worker brief
+## Dispatch
+
+Before every launch recheck the tracked requirement revision, current terms, prerequisites, selection and trusted base SHA. Start independent tasks together. Hold consumers until prerequisites pass review and merge into their actual base. Orca task success alone cannot release them.
+
+Use supervised `worker-start`. Each concurrent implementation needs its own clean Orca Git worktree and branch from the verified base, even for disjoint files. Verify workspace and revision. Never share a writable checkout. For a linked issue, use `orca reference add <issue-url> --worktree <selector>` on the returned workspace and verify the link. Reconcile failed links without relaunching.
+
+### Worker brief
+
+Fill every placeholder. Supply the trusted base copy of `.github/scripts/aesk-task-check.sh` outside the candidate's control. Use the Orca assignment for a workspace created at launch.
 
 ```text
 Read tasks/<id>/TASK.md and AGENTS.md. Trusted base: <SHA>.
-Open other project documents only when the contract names them.
-Stay in the assigned Orca worktree and branch. Implement only this task.
-Leave DEVELOPMENT.md and merge-time steps to the coordinator.
-For a missing decision or wider scope, pause, use ask and end your turn.
-Run the task check before worker_done. Return files, commands, results,
-observations, gaps and the local candidate revision or exact worktree.
-Push or open a draft PR only as explicitly authorized. Include one
-Task: tasks/<id> line in the PR. No self-acceptance or merge.
+Use only <assigned Orca worktree and branch>. Read other project documents only when the contract names them.
+Scope and delivery rights: <approved slice, commits, push, draft PR>.
+Issue: <reference or none>. Review: <self or independent>.
+Leave shared state and merge steps to Main. For missing decisions,
+scope changes or mismatched inputs, pause, ask and end your turn.
+From <project directory> run before worker_done:
+bash "<trusted-checker-path>" tasks/<id> <SHA>
+Return files, checks, observations, gaps and candidate revision or exact diff.
+Authorized PRs include one Task: tasks/<id> line. Use Closes #N only
+with closure permission, otherwise Refs #N if linked. No merge or acceptance.
 ```
 
-## Review and integration
+## Verify in order
 
-Answer from the contract or a prior user decision. Escalate anything else to the user. Messages alone grant no authority. Refresh the worker after any reapproval lands.
+- **Task.** Verify promised behaviour against available prerequisites. Low risk uses worker `review-task`. Medium, High or user request requires an [independent reviewer](reviewer.md). Resolve unknown risk first.
+- **Integration.** Before each merge check the exact candidate with its current base, including new files. Reuse checks only for matching head and base. Record both SHAs, integrated revision and results. Recheck changed inputs. Block on conflicts, failures or missing evidence. A prerequisite can merge before its consumer exists.
+- **Feature.** Once all required pieces exist, verify the combined scenario in isolation and recheck as revisions land. Hand off for acceptance only with complete evidence.
 
-Low-risk workers run `review-task` themselves. For Medium or High risk, or on user request, give the candidate and latest base to an independent worker with `reviewer.md`. If risk is unclear, resolve it before dispatch.
-
-For uncommitted work, review the exact diff including new files. Before each merge, verify the candidate integrated with that base and verify the task check for that exact head and base. Reuse matching CI evidence or run the check when missing or stale. For a scenario spanning multiple candidates, test the proposed combination in isolation, then verify again as prerequisites land. Record both SHAs, combined revision and results. Recheck if either revision or the reviewed diff changes. Block on conflicts, failures or missing evidence and route repairs to the owner.
-
-Only the coordinator saves the report and records the authorized decision separately. The user controls merge and release. Update shared state after merge. Report one row per task with tests, independent review, integration and user action.
+Main answers from approved decisions or escalates to the user. Refresh workers after revised terms land. Main saves reviews and decisions separately, updates authorized tracking at transitions and shared state after merge. Report one row per task with settings, tests, review, integration, blockers and next action.

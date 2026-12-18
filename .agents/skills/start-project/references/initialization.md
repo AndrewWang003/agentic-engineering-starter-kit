@@ -7,12 +7,14 @@ Step 4 of `start-project`, for a new project only; an existing repository uses `
 Before writing anything, confirm the kit holds the complete portable set; if anything is missing, stop and report it, and never create a partial project:
 
 - `templates/`: `AGENTIC_ENGINEERING`, `AGENTS`, `ARCHITECTURE`, `DEVELOPMENT`, `PROJECT`, `TASK`, `TASK-SMALL`, and `REVIEW` templates; `github/` with `ISSUE_TEMPLATE/config.yml`, `feature.yml`, `bug.yml`, `change.yml`, `pull_request_template.md`, `LABELS.md`, `scripts/aesk-task-check.sh`, and `workflows/aesk-task-check.yml`.
-- `.agents/skills/`: `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`, each with its `SKILL.md` and every file under its `references/`.
-- `.agents/roles/`: `README.md` (running on Orca) and `reviewer.md`.
+- `.agents/skills/`: `manage-product` (including `references/tracking.md`), `grill-me`, `grill-mode`, `to-spec`, `qa-planning-checkpoint`, `show-me`, `start-project`, `start-task`, and `review-task`, each with its `SKILL.md` and every file under its `references/`.
+- `.agents/roles/`: `README.md` (running on Orca), `model-selection.md` and `reviewer.md`.
 
 ## 2. Create The Foundation
 
 Fill every file with what discovery agreed; record open and deferred decisions honestly instead of inventing details.
+
+Record a chosen tracking mode and safe project mapping in `AGENTIC_ENGINEERING.md` when known. Keep unconfigured projects usable locally. Offer the dashboard in `.agents/skills/manage-product/references/tracking.md` for Notion setup separately. Never provision external resources or infer model permissions from project initialization.
 
 - `AGENTIC_ENGINEERING.md` from its template: the source-kit identity and version or commit, the project as a managed instance, pointers only to local rules, Skills, templates, state, and task records, and that adopting a later kit version needs an approved upgrade.
 - `PROJECT.md`, `AGENTS.md`, `ARCHITECTURE.md` (modules, file ownership, and dependency order from discovery), `DEVELOPMENT.md`, and `README.md`.

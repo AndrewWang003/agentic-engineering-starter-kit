@@ -32,6 +32,8 @@ Stop asking when the purpose, first delivery scope, main input and output, major
 
 ## 2. Approve The Summary
 
+Include the user's tracking choice when known. For a Notion-led project, identify the intended project page, any authorized maintenance and the repository mapping if available. Keep external setup separate from creating the foundation.
+
 Present a concise summary and ask the user to approve or correct it: project name, purpose, intended user, first-version scope, inputs and outputs, constraints, non-goals, success criteria, key domain terms, the Demo decision when relevant, tool and observability readiness (including unverified behaviour and suggested Skills), the Git baseline plan (existing repository status, whether to `git init`, whether an initial commit is authorized, remote-backup status), and assumptions, working hypotheses, and open or deferred decisions.
 
 ## 3. Confirm The Destination

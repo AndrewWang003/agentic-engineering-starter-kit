@@ -34,11 +34,18 @@
 
 Keep only applicable fields. Use the contract and execution controls in `.agents/skills/start-task/references/`.
 
+### Orca approval
+
+- Batch task IDs, feature reference and requirement revision if tracked:
+- Approved agent, model, effort and fallback by role:
+- Records, tracking and publication permissions:
+
 ### Parallel work
 
 - Depends on: None
 - Shared interfaces, data, behaviour and owners:
-- Combined user scenario and check:
+- Integration check against available prerequisites:
+- Final feature scenario and check once all pieces exist:
 
 ### Vertical slices
 
