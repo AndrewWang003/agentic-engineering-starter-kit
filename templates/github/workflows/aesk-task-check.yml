@@ -1,10 +1,13 @@
-# AESK task check: on every pull request, the task's scope and done command are checked, whichever agent wrote it.
+# Implementation PRs require an approved task on the base. This runs on every PR.
+# Arrange a separately authorized route for approvals and final records before requiring this check.
 # Copy to .github/workflows/ only with the user's approval, together with templates/github/scripts/aesk-task-check.sh
 # as .github/scripts/aesk-task-check.sh.
 # The pull request body must contain a line such as: Task: tasks/2026-12-17-login (or a single-file task: tasks/T012-login.md)
 # For a project in a subfolder of the repository, set PROJECT_DIR below to that folder (for example app); task paths are relative to it.
 name: AESK task check
-on: pull_request
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 permissions:
   contents: read
 env:
@@ -16,22 +19,36 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Find the task folder
         id: task
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
-          dir="$(printf '%s\n' "$PR_BODY" | sed -n 's/^Task:[[:space:]]*`\{0,1\}\(tasks\/[A-Za-z0-9._-]*\).*/\1/p' | head -n 1)"
-          if [ -z "$dir" ]; then
-            echo "Add a line 'Task: tasks/<task-folder or task.md>' to the pull request description." >&2
+          lines=()
+          while IFS= read -r entry; do lines+=("$entry"); done < <(printf '%s\n' "$PR_BODY" | tr -d '\r' | grep '^Task:')
+          if (( ${#lines[@]} != 1 )); then
+            echo "Expected one Task line." >&2
             exit 1
           fi
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          pattern='^Task:[[:space:]]*(tasks/[A-Za-z0-9_-][A-Za-z0-9._-]*)[[:space:]]*$'
+          line=${lines[0]}
+          quoted='^Task:[[:space:]]*`(tasks/[A-Za-z0-9_-][A-Za-z0-9._-]*)`[[:space:]]*$'
+          if [[ "$line" =~ $pattern || "$line" =~ $quoted ]]; then
+            echo "dir=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "Use Task: tasks/<id or file.md>" >&2
+            exit 1
+          fi
       # Add the project's own setup steps here (language runtime, dependency install) so the done command can run;
       # give them the same working-directory when the project is in a subfolder.
       - name: Check scope and run the done command
         working-directory: ${{ env.PROJECT_DIR }}
         env:
           TASK_DIR: ${{ steps.task.outputs.dir }}
-          BASE_REF: origin/${{ github.base_ref }}
-        run: bash "$GITHUB_WORKSPACE/.github/scripts/aesk-task-check.sh" "$TASK_DIR" "$BASE_REF"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          checker=$(mktemp)
+          trap 'rm -f "$checker"' EXIT
+          git show "$BASE_SHA:.github/scripts/aesk-task-check.sh" > "$checker"
+          bash "$checker" "$TASK_DIR" "$BASE_SHA"

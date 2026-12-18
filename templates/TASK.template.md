@@ -1,126 +1,56 @@
-# Task Contract
-
-For a low-risk change of a few files, use `TASK-SMALL.template.md`. Delete optional sections that do not apply.
-
-## Task ID And Name
-
-Status: Not yet defined
-
-## Task State And Authorization
+# Task contract — <id and goal>
 
 - Contract: Draft
 - Execution: Not authorized
-- Approved: Not yet; filled as `by <who> on <date>` only after the user's explicit yes
+- Approved: Not yet
 - Acceptance: Not submitted
-- Acceptance authority: User | Agent
-- Checkpoint commits: Authorized | Not authorized
-- Authorized slice or scope: Status: Not yet defined
-- Depends on: None | task ids that must merge before this one starts
-- Issue: None | #<number>, the pointer issue opened after approval
-- Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commits, and acceptance authority
-
-These fields are defined in `.agents/skills/start-task/references/contract.md`.
-
-## Background And Goal
-
-- Background: Status: Not yet defined
-- Goal: Status: Not yet defined
-- User value: Status: Not relevant or not yet defined
-- Current behaviour: Status: Not relevant or not yet defined
-- Expected behaviour: Status: Not yet defined
+- Acceptance authority: User
+- Checkpoint commits: Not authorized
+- Next gate: User approval
+- Authorized scope and exclusions:
+- Delivery rights: Local only unless explicitly approved
 
 ## Specification
 
-- Summary: Status: Not yet defined
-- Implementation decisions: Status: Not yet defined
-- Testing interface (stable public behaviour) and comparable existing tests: Status: Not yet defined
+- Current and expected behaviour:
+- Constraints and decisions:
+- Stable test interface and comparable tests:
+- Confirmed facts, assumptions, hypotheses and open questions:
 
-## Acceptance Scenarios
+## Acceptance Scenarios and Test Strategy
 
-| Scenario | Given | When | Then | Priority |
-| --- | --- | --- | --- | --- |
-| Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined |
-
-## Test Strategy
-
-Every acceptance scenario needs at least one row that names its test or check in `Command Or Check`.
-
-| Scenario | Validation Level | Command Or Check | Notes |
+| Given | When | Then | Command or check |
 | --- | --- | --- | --- |
-| Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined |
-
-## Allowed Scope
-
-- Allowed files (one path or glob per line below, indented; changing any other file is a scope expansion):
-  - Status: Not yet defined
-- Allowed behaviour changes: Status: Not yet defined
-- Forbidden scope: Status: Not yet defined
-- Approval-required situations beyond the stop list in `start-task`: Status: None
-
-## Acceptance Criteria
-
-- Status: Not yet defined
+| | | | |
 
 ## Required Validation
 
-- Done command (one command whose passing output proves the task is done): Status: Not yet defined
-- Other required checks: Status: Not yet defined
+- Allowed files:
+  - Status: Not yet defined
+- Done command: `Status: Not yet defined`
+- Other required checks:
 
-The task check (`.github/scripts/aesk-task-check.sh`) reads the Allowed files list and the Done command line exactly as written above; keep their format.
+## Optional sections
 
-## Facts And Unknowns
+Keep only applicable fields. Use the contract and execution controls in `.agents/skills/start-task/references/`.
 
-- Confirmed facts: Status: Not yet defined
-- Assumptions: Status: Not yet defined
-- Working hypotheses: Status: None yet
-- Open questions: Status: Not yet defined
+### Parallel work
 
-## Optional Sections
+- Depends on: None
+- Shared interfaces, data, behaviour and owners:
+- Combined user scenario and check:
 
-### Vertical Slices
+### Vertical slices
 
-| Slice | Complete Behaviour | Acceptance Criteria | Blocked By | Status | Checkpoint |
-| --- | --- | --- | --- | --- | --- |
-| Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | None | Draft | Not yet verified or committed |
+| Complete behaviour | Acceptance check | Blocked by | Checkpoint boundary |
+| --- | --- | --- | --- |
+| | | None | |
 
-### Risk And Delivery Profile
+### Risk and delivery
 
-- Risk tier and drivers: Low | Medium | High; Status: Not yet defined
-- Base state (branch, commit, relevant pre-existing changes): Status: Not yet recorded
-- Isolation: Not required | Branch | Worktree | Other approved boundary
-- Security validation triggers: None known | Credentials | Permissions | Dependencies | Untrusted input | Sensitive data | External network | Other
-- Delivery method: Direct local change | Reviewable branch | Pull request | Human-controlled release
-- Stop conditions beyond those in `AGENTS.md`: None
-
-### Checkpoint Commits
-
-- Commit boundary: After each complete verified slice | Task completion only
-- Base branch and commit: Status: Not yet recorded
-- Commit-message convention: Status: Project convention or not yet defined
-
-### Tool And Observability Readiness
-
-- Install, launch, test, and build commands: Status: Not yet defined
-- Interface through which the real result is observed: Status: Not yet defined
-- The agent can execute the behaviour / observe the outcome: Yes | Partial | No
-- Required fixtures, accounts, credentials, devices, or services: Status: Not yet defined
-- Relevant or suggested Skills: Status: None known
-- Behaviour that will remain unverified: Status: None known
-
-### Source And Evidence Intake
-
-| Source And Version | Format And Reader | Useful Locator | Extracted Claim | Confidence Or Conflict | Intended Use |
-| --- | --- | --- | --- | --- | --- |
-| Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined | Status: Not yet defined |
-
-### Owning Task Or Addendum
-
-- Related accepted behaviour affected, cross-task repairs, and required addendum: Status: None known
-
-### Workspace Hygiene
-
-- Pre-existing worktree state, expected durable files, rebuildable output, and cleanup decision: Status: Not yet defined
-
-## Status
-
-Contract: Draft; Execution: Not authorized; Acceptance: Not submitted
+- Risk (Low, Medium or High), isolation and security checks:
+- Base branch, revision, pre-existing work and recovery plan:
+- Setup, credentials needed, observation method and gaps:
+- Additional stop conditions:
+- Source versions, locators, extracted claims and uncertainty:
+- Owning task or addendum:

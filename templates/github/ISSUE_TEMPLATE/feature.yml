@@ -6,7 +6,7 @@ body:
     id: spec
     attributes:
       label: Task contract
-      description: Path to the approved contract, for example tasks/2026-12-18-login/TASK.md. Scope, scenarios, Allowed files, and the done command live there, not here.
+      description: Link the approved contract, for example tasks/2026-12-18-login/TASK.md. Keep scope and checks there.
     validations:
       required: true
   - type: textarea
@@ -20,7 +20,7 @@ body:
     id: deps
     attributes:
       label: Depends on
-      description: Issue numbers or task ids that must merge first, or "none". Copy of the contract's Depends on line.
+      description: Optional links to related issues. The contract defines prerequisites.
   - type: dropdown
     id: size
     attributes:

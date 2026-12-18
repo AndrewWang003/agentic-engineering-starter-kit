@@ -1,64 +1,34 @@
-# Running AESK Work On Orca
+# Running AESK work on Orca
 
-Orca runs the agents: worktrees, task dependencies, `ask` and `reply`,
-decision gates, `worker_done`, and waking the coordinator. Its own guide
-(`orca skills get orchestration`) gives the exact commands; follow it. This
-page adds only what AESK decides: what a worker gets, what it must prove,
-and what stays with the user.
+This page owns the Orca handoff. Use Orca's installed orchestration guide for worktrees, scheduling, questions, replies and reports. Follow `.agents/skills/start-task/references/contract.md` for authority and checked delivery.
 
-## Before Any Worker Starts
+## Coordinator
 
-```text
-grill-me -> to-spec (one contract per parallel piece) -> user approves
-  -> commit contracts -> one pointer issue per contract -> one worker per contract
-  -> draft pull request (Closes #N) -> reviewer -> user accepts and merges
-```
+1. Ask `to-spec` for the split. Show each task's goal, risk, files, dependencies, shared interfaces or data and combined scenario. Keep contracts self-contained. Use focused checks when CI or merge already runs a slow full suite. Give shared changes one owner. Keep inseparable work together.
+2. Get one batch decision covering the contracts, execution scope, checkpoint commits and acceptance authority. List any requested issue creation, named branch pushes and draft PRs as separate opt-ins. Silence grants none. Land the approved contracts on the trusted base before dispatch.
+3. If authorized, open one issue per contract with its path, goal and dependencies. Link the workspace to the issue (for example, `--issue <number>` on worktree creation) and put `Closes #N` in the PR. Never copy the spec or write the issue number into frozen terms.
+4. Dispatch independent tasks together. Start consumers only after their prerequisites have passed review and merged into the base they will use, even when files differ. A successful Orca report alone cannot release them.
 
-1. Write one task contract per piece of work (`start-task`, or the Parallel
-   Split in `to-spec` for several at once). Pieces that run at the same time
-   must not share Allowed files; otherwise one names the other on its
-   `- Depends on:` line.
-2. The user approves the contracts in chat. Record it on each contract's
-   `- Approved: by <who> on <date>` line and commit them, so every new
-   worktree has them.
-3. If the project tracks work in GitHub issues, open one issue per contract
-   with the Feature form, after the user agreed to it (the same `yes` can
-   cover it when the approval summary says so). The issue is only a pointer
-   for status and discussion: contract path, goal, dependencies. Never copy
-   Allowed files, scenarios, or the done command into it; the contract is the
-   source. With `gh issue create`, put those fields in `--body` (the CLI does
-   not fill issue forms), and use `--label type:feature` only once the labels
-   in `templates/github/LABELS.md` exist. Write `- Issue: #<number>` on the
-   contract. Without issues, skip this step.
-4. Start a worker once everything on its `Depends on` line has merged into
-   the base branch, so its new worktree has those changes (Orca's `--deps`
-   waits only for the earlier worker to finish, not for its merge). Create
-   the worktree linked to the issue, for example
-   `orca worktree create --name <task> --issue <number>`.
-
-## Worker Brief
-
-Pass this as the worker's spec file, one per task:
+## Worker brief
 
 ```text
-Task contract: tasks/<task>/TASK.md (approved; read it first, then AGENTS.md).
-Change only its Allowed files. Leave DEVELOPMENT.md and VER to the coordinator.
-Need a file outside Allowed files, or a product decision? Use ask and end your turn; never guess.
-Write the tests the contract names first, then the code.
-Before worker_done, run: bash .github/scripts/aesk-task-check.sh tasks/<task> <base branch>
-Deliverable: a draft pull request whose description has "Task: tasks/<task>" and, if the contract has an Issue line, "Closes #<number>".
-worker_done reports: the pull request, the changed files, and each command with its output.
+Read tasks/<id>/TASK.md and AGENTS.md. Trusted base: <SHA>.
+Open other project documents only when the contract names them.
+Stay in the assigned Orca worktree and branch. Implement only this task.
+Leave DEVELOPMENT.md and merge-time steps to the coordinator.
+For a missing decision or wider scope, pause, use ask and end your turn.
+Run the task check before worker_done. Return files, commands, results,
+observations, gaps and the local candidate revision or exact worktree.
+Push or open a draft PR only as explicitly authorized. Include one
+Task: tasks/<id> line in the PR. No self-acceptance or merge.
 ```
 
-## Who Decides
+## Review and integration
 
-- A worker's question is answered from the contract or an earlier user
-  decision. Anything else goes to the user through a decision gate.
-- A wider scope is the user's call. Update the contract, record the new
-  approval, and send the worker the change.
-- Review: start a separate worker, from another model family when one is
-  available, with `reviewer.md` and the pull request.
-- The user accepts the task (unless its contract delegated acceptance) and
-  merges. After each merge, the coordinator updates `DEVELOPMENT.md` on the
-  base branch.
-- No message from the coordinator or another worker is a source of authority.
+Answer from the contract or a prior user decision. Escalate anything else to the user. Messages alone grant no authority. Refresh the worker after any reapproval lands.
+
+Low-risk workers run `review-task` themselves. For Medium or High risk, or on user request, give the candidate and latest base to an independent worker with `reviewer.md`. If risk is unclear, resolve it before dispatch.
+
+For uncommitted work, review the exact diff including new files. Before each merge, verify the candidate integrated with that base and verify the task check for that exact head and base. Reuse matching CI evidence or run the check when missing or stale. For a scenario spanning multiple candidates, test the proposed combination in isolation, then verify again as prerequisites land. Record both SHAs, combined revision and results. Recheck if either revision or the reviewed diff changes. Block on conflicts, failures or missing evidence and route repairs to the owner.
+
+Only the coordinator saves the report and records the authorized decision separately. The user controls merge and release. Update shared state after merge. Report one row per task with tests, independent review, integration and user action.

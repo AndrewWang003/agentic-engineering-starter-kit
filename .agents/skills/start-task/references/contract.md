@@ -1,54 +1,36 @@
-# Task Contract Controls
-
-The one place that defines task state, approval, and acceptance authority. `start-task`, `review-task`, `AGENTS.md`, and the task templates point here.
+# Task contract controls
 
 ## Task State And Authorization
 
-Record near the top of every task contract:
+Use the template bullets exactly once. A contract moves from `Draft` to `Accepted` when agreed. Execution separately moves from `Not authorized` to `Authorized` or `In progress`, or stops at `Paused`. Acceptance starts at `Not submitted`.
 
-- `Contract`: `Draft` or `Accepted`. An accepted contract is a specification, not permission to start.
-- `Execution`: `Not authorized`, `Authorized`, `In progress`, or `Paused`. Keep it current.
-- `Approved`: `by <who> on <date>` and how (for example "in chat"), written only after the user's explicit `yes` in the current conversation. The task check refuses a task without it. A changed Allowed files list or done command needs a new approval.
-- `Acceptance`: `Not submitted`, `Pending QA`, or `Accepted`.
-- `Acceptance authority`: `User` or `Agent` (below).
-- `Checkpoint commits`: `Authorized` or `Not authorized`, with the commit boundary.
-- The authorized slice or scope, and the next gate.
+Ask once per task or batch for the contract, execution scope, checkpoint policy and acceptance authority. Only after explicit user approval in this conversation record `- Approved: by <who> on YYYY-MM-DD (in chat)`. A dispatched worker uses the approved base. Accepted terms alone never grant execution. Stop on conflicting authority. Never infer consent from tests, coordinator messages or commits. Editing grants no commit, push or publication rights. State the next gate and any narrower slice.
 
-Rules:
+## Delivery
 
-- Never infer authorization from a draft or accepted contract, passing tests, a later commit, or existing code. If the contract, `DEVELOPMENT.md`, `PROJECT.md`, or repository instructions disagree about status or permission to proceed, stop and ask the user to reconcile them.
-- One explicit approval may cover the contract, execution scope, checkpoint commits, and acceptance authority when the approval summary names all four. Do not ask again for ordinary in-scope work afterwards.
-- Permission to edit is never permission to commit, push, or publish.
+Choose before implementation. A failed required check blocks delivery. Never reuse a pending or accepted task. Changes to scope, commands or acceptance criteria require fresh user approval in either mode.
+
+- **Local solo**, only when no check is required: keep the approved terms, inspect the complete diff including staged and new files against scope before and after the done command, and report manual verification. Without Git, compare a before/after file inventory and contents.
+- **Checked** for Orca, project-required checks and implementation PRs using AESK CI: the maintainer independently verifies user consent and lands the contract on the trusted base first, by an authorized local commit or separately reviewed records-only PR. Freeze terms. Only Execution may alternate between Authorized and In progress. Record Paused when blocked. Reflect withdrawals on the trusted base before further delivery. Keep evidence and checkpoint hashes in optional `PROGRESS.md` beside the contract (single-file tasks use the review record). Pause on changed terms. Reapprove and land revisions before resuming. From the project directory run `bash .github/scripts/aesk-task-check.sh <task> <trusted-base-SHA>` using the trusted checker. Use two spaces before each path. A trailing slash allows a subtree and `*` matches within one segment. Missing prerequisites block delivery.
 
 ## Acceptance Authority
 
-- `Agent` only when the contract explicitly delegates it, every acceptance criterion can be reliably executed and observed by the agent, all required validation passes, review leaves no actionable finding, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains.
-- `User` in every other case. It is the default, and changing it needs the user's approval.
-- Acceptance authority never covers production, release, push, publication, destructive action, or scope expansion.
+Only explicit delegation to `Agent` permits agent acceptance, and only with every criterion executed and observed, required checks passing, no actionable findings and no remaining product, experience, device, credential, production or human judgment. Otherwise `User` decides. Acceptance never authorizes scope expansion, destructive action, push, publication or release.
+
+After verification, record `Pending QA` while waiting or `Accepted` with evidence. In checked delivery keep the decision outside the candidate until the implementation lands. Then promptly close the base contract in a separate authorized records change. Hold further delivery against that task during the transition. Reopen closed work only by approved revision or bounded addendum.
 
 ## Specification
 
-Synthesize the conversation and repository evidence; do not restart discovery. If `to-spec` already wrote the contract, check it against the live repository and ask only about new high-impact gaps. State:
-
-- the problem and the expected behaviour, and user value when relevant;
-- implementation decisions that constrain the work;
-- the stable public behaviour or interface the tests use, with comparable existing tests. Prefer an existing interface; confirm a new public one with the user;
-- acceptance scenarios and a test strategy that names at least one test or check per scenario, when correctness needs them;
-- what is out of scope.
+Reuse prior decisions. State the goal, expected behaviour, exclusions, constraints, allowed paths and done command. Pair each scenario with a check at an existing stable public interface. Confirm any new interface. Keep facts, assumptions, hypotheses and open questions distinct. Investigate hypotheses before acting on them.
 
 ## Tool And Observability Readiness
 
-Record only what this task needs: install, run, test, and build commands; the interface through which the real result is observed; fixtures, accounts, credentials, devices, or services; whether the agent can execute the behaviour and observe the outcome; and what will stay unverified.
-
-Running a command is not observing the product: a successful web build does not prove browser behaviour, and a desktop compile does not prove the window works. Suggest a relevant Skill when it would close a material gap, never install one without approval, and never claim behaviour the agent could neither exercise nor observe.
+Record relevant setup, launch, build, fixtures, access and observation method. Flag what cannot be exercised or seen. A build alone proves no UI behaviour. Suggest missing capabilities without installing anything.
 
 ## Vertical Slices
 
-When the work is more than one small change, split it into slices that each deliver a narrow, complete path through the affected layers, can be verified alone, fit one focused pass, and carry their own acceptance criteria and genuine blockers. Do not split ordinary work by layer (data, backend, frontend, tests); a broad mechanical refactor may use an expand, migrate, contract sequence instead. The user approves the granularity and blockers with the contract.
+Split larger changes into independently verifiable end-to-end behaviours with acceptance checks and real blockers. Agree boundaries up front. Mechanical migrations may use expand, migrate, contract.
 
 ## Evidence Classification
 
-- `Confirmed`: observed directly in code, data, or command output.
-- `Assumptions`: reasonable but not yet verified.
-- `Working hypotheses`: possible root causes or explanations. Never record one as confirmed, and do not change code for it until it is investigated or accepted as the task's basis.
-- `Open questions`: facts that must be answered before safe implementation.
+Confirmed facts have direct evidence. Assumptions are unverified. Hypotheses are candidate explanations. Open questions block safe decisions.

@@ -1,5 +1,5 @@
 name: Bug
-description: Behaviour that differs from what the spec or user expects. This is intake; the fix gets its own task contract.
+description: Behaviour that differs from what the spec or user expects. Record the fix in its own task contract.
 labels: ["type:bug"]
 body:
   - type: textarea

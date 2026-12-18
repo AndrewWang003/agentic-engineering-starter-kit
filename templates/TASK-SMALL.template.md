@@ -1,34 +1,14 @@
-# Task Contract (small)
-
-Use for a low-risk change of a few files with no product decision, public interface, dependency, or security trigger. Otherwise use `TASK.template.md`.
-
-## Task ID And Name
-
-Status: Not yet defined
-
-## Task State And Authorization
+# Task contract — <id and goal>
 
 - Contract: Draft
 - Execution: Not authorized
-- Approved: Not yet; filled as `by <who> on <date>` only after the user's explicit yes
+- Approved: Not yet
 - Acceptance: Not submitted
-- Acceptance authority: User | Agent
+- Acceptance authority: User
 - Checkpoint commits: Not authorized
-- Depends on: None | task ids that must merge before this one starts
-- Issue: None | #<number>, the pointer issue opened after approval
-- Next gate before implementation or continuation: User approval of contract and acceptance authority
+- Next gate: User approval
 
-## Goal
-
-Status: Not yet defined
-
-## Scope And Done
-
-- Allowed files (one path or glob per line below, indented; changing any other file is a scope expansion):
+- Allowed files:
   - Status: Not yet defined
-- Done command (one command whose passing output proves the task is done): `Status: Not yet defined`
-- Acceptance check: Status: Not yet defined
-
-## Status
-
-Contract: Draft; Execution: Not authorized; Acceptance: Not submitted
+- Done command: `Status: Not yet defined`
+- Acceptance check: <action, expected result and named check>
