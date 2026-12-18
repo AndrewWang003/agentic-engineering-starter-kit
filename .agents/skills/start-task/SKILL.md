@@ -5,10 +5,12 @@ description: Specify, authorize, implement and verify a change inside an existin
 
 # Start task
 
+For tracked work recover gaps via [manage-product](../manage-product/SKILL.md) before shortcuts. Workers follow the approved contract and report discrepancies to Main.
+
 1. Read project guidance, relevant contracts, code and tests. Inspect `git status --short --ignored`. For a clear typo or similarly safe local edit with no behaviour change, state assumptions, edit and verify directly unless project policy requires a contract.
-2. Follow `references/contract.md` for specification, readiness, approval and delivery. Reuse a draft from `to-spec`. Use `templates/TASK-SMALL.template.md` for a few low-risk files without product decisions, public interface, dependency or security changes. Otherwise use `templates/TASK.template.md`.
-3. Consult `references/execution-controls.md` as applicable for material external evidence, medium or high risk, security triggers, workspace hygiene and checkpoint commits. For unfamiliar, ambiguous, cross-file or sensitive changes use `references/unknowns-first-quick-start.md`. Resolve consequential questions from evidence or ask via `grill-me`. Run `qa-planning-checkpoint` when edge cases or validation could affect the solution.
-4. Get the single approval before implementation. For Orca follow `.agents/roles/README.md`. Workers verify their assignment against the approved base without repeating approval.
+2. Follow `references/contract.md` for specification, readiness, approval and delivery. Reuse existing drafts. Return missing splits to `to-spec`. Use `templates/TASK-SMALL.template.md` only for solo, standalone work on a few low-risk files without product decisions, public interface, dependency or security changes. Use `templates/TASK.template.md` for all Orca assignments and other cases.
+3. Consult `references/execution-controls.md` as applicable for material external evidence, medium or high risk, security triggers, workspace hygiene and checkpoint commits. For unfamiliar, ambiguous, cross-file or sensitive changes use `references/unknowns-first-quick-start.md`. Resolve consequential questions from evidence or ask via `grill-me`. Reuse QA planning. Run `qa-planning-checkpoint` only for missing or changed consequential scenarios.
+4. For Orca, [Main](../../roles/README.md) alone presents the batch for approval and dispatches. Solo owners present the plan and obtain approval before implementation.
 
 ## Implementation
 

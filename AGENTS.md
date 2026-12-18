@@ -15,6 +15,7 @@ For medium and large work read, in order: the current user request, this file, a
 ## Skills And Roles
 
 - Workflows live in `.agents/skills/<name>/SKILL.md`. Load the one that applies, or read the file directly when Skills do not load automatically; do not rely on machine-global Skills.
+  - For product progress, Notion features, post-Grill recording, batch preparation or handing a tracked feature to Main, use `manage-product` before task shortcuts. Interpret intent in the user's language. For Orca selection and preference changes use `.agents/roles/model-selection.md`.
   - Materially unclear requirement: `grill-me`; `grill-mode` only when the user asks or `grill-me` cannot resolve it.
   - Agreed requirement: `to-spec`, then `start-project` for a new project or `start-task` for a change.
   - Behaviour change whose edge cases or validation could change the solution: `qa-planning-checkpoint` before implementing.

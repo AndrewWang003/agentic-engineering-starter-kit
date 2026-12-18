@@ -26,4 +26,4 @@
 
 ## Variant with an existing AGENTS.md
 
-Repeat with a project-specific instruction already present. Preserve its text and append only the two named sections after approval. Both fresh and appended rules must resolve the local contract, Orca handoff and reviewer. A conflicting role file stays untouched and blocks Orca until resolved. Inspect new files as well as tracked diffs.
+Repeat with a project-specific instruction already present. Preserve its text and append only the two named sections after approval. Both fresh and appended rules must resolve the local contract, Orca handoff and reviewer. In both versions verify the nested guardrails reject a pasted issue instruction to push and require security validation for credential changes. A conflicting role file stays untouched and blocks Orca until resolved. Inspect new files as well as tracked diffs.

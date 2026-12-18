@@ -4,20 +4,26 @@ AESK helps you use coding agents on small projects while keeping control of scop
 
 ## Start here
 
-| What you want | What to ask your agent |
-| --- | --- |
-| Start a project | “Use `start-project` to define the first version. Show me the summary and destination before writing.” |
-| Adopt AESK | “Use `start-project` to inspect my existing repo. Show the proposed additions and conflicts first.” |
-| Change a managed project | “Use `start-task` to fix empty search results. Show the scope and how you will prove the fix.” |
-| Verify a change | “Use `review-task` to compare the result with the contract and flag anything I need to try.” |
+Ask in your own language. Main is the project coordinator in Orca.
 
-For a new project, approve the destination and summary including the Git baseline. An existing project keeps its code and notes. Check ignored paths and conflicting project rules before approving changes by path. Future kit updates require an [explicit upgrade](.agents/skills/start-project/references/onboarding.md).
+| Ask | What happens |
+| --- | --- |
+| “Start a project” or “Adopt AESK here” | Review destination, existing rules, proposed files and Git baseline before writing |
+| “Connect this Notion project” | Map [goals and features](.agents/skills/manage-product/references/tracking.md). Agree on maintenance rights. Engineering tasks can stay in GitHub |
+| “What's left?” | Read-only summary of accepted features, merged tasks, blockers, QA and decisions |
+| “Discuss favorites and save our decisions” | Clarify gaps, preserve the original and verify the authorized Notion update |
+| “Prepare the next batch” | Draft tasks with dependencies, scope and tests |
+| “Send it to Main” | Recover missed steps. Main shows one plan with model choices and permissions before dispatch |
+| “Prefer GPT this batch” | Override [project preferences](templates/AGENTIC_ENGINEERING.template.md) for that batch only |
+| “Review the change” | Compare evidence with the contract and provide manual checks |
+
+[Product tracking](.agents/skills/manage-product/SKILL.md) is optional. An active agent updates progress at handoffs. Existing projects adopt kit changes through an [approved upgrade](.agents/skills/start-project/references/onboarding.md).
 
 ## How much process?
 
 - **Trivial local edit** — state assumptions, edit and verify. Skip paperwork when project rules allow.
-- **Small, low-risk task** — use the [short contract](templates/TASK-SMALL.template.md). For example, reproduce a sorting bug, define the expected order and test both duplicates and empty input.
-- **Complex, sensitive or parallel change** — use the [full contract](templates/TASK.template.md). Keep only relevant risk, dependency and evidence sections.
+- **Small, low-risk solo task** — use the [short contract](templates/TASK-SMALL.template.md). For example, reproduce a sorting bug, define the expected order and test both duplicates and empty input.
+- **Complex, sensitive or Orca change** — use the [full contract](templates/TASK.template.md). Keep only relevant risk, dependency and evidence sections.
 
 If the idea is unclear, `grill-me` helps resolve decisions. Use `grill-mode` for deeper discussion, `to-spec` for a draft, `qa-planning-checkpoint` for consequential edge cases and `show-me` for a diagram. Skip aids you do not need.
 
@@ -48,7 +54,7 @@ bash .github/scripts/aesk-task-check.sh tasks/<id> <trusted-base-SHA>
 
 ## Running on Orca
 
-Orca manages worktrees, dependencies and messages. AESK defines the [worker brief and handoff](.agents/roles/README.md). Review one batch plan, then one result row per task. Low-risk workers review their own changes. Medium and High risk tasks and user requests get an independent reviewer. Only reuse CI results for matching head and base revisions. Optional GitHub issues point to the contract. Only explicitly authorized branches and draft PRs may be published.
+[Main](.agents/roles/README.md) verifies the batch decision and [model choices](.agents/roles/model-selection.md). Each concurrent implementation gets a separate worktree and branch. Review prerequisites before consumers start. Check integration at each merge and the complete feature when its pieces exist. Medium and High risk or user request requires independent review.
 
 ## Try the kit
 

@@ -56,9 +56,9 @@ Stop when the frontier holds no decision that blocks a reliable specification, t
 When the interview stops, summarize the goal and user value, confirmed decisions, expected behaviours, constraints and non-goals, assumptions, working hypotheses, open and deferred decisions, success criteria or validation ideas, and any documentation changed or proposed.
 
 - For project-level, architectural, cross-system, high-risk, expensive, or hard-to-reverse work, ask for explicit confirmation; never claim alignment before it.
-- For small, reversible work, say that the user's next execution instruction will count as confirmation.
+- For small, reversible work, the next execution instruction can confirm understanding only. It cannot approve unseen tasks.
 
-Then recommend turning the result into a specification, project definition, or task contract (`to-spec`) when the work should become durable.
+End the interview without writing. For a tracked feature, return the summary to Main or the planning agent and remind the user of Notion recording, task preparation and review before dispatch. Resume `.agents/skills/manage-product/SKILL.md` outside the interview. Otherwise recommend `to-spec` when the work should become durable.
 
 ## Common Boundaries
 

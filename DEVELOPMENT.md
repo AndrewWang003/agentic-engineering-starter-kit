@@ -2,19 +2,15 @@
 
 ## Current status
 
-[PR #14](https://github.com/AndrewWang003/agentic-engineering-starter-kit/pull/14) integrates parallel task splitting and [simplified delivery](tasks/2026-12-18-delivery-and-slimming/REVIEW.md) with the risk-based review and upgrade safeguards from #15 and #16. No existing managed project was upgraded.
+[Product handoff](tasks/2026-12-18-product-handoff/REVIEW.md) incorporates the seven review changes. Delivery is authorized. Independent review and user acceptance remain separate. No managed project was upgraded.
 
-## Completed work and decisions
+## Decisions
 
-- Keep project foundation, task contract and task review as the three workflows. Use short templates for low-risk work and expand only relevant checks.
-- Use the [contract rules](.agents/skills/start-task/references/contract.md) for approval and closure, the [Orca handoff](.agents/roles/README.md) for risk-based review and integration. GitHub issues point to contracts.
-- Preserve historical acceptance decisions in tasks/. Merges alone grant no acceptance.
+- Keep three workflows. [Product tracking](.agents/skills/manage-product/SKILL.md) connects optional Notion goals and features to Git task contracts. GitHub issues are pointers.
+- [Orca Main](.agents/roles/README.md) owns batch approval and isolated dispatch. Project preferences live in `AGENTIC_ENGINEERING.md`. Verify each task, its integration and the final feature when available.
 
-## Verified
+## Verified and next
 
-45 Bash 3.2 regression checks, both task templates, local workflow steps, fresh and appended instruction pointers, and one local two-worker Orca trial with independent review. See the linked review for scope and results.
+45 checker tests, nine Skills and links, guardrails in both onboarding paths, and isolated A → B plus independent C in temporary Git worktrees. The [earlier Orca trial](tasks/2026-12-18-delivery-and-slimming/REVIEW.md) predates this handoff.
 
-## Limits and next gate
-
-- Hosted Actions and protected branch policies remain untested. Establish a separate authorized records path before requiring CI.
-- User acceptance of the pilot and any downstream upgrades remain separate decisions.
+Next, independently review the [scenarios](examples/regression-tests/product-handoff.md). Live tracking, Worker routing, quota, hosted CI and branch protection remain unverified. Establish a separate authorized records route before requiring implementation CI.

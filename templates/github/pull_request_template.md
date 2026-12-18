@@ -1,12 +1,12 @@
 Task: tasks/<id>
 
-Closes #<issue number, omit if unused>
+Refs #<issue number, omit if unused or replace with a closing reference when authorized>
 
 ## Change and evidence
 
 - User-visible result:
 - Scenario checks, task check output and remaining risks:
-- For parallel work include prerequisites, base and candidate SHAs, combined scenario and result.
+- For parallel work include prerequisites, base and candidate SHAs, integration evidence and any pending feature checks.
 
 ## Self-check
 
