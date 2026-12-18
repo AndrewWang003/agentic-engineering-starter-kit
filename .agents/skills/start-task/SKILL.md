@@ -7,10 +7,16 @@ description: Specify, authorize, implement and verify a change inside an existin
 
 For tracked work recover gaps via [manage-product](../manage-product/SKILL.md) before shortcuts. Workers follow the approved contract and report discrepancies to Main.
 
-1. Read project guidance, relevant contracts, code and tests. Inspect `git status --short --ignored`. For a clear typo or similarly safe local edit with no behaviour change, state assumptions, edit and verify directly unless project policy requires a contract.
+1. Read applicable instructions, the relevant contract, code and tests. Inspect `git status --short --ignored`. Select context below even for direct edits. For a clear typo or similarly safe local edit with no behaviour change, state assumptions, edit and verify directly unless project policy requires a contract.
 2. Follow `references/contract.md` for specification, readiness, approval and delivery. Reuse existing drafts. Return missing splits to `to-spec`. Use `templates/TASK-SMALL.template.md` only for solo, standalone work on a few low-risk files without product decisions, public interface, dependency or security changes. Use `templates/TASK.template.md` for all Orca assignments and other cases.
 3. Consult `references/execution-controls.md` as applicable for material external evidence, medium or high risk, security triggers, workspace hygiene and checkpoint commits. For unfamiliar, ambiguous, cross-file or sensitive changes use `references/unknowns-first-quick-start.md`. Resolve consequential questions from evidence or ask via `grill-me`. Reuse QA planning. Run `qa-planning-checkpoint` only for missing or changed consequential scenarios.
 4. For Orca, [Main](../../roles/README.md) alone presents the batch for approval and dispatches. Solo owners present the plan and obtain approval before implementation.
+
+## Select context
+
+Main and solo owners follow project reading triggers. Before approval, verify Required Context against actual paths and sections. Omit it when there are no extra inputs. Workers read only the named extra project documents and pause for Main on missing, stale or conflicting inputs. Applicable instructions, workflow controls, code and tests still apply. References grant no edit rights.
+
+For changes to instructions, routes or status summaries use the [context checks](../start-project/references/context.md). Place new detail with its owner and keep hard restrictions inline.
 
 ## Implementation
 

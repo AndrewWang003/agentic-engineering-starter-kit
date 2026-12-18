@@ -1,5 +1,7 @@
 # Development
 
+Keep a current snapshot. Replace stale summaries with links to task records, releases or ADRs. Keep unresolved gates visible.
+
 ## Current Status
 
 Status: Project foundation initialized; no implementation task is in progress.

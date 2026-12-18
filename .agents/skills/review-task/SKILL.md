@@ -11,6 +11,8 @@ After validation or on request, read the contract, project rules and relevant de
 2. **Project standards.** Independently assess project conventions, tests, architecture and maintainability. For code consult `references/smell-baseline.md` as heuristics. Report the worst finding on each axis separately, with severity, location, impact and remedy.
 3. **Process.** Check applicable approvals, risk, isolation, security, delivery rights, source versions and locators, extraction versus interpretation, observation gaps, verified checkpoint hashes, cross-task ownership and workspace hygiene. Report exceptions and cleanup candidates without deleting anything.
 
+Check that Required Context covers the task's reading triggers and resolves on the candidate. For instruction, route or status changes apply the [context checks](../start-project/references/context.md). Compare old and new restrictions, exceptions and references. Flag duplicate guidance, broken links and any lost gate.
+
 Use `templates/REVIEW.template.md`. Save beside the contract as `REVIEW.md` (for `tasks/T901-name.md`, use `tasks/T901-name-review.md`). On Orca the coordinator saves it separately. Keep evidence in the project's language. Recommend a rule only for a recurring problem, separating mechanical checks from judgment. Never change global rules automatically.
 
 ## Decision

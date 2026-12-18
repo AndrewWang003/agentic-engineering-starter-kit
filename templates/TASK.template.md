@@ -34,6 +34,10 @@
 
 Keep only applicable fields. Use the contract and execution controls in `.agents/skills/start-task/references/`.
 
+### Required Context
+
+- <Project-relative path and section> — <why this task needs it, and when to read it>
+
 ### Orca approval
 
 - Batch task IDs, feature reference and requirement revision if tracked:

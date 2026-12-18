@@ -14,6 +14,8 @@ Before writing anything, confirm the kit holds the complete portable set; if any
 
 Fill every file with what discovery agreed; record open and deferred decisions honestly instead of inventing details.
 
+Before writing, apply the [document map and size checks](context.md) to the filled draft. Keep project limits inline, replace placeholder routes with actual paths and record run and observation details in `README.md`. Repeat the checks on the finished foundation.
+
 Record a chosen tracking mode and safe project mapping in `AGENTIC_ENGINEERING.md` when known. Keep unconfigured projects usable locally. Offer the dashboard in `.agents/skills/manage-product/references/tracking.md` for Notion setup separately. Never provision external resources or infer model permissions from project initialization.
 
 - `AGENTIC_ENGINEERING.md` from its template: the source-kit identity and version or commit, the project as a managed instance, pointers only to local rules, Skills, templates, state, and task records, and that adopting a later kit version needs an approved upgrade.

@@ -1,33 +1,32 @@
 # AGENTS.md
 
-These instructions apply to the AESK (Agentic Engineering Starter Kit) repository, the portable source kit. It is not an application: it holds the Markdown rules, templates, and Skills that managed projects copy, the Orca guidance in `.agents/roles/`, and one script, the task check `templates/github/scripts/aesk-task-check.sh`.
+AESK (Agentic Engineering Starter Kit) is a portable source kit of Markdown, templates, Skills, Orca guidance and one task check (`templates/github/scripts/aesk-task-check.sh`).
 
 ## Scope Of The Kit
 
-- Keep it lightweight and understandable: Markdown and small scripts, no frameworks, no infrastructure without clear evidence. It may describe how to run work on Orca, but never repeats what Orca already does (worktrees, dependencies, ask and reply, reporting) and never contains its own agent runtime, scheduler, queue, workflow engine, database, or project management app.
+- Keep Markdown and scripts simple. No frameworks. Require clear evidence for infrastructure. Never duplicate Orca's worktrees, dependencies, ask and reply or reporting. Never add an agent runtime, scheduler, queue, workflow engine, database or project management app.
 - Use the terms project foundation, task contract, and task review consistently.
 - Do not add a rule because of one isolated incident.
 
 ## Reading Order
 
-For medium and large work read, in order: the current user request, this file, accepted task contracts and ADRs, `PROJECT.md`, `DEVELOPMENT.md`, then `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask; do not reconstruct intent from code or later evidence.
+Start with the request, applicable instructions and relevant accepted contracts and ADRs. For product scope read `PROJECT.md`, for current gates `DEVELOPMENT.md`, for public usage `README.md`. Read relevant sections only. Orca workers follow the contract's document list. Stop and ask on conflicting scope, status or authority.
+
+Keep permissions, safety, acceptance, delivery limits and reading triggers here. Put procedures in Skills or roles, examples in `examples/` and history in task records. When changing guidance, check [context budgets](.agents/skills/start-project/references/context.md).
 
 ## Skills And Roles
 
-- Workflows live in `.agents/skills/<name>/SKILL.md`. Load the one that applies, or read the file directly when Skills do not load automatically; do not rely on machine-global Skills.
-  - For product progress, Notion features, post-Grill recording, batch preparation or handing a tracked feature to Main, use `manage-product` before task shortcuts. Interpret intent in the user's language. For Orca selection and preference changes use `.agents/roles/model-selection.md`.
-  - Materially unclear requirement: `grill-me`; `grill-mode` only when the user asks or `grill-me` cannot resolve it.
-  - Agreed requirement: `to-spec`, then `start-project` for a new project or `start-task` for a change.
-  - Behaviour change whose edge cases or validation could change the solution: `qa-planning-checkpoint` before implementing.
-  - A compact diagram would reduce cognitive load: `show-me`.
-  - Clear, small, safe request: do it directly, keeping requirement shaping, implementation, and review separate.
-- When work runs through Orca, follow `.agents/roles/README.md`.
-- When asked to create or onboard another project, act as a Bootstrap Agent with `start-project`. Do not overwrite a destination, create a nested Git repository or a remote, install anything, or begin the first task without the user's approval of the destination and project summary.
-- In a managed project, project knowledge decides what is true and the AESK process decides how work is done (the Precedence section of `templates/AGENTS.template.md`).
+Use local `.agents/skills/<name>/SKILL.md`, reading it directly if needed. Never rely on machine-global Skills. Interpret intent in the user's language.
+
+- Use `manage-product` before shortcuts for progress, Notion features, Grill records, batches and tracked handoffs to Main. For Orca follow `.agents/roles/README.md` and use `.agents/roles/model-selection.md` for selection or preferences.
+- Resolve material gaps with `grill-me`. Use `grill-mode` only on request or unresolved gaps. Use `show-me` when a compact diagram helps.
+- For agreed work use `to-spec` then `start-project` or `start-task`. Run `qa-planning-checkpoint` before implementation when edge cases or checks could affect the solution. Handle clear, small, safe requests directly. Keep shaping, implementation and review separate.
+- Bootstrap creation or onboarding with `start-project`. Confirm destination and summary before writing. Never overwrite a destination or nest repositories. Require approval for remotes, installs and the first task.
+- Managed projects supply facts and AESK supplies process under Precedence in `templates/AGENTS.template.md`.
 
 ## Task Discipline
 
-- Task state, approval, and acceptance authority are defined once, in `.agents/skills/start-task/references/contract.md`. In short: a contract is not permission to execute; one explicit approval can cover contract, execution scope, checkpoint commits, and acceptance authority; approval is never inferred from drafts, passing tests, or later commits.
+- Follow `.agents/skills/start-task/references/contract.md`. One explicit decision can cover contract, execution scope, checkpoint commits and acceptance authority. A contract alone grants no execution rights. Never infer approval from drafts, tests or commits.
 - After a contracted task is implemented and validated, run `review-task` without being asked.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
 - Before handoff, report changed files, checks run, skipped checks, known limits, and the next gate.

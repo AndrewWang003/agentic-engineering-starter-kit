@@ -1,35 +1,12 @@
 # AGENTS.md
 
-This directory is a minimal example of a project managed with AESK (Agentic Engineering Starter Kit). A real initialized project also carries local `.agents/skills/` and `templates/` directories; this static example does not duplicate the source kit's full workflow package.
+A local Markdown note cleanup helper. This static example illustrates the project-specific portion of the rules. Real projects also retain the template's AESK guardrails and local Skills.
 
-Read `AGENTIC_ENGINEERING.md` first for the instance boundary, then use local project rules and local Skills when they exist. Do not synchronize this example or another project from the source kit automatically.
+## When to read more
 
-These instructions apply to the minimal example project.
-
-## Project Overview
-
-A tiny local Markdown note cleanup helper.
-
-## Repository Structure
-
-- `PROJECT.md` describes the project.
-- `AGENTS.md` describes how Codex should work.
-- `DEVELOPMENT.md` records current status, checks, risks, and next steps.
-- `tasks/` stores task contracts and reviews.
-
-## Development Commands
-
-- Status: Not yet defined
-
-## Test Commands
-
-- Status: Not yet defined
-
-## Run And Observation Interface
-
-- Primary interface: Status: Not yet defined
-- Relevant available Skills: Status: Not yet defined
-- Known capability gaps: Status: Not yet defined
+- Before changing cleanup behaviour, check the first-version scope in `PROJECT.md`.
+- For current gates and unverified checks, read `DEVELOPMENT.md`. The interface is undecided.
+- For upgrades, read `AGENTIC_ENGINEERING.md`. Never synchronize automatically.
 
 ## Allowed Working Behaviour
 

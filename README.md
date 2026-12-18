@@ -19,6 +19,14 @@ Ask in your own language. Main is the project coordinator in Orca.
 
 [Product tracking](.agents/skills/manage-product/SKILL.md) is optional. Orca Main or the solo owner updates authorized records at handoffs. Existing projects adopt kit changes through an [approved upgrade](.agents/skills/start-project/references/onboarding.md).
 
+## What loads at startup?
+
+Keep permissions, safety, delivery limits, acceptance and reading triggers in `AGENTS.md`. Aim for 4–8 KiB. The [size checks](.agents/skills/start-project/references/context.md) cover filled templates, existing rules, overrides and nested directories. They are manual workflow steps. A large existing project gets a split proposal before any unsafe append.
+
+Read only the sections needed for the action. For example, a typo needs its local rules and surrounding text. Planning a storage change also needs module ownership and the migration requirements. Main lists those sections in the [task contract](templates/TASK.template.md) under Required Context. Workers report missing inputs to Main. Reading a file grants no permission to change it.
+
+Keep current gates in `DEVELOPMENT.md` and history in task records. Reuse existing manuals for tests and releases. See the [context scenarios](examples/regression-tests/progressive-context.md) for boundary cases.
+
 ## How much process?
 
 - **Trivial local edit** — state assumptions, edit and verify. Skip paperwork when project rules allow.
