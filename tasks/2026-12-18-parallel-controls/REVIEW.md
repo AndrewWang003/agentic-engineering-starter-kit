@@ -15,7 +15,7 @@ The task check, CI workflow, regression suite, project and development notes, RE
 
 ## Project standards
 
-Pending integration. No new runtime or dependency. The CLI still accepts a task and base. Reviewed changes against allowed paths. Reconcile concurrent changes before merging. User acceptance remains open.
+Pending integration. No new runtime or dependency. The CLI still accepts a task and base. Reviewed changes against allowed paths. Reconciled with #15 at dd9fb92. Low risk uses self-review unless the user requests a reviewer. Medium and High require a separate reviewer. CI evidence must match both revisions. User acceptance remains open.
 
 - Done command: bash examples/regression-tests/task-check-test.sh && git diff --check — 30 passed, 0 failed, no tracked whitespace errors.
 - Bash 3.2 syntax checks for both scripts and git apply --check for agents.patch passed.

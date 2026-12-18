@@ -23,7 +23,7 @@ Turn the change into an approved task contract, build exactly that, verify it, a
 6. Write the task contract (below) from the Specification section of `references/contract.md`, split into Vertical Slices when it is more than one change.
 7. For a behaviour change whose acceptance scenarios, boundary cases, or validation strategy could change the solution, run `qa-planning-checkpoint`.
 8. Ask for one approval covering the contract, execution scope, checkpoint commits, acceptance authority, and any requested branch push and draft PR rights (Task State And Authorization in `references/contract.md`).
-9. Implement (below), then trigger `review-task` automatically. Under Orca, provide self-check evidence and leave formal review to the independent reviewer.
+9. Implement (below), then trigger `review-task` automatically. Under Orca, self-review low-risk work. For Medium or High risk or on user request, pass evidence to a separate reviewer for formal review.
 
 ## Task Contract
 
@@ -45,6 +45,7 @@ Approval is the user's step; several tasks may share one `yes`. Only after an ex
 - Stop and ask when scope must expand, a destructive action or major dependency is needed, a public interface must change unexpectedly, a product decision cannot be inferred, the acceptance criteria cannot be met as written, or a stop condition in `AGENTS.md` applies. To stop mid-task, set `Execution: Paused`, ask the question (as an Orca worker, with `ask`), and wait. Once answered, set `Execution: In progress` and continue.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
 - Run focused checks after each slice and broader ones at the end, plus the security checks the risk profile triggers; record checks that were unavailable.
+- The done command runs in every task check (the worker's, CI's, sometimes a reviewer's). When the full suite is slow and the project's CI or merge step already runs it, name the task's focused checks as the done command and say in the contract where the full suite runs.
 - Commit a slice only when the contract authorizes it (Checkpoint Commit Policy in `references/execution-controls.md`), and follow Workspace Hygiene there.
 - Record deviations that affect scope, behaviour, architecture, risk, or validation.
 - Before declaring completion, run `bash .github/scripts/aesk-task-check.sh <task> <base>` where the project has it (otherwise compare `git diff --name-only <base>` with Allowed files and run the done command yourself) and report its output.

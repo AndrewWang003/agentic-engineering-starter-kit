@@ -43,11 +43,11 @@ Status: Not yet defined
 
 ## Working Rules
 
-- Before planning medium or large work, read in order: the current user instruction, `AGENTS.md`, the accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask instead of guessing.
+- Before planning medium or large work, read in order: the current user instruction, `AGENTS.md`, the accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask instead of guessing. An Orca worker replaces this reading order with the task contract and this file, and opens the other project documents only when the contract names them.
 - Inspect before editing, stay inside the agreed scope, and keep task records current for medium and large work.
 - Task state, approval, and acceptance authority follow `.agents/skills/start-task/references/contract.md`. A draft or accepted contract, test result, commit, or existing code is never permission to start a task or widen it; one explicit approval may cover contract, execution scope, checkpoint commits, and acceptance authority.
 - Permission to edit is not permission to commit, push, or publish. Create checkpoint commits only when the task contract authorizes them, after a complete slice passes its validation.
-- Run `review-task` automatically after validation. With Orca, assign it only to the independent reviewer and follow the handoff below.
+- Run `review-task` automatically after validation. With Orca, choose the reviewer according to the handoff below.
 - A bug owned by another task or accepted behaviour needs that task's contract updated, or a bounded addendum, before its fix counts as in scope.
 - Keep `DEVELOPMENT.md` short and current: update it when status, gates, risks, verified checks, or next steps change, and leave history to task records, Git, or `CHANGELOG.md`. As an Orca worker, leave it to the coordinator.
 - Before handoff, report changed files, checks run, skipped checks, known limits, and the next gate.
@@ -63,8 +63,8 @@ For Orca these handoff rules take precedence over generic Skill and role instruc
 1. List each task, Allowed files, interfaces, data, behaviour, dependencies and a combined user scenario. Give shared changes one owner. Wait for prerequisites to merge into the base before starting consumers, even for disjoint files.
 2. Ask once per batch. Include checkpoint policy, acceptance authority and separate opt-ins for pushing named branches and opening draft PRs. Without those permissions hand back local evidence. Merge and release stay with the user.
 3. Land approved contracts on the trusted base through the authorized project process before implementation. Use exact state lines and a dated approval. Only Execution may move between Authorized and In progress in a worker diff. Record progress, hashes and observations beside the contract in PROGRESS.md (use the review file for single-file tasks). Pause and ask on changes. Reapprove and land revised terms before resuming.
-4. Workers self-check and report evidence. The independent reviewer alone runs formal task review and returns the report without pushing. The coordinator saves the report and records acceptance under the contract authority after verification, separately from worker changes.
-5. Before each merge, verify the candidate combined with the latest base. Record both SHAs, rerun the task check and exercise the agreed cross-task scenario. Invalidate stale evidence on either SHA change. Block on conflict, failure or missing evidence and route repairs to the owner. Summarize each task in one row with tests, review, integration and user action.
+4. Low-risk workers run their own task review. For Medium or High risk, or on user request, a separate reviewer runs it and returns the report without pushing. The coordinator saves the report and records acceptance under the contract authority after verification, separately from worker changes.
+5. Before each merge, verify the candidate combined with the latest base. Record both SHAs, verify the task check for that pair of revisions and exercise the agreed cross-task scenario. Invalidate stale evidence on either SHA change. Block on conflict, failure or missing evidence and route repairs to the owner. Summarize each task in one row with tests, review, integration and user action.
 
 ## Always-On Guardrails
 

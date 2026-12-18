@@ -6,7 +6,7 @@
 - Acceptance: Pending QA
 - Acceptance authority: User
 - Checkpoint commits: Authorized for this delivery by follow-up chat on 2026-12-18
-- Authorized scope: Commit and push the changes below to a task branch and refresh local files per follow-up. No merge or managed project changes.
+- Authorized scope: Commit and push the changes below to a task branch and refresh local files per follow-up. Follow-up on 2026-12-18 authorizes resolving conflicts with #15, preserving low-risk self-review and independent review for Medium or High risk or on user request, merging into main and updating the local checkout. No managed project changes.
 - Next gate: User acceptance after review.
 
 ## Goal and specification
