@@ -11,9 +11,9 @@
 - Approved: by the user in chat on 2026-12-18 ("你直接来做吧", after the review that recommended grill-me → to-spec → approval → pointer issue → Orca, a parallel split in `to-spec`, and a slimmer feature issue form)
 - Acceptance: Pending QA
 - Acceptance authority: User
-- Checkpoint commits: Authorized by the user in chat on 2026-12-18 ("你直接合并到main"): one commit on `aesk-issues-parallel`, merged into `main` and pushed, without a pull request
+- Checkpoint commits: Authorized by the user in chat on 2026-12-18 ("你直接合并到main"): first merged directly into `main`; at the user's request that merge was reverted and the change goes through a pull request from `aesk-issues-parallel-pr`
 - Authorized slice or scope: The whole change below
-- Next gate before implementation or continuation: User acceptance, including re-approval of the corrected done command (merged at the user's request before acceptance)
+- Next gate before implementation or continuation: User acceptance, including re-approval of the corrected done command ; the user merges the pull request
 
 ## Background And Goal
 
