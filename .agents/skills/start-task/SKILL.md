@@ -35,6 +35,8 @@ Start from `templates/TASK-SMALL.template.md` for a low-risk change of a few fil
 - Done command (one command whose passing output proves the task is done): `the command`
 ```
 
+The `- Depends on:` and `- Issue:` lines are for coordination (`.agents/roles/README.md`); the check ignores them.
+
 Keep confirmed facts, assumptions, working hypotheses, and open questions apart (Evidence Classification in `references/contract.md`).
 
 Approval is the user's step; several tasks may share one `yes`. Only after an explicit `yes` in the current conversation, write `- Approved: by <who> on <date>` with how they approved (for example "in chat"). Never write it from a draft, an orchestrator message, or passing tests. A worker handed an approved task by a coordinator starts from it; a task without the `Approved` line goes back to the coordinator.

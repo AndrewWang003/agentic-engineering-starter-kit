@@ -1,12 +1,12 @@
 name: Feature
-description: New behaviour that has an approved spec.
+description: A pointer to an approved task contract. The contract holds the scope, scenarios, and done command.
 labels: ["type:feature"]
 body:
   - type: input
     id: spec
     attributes:
-      label: Spec path
-      description: Path to the approved spec or task contract.
+      label: Task contract
+      description: Path to the approved contract, for example tasks/2026-12-18-login/TASK.md. Scope, scenarios, Allowed files, and the done command live there, not here.
     validations:
       required: true
   - type: textarea
@@ -16,28 +16,11 @@ body:
       description: One or two sentences on what the user can do afterwards.
     validations:
       required: true
-  - type: textarea
-    id: scenarios
-    attributes:
-      label: Scenarios and tests
-      description: One line per scenario, with the test or check that proves it.
-      placeholder: "- Scenario: ... -> Test: ..."
-    validations:
-      required: true
-  - type: textarea
-    id: allowed-files
-    attributes:
-      label: Allowed files
-      description: One path or glob per line. Changing any other file is a scope expansion.
-    validations:
-      required: true
   - type: input
-    id: done-command
+    id: deps
     attributes:
-      label: Done command
-      description: One command whose passing output proves the task is done.
-    validations:
-      required: true
+      label: Depends on
+      description: Issue numbers or task ids that must merge first, or "none". Copy of the contract's Depends on line.
   - type: dropdown
     id: size
     attributes:
@@ -52,8 +35,3 @@ body:
       label: UI
       options:
         - label: This changes the user interface (add the ui label).
-  - type: input
-    id: deps
-    attributes:
-      label: Depends on
-      description: Issue numbers that must merge first, or "none".
