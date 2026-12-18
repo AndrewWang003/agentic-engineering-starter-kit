@@ -35,7 +35,7 @@ Write `Exceptions: none` only when the audit found no kept rule.
 
 ## 3. Never Touch
 
-- Source code, tests, build and dependency files, `.gitignore`, and CI configuration.
+- Source code, tests, build and dependency files, `.gitignore`, and existing CI configuration.
 - Existing memory, notes, and decision files, and Claude Code's own memory outside the repository.
 - Existing keys and hooks in `.claude/settings*.json`, existing files in `.claude/hooks/`, and any existing skill, command, agent, or rule file.
 - GitHub labels, remotes, and Projects.
@@ -45,7 +45,7 @@ Write `Exceptions: none` only when the audit found no kept rule.
 | Path | If it exists | If it is missing |
 | --- | --- | --- |
 | `CLAUDE.md` | Keep every line. Add `@AGENTS.md` as the first line only if it is not already imported. Do not move its content. | Create with only `@AGENTS.md`. |
-| `AGENTS.md` | Keep every line. Append the `## Agentic Engineering Starter Kit` and `## Precedence` sections from `templates/AGENTS.template.md`. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
+| `AGENTS.md` | Keep every line. Append the `## Agentic Engineering Starter Kit` and `## Precedence` sections from `templates/AGENTS.template.md`. Include the local contract and Orca handoff references. List any conflict with existing rules and ask; existing rules win until the user decides. | Create from the template, filled with inventory facts. |
 | `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md` | Leave it. If an equivalent document exists under another name, point to it from `AGENTS.md` instead of duplicating it. | Create from the template with facts from the inventory; mark unknowns as open. |
 | `AGENTIC_ENGINEERING.md` | The project is already onboarded: stop and follow Upgrading below. | Create from the template. |
 | AESK-owned files: `.agents/skills/`, `.agents/roles/`, `templates/`, `.claude/skills/<name>` links, `.github/` issue and PR templates, `.github/scripts/aesk-task-check.sh` | Leave it and list the collision for the user. | Copy from the kit. |
@@ -54,7 +54,7 @@ Write `Exceptions: none` only when the audit found no kept rule.
 
 When `.gitignore` hides a path above (often `.claude/skills/` under a `.claude/*` rule), tell the user before writing it: the user may add an exception such as `!.claude/skills/` to their `.gitignore`, or accept that agents reach the Skills only through `AGENTS.md`. Never edit `.gitignore` yourself.
 
-The CI workflow fails every pull request without a `Task: tasks/<task>` line and every task without `Allowed files`, `Done command`, and `Approved: by` lines. When offering it, say how many existing task records lack those lines and which kinds of pull request (documentation only, merges from `main`) would need a task.
+Before offering CI, count incompatible task records and flag PRs without a task, including docs and merges. Implementation PRs need one `Task: tasks/<id>` line and an active approved contract on the trusted base. Establish a separate authorized route for approvals and final records before requiring CI.
 
 ## 5. Propose, Then Write
 
@@ -66,7 +66,8 @@ Add an `## Onboarding Record` section to `AGENTIC_ENGINEERING.md` with the date,
 
 Then verify and report:
 
-- `git diff --stat` lists only approved paths;
+- `git status --short` and the full diff including new files match approved paths only;
+- fresh and appended `AGENTS.md` resolve the contract, Orca handoff and reviewer files. Block affected modes on missing or conflicting files;
 - the diff of an existing `CLAUDE.md`, `AGENTS.md`, or `.claude/settings.json` only adds lines;
 - every new `.claude/skills/` link resolves;
 - no source, test, or memory file changed.

@@ -10,7 +10,6 @@ case "$task" in
   *.md) file="$task"; review="${task%%-*}-review.md" ;;
   *) file="$task/TASK.md"; review="$task/REVIEW.md" ;;
 esac
-[ -f "$file" ] && [ ! -L "$file" ] && [ ! -L "$task" ] && [ ! -L tasks ] || fail "Missing or linked contract: $file"
 case "$2" in -*) fail "Invalid base" ;; esac
 base=$(git rev-parse --verify "$2^{commit}") || fail "Invalid base"
 prefix=$(git rev-parse --show-prefix)
@@ -22,6 +21,7 @@ git show "$base:$prefix$file" > "$tmp/base" || fail "Approve and land $file on t
 normalize() {
   awk '
     /^- Contract:/ { c++; if ($0 != "- Contract: Accepted") bad=1 }
+    /^- Acceptance:/ { n++; if ($0 != "- Acceptance: Not submitted") bad=1 }
     /^- Execution:/ {
       e++; if ($0 !~ /^- Execution: (Authorized|In progress)$/) bad=1
       $0="- Execution: active"
@@ -30,12 +30,10 @@ normalize() {
     /^- Allowed files/ { s++ }
     /^- Done command/ { d++ }
     { print }
-    END { if (bad || c!=1 || e!=1 || a!=1 || s!=1 || d!=1) exit 1 }
-  ' "$1" || fail "Require one accepted, approved, active contract with one scope and command ($file)."
+    END { if (bad || c!=1 || n!=1 || e!=1 || a!=1 || s!=1 || d!=1) exit 1 }
+  ' "$1" || fail "Require an approved active contract with Acceptance: Not submitted, one scope and one command ($file)."
 }
 normalize "$tmp/base" > "$tmp/approved"
-normalize "$file" > "$tmp/current"
-cmp -s "$tmp/approved" "$tmp/current" || fail "Contract differs from approved base. Request reapproval."
 awk '
   /^- Allowed files( [(][^)]*[)])?:[[:space:]]*$/ { list=1; next }
   list && /^  - / {
@@ -78,14 +76,38 @@ allowed_path() {
   return 1
 }
 
-# Include both ends of moves and staged, working-tree and untracked paths.
-git diff --no-renames --name-only -z --relative "$base"...HEAD -- > "$tmp/paths"
-git diff --no-renames --name-only -z --relative --cached HEAD -- >> "$tmp/paths"
-git diff --no-renames --name-only -z --relative -- >> "$tmp/paths"
-git ls-files -z --others --exclude-standard -- . >> "$tmp/paths"
-while IFS= read -r -d '' path; do
-  allowed_path "$path" || fail "Outside the Allowed files of $file: $path"
-done < "$tmp/paths"
+check_terms() {
+  normalize "$1" > "$tmp/current"
+  cmp -s "$tmp/approved" "$tmp/current" || fail "Contract differs from approved base. Request reapproval."
+}
+
+check_delivery() {
+  local approved blob
+  [ -f "$file" ] && [ ! -L "$file" ] && [ ! -L "$task" ] && [ ! -L tasks ] || fail "Missing or linked contract: $file"
+  # Resolve all three blobs together. Only changed terms need normalization.
+  git rev-parse "$base:$prefix$file" "HEAD:$prefix$file" ":$prefix$file" > "$tmp/blobs" || fail "Missing contract in HEAD or index"
+  {
+    read -r approved
+    while read -r blob; do
+      [ "$blob" != "$approved" ] || continue
+      git cat-file blob "$blob" > "$tmp/version"
+      check_terms "$tmp/version"
+    done
+  } < "$tmp/blobs"
+  cmp -s "$tmp/base" "$file" || check_terms "$file"
+
+  # Include both ends of moves and staged, working-tree and untracked paths.
+  git diff --no-renames --name-only -z --relative "$base"...HEAD -- > "$tmp/paths"
+  git diff --no-renames --name-only -z --relative --cached HEAD -- >> "$tmp/paths"
+  git diff --no-renames --name-only -z --relative -- >> "$tmp/paths"
+  git ls-files -z --others --exclude-standard -- . >> "$tmp/paths"
+  while IFS= read -r -d '' path; do
+    allowed_path "$path" || fail "Outside the Allowed files of $file: $path"
+  done < "$tmp/paths"
+}
+
+check_delivery
 printf 'Scope and approval checked against %s. Running done command: %s\n' "$base" "$done_cmd"
 bash -c "$done_cmd" || fail "Done command failed."
+check_delivery
 echo "Task check passed."

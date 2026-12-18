@@ -1,5 +1,5 @@
 name: Bug
-description: Behaviour that differs from what the spec or user expects.
+description: Behaviour that differs from what the spec or user expects. Record the fix in its own task contract.
 labels: ["type:bug"]
 body:
   - type: textarea
@@ -32,8 +32,3 @@ body:
     attributes:
       label: Evidence
       description: Logs, screenshots, or failing test output.
-  - type: textarea
-    id: allowed-files
-    attributes:
-      label: Allowed files
-      description: One path or glob per line, if already known.

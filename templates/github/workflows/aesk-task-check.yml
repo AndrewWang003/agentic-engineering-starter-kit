@@ -1,4 +1,5 @@
-# AESK task check: on every pull request, the task's scope and done command are checked, whichever agent wrote it.
+# Implementation PRs require an approved task on the base. This runs on every PR.
+# Arrange a separately authorized route for approvals and final records before requiring this check.
 # Copy to .github/workflows/ only with the user's approval, together with templates/github/scripts/aesk-task-check.sh
 # as .github/scripts/aesk-task-check.sh.
 # The pull request body must contain a line such as: Task: tasks/2026-12-17-login (or a single-file task: tasks/T012-login.md)

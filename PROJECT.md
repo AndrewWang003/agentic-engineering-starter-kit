@@ -22,8 +22,8 @@ A non-expert or semi-technical user who wants an agent to build small projects w
 - Three core workflow Skills: `start-project`, `start-task`, `review-task`.
 - Optional Skills: requirement entry (`grill-me`, `grill-mode`, `to-spec`), QA planning (`qa-planning-checkpoint`), and visual explanation (`show-me`).
 - Conditional checkpoints inside the task workflow: source-evidence intake, a risk-and-delivery gate, tool-and-observability readiness, Git checkpoints for verified slices, workspace hygiene, and a localized manual acceptance handoff.
-- A task check script (Allowed files, approval, done command) that workers run before reporting and CI runs on every pull request.
-- One page on running work through Orca (worker brief, who decides) and a reviewer role.
+- A task check for active, approved contracts and file scope before and after validation. Orca uses a trusted base. Local solo tasks can use manual verification when no check is required. CI is optional.
+- One Orca handoff with risk-based review and combined verification. Optional GitHub issues link to contracts.
 - A minimal example and a regression test for the task check.
 
 ## Intentionally Excluded
@@ -43,7 +43,7 @@ The kit succeeds when a user can:
 - understand the workflow from the README;
 - turn a fuzzy requirement into a durable project draft or task contract;
 - start an independent project with an approved Git baseline and no nested repositories or automatic remotes;
-- approve a task's contract, scope, checkpoint commits, and acceptance authority in one step, and check delivery against the approved base contract;
+- approve a task's contract, scope, checkpoint commits, and acceptance authority in one step, and verify delivery against the approved terms;
 - see evidence for every completion claim, with what the agent ran kept apart from what it actually observed;
 - receive a manual test guide in their own language whenever acceptance needs a human;
 - review work for spec fit and project standards separately;

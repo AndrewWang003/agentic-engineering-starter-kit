@@ -1,30 +1,15 @@
-Closes #
-Task: tasks/
+Task: tasks/<id>
 
-## What Changed
+Closes #<issue number, omit if unused>
 
-[One or two sentences.]
+## Change and evidence
 
-## Scenarios
+- User-visible result:
+- Scenario checks, task check output and remaining risks:
+- For parallel work include prerequisites, base and candidate SHAs, combined scenario and result.
 
-| Scenario | Test or check | Result |
-| --- | --- | --- |
-| | | |
+## Self-check
 
-## Commands Run
-
-```
-[done command and other required checks, with their output]
-```
-
-## Integration (parallel work)
-
-Record dependency merges, head and base SHAs, combined scenario and observed result. Recheck before merge if either revision changes.
-
-## Self-Check
-
-- [ ] `bash .github/scripts/aesk-task-check.sh <task> <base>` passes (Allowed files, approval, done command).
-- [ ] VER and DEVELOPMENT.md are untouched when other pull requests run in parallel; they are updated after merge.
-- [ ] ARCHITECTURE.md is updated if a module or its boundaries changed.
-- [ ] No failures beyond the known-failures list.
-- [ ] The ui label is set if the user interface changed.
+- [ ] Scope and approval verified. Shared state left to the coordinator on Orca.
+- [ ] Architecture updated if boundaries changed. UI changes flagged for review.
+- [ ] No unexplained test failures.

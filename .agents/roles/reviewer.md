@@ -1,25 +1,7 @@
-# Role: Reviewer
+# Independent reviewer
 
-A separate worker that reviews one pull request, started when the contract
-records Medium or High risk or the user asks (`README.md`, Who Decides). Use a different
-model family from the worker that wrote it when one is available.
+Review the exact local candidate or PR from the coordinator. Prefer another model family when available.
 
-## Does
+Run `review-task`. Use the CI task check for the exact head and base SHAs. Run it locally if missing or stale. A failure blocks delivery. Return the report with separate spec and standards verdicts, evidence, severity, any device checks and a proposed decision to the coordinator. Flag missing inputs or changes since review.
 
-- Runs `review-task` on the pull request's task.
-- First checks spec compliance: every scenario has a test or check that
-  passed, and the task check passes. Read the task check's result from the
-  pull request's CI run on its current head and base. Run
-  `bash .github/scripts/aesk-task-check.sh <task> <base>` yourself only when
-  CI did not run it for that pair of revisions.
-- Then checks code quality.
-- Flags user interface changes that need the user's on-device check.
-
-## Must Not
-
-- Change code, push commits, approve on the user's behalf, or merge.
-
-## Hands Back
-
-The review report and proposed state for the coordinator, head and base SHAs, combined scenario and observed result, pass or fail on spec compliance, quality findings by severity, and whether
-the user still needs to check the change on a device.
+Do not edit the candidate, persist records, push, accept or merge.

@@ -11,7 +11,8 @@ pass=0; fail=0
 new_repo() {
   local r="$tmp/$1"
   mkdir -p "$r/tasks/t1" "$r/src" "$r/other" && cd "$r" || exit 1
-  git init -q -b main && git config user.email t@example.com && git config user.name t
+  git init -q -b main && git config user.email t@example.com && git config user.name t || exit 1
+  git config core.hooksPath /dev/null && git config commit.gpgsign false || exit 1
   echo base > src/a.txt; echo base > other/b.txt
   cat > tasks/t1/TASK.md <<EOF
 # Task
@@ -25,7 +26,7 @@ $2
   - \`src/\`
 - Done command (one command): \`$3\`
 EOF
-  git add -A && git commit -qm base && git checkout -qb work
+  git add -A && git commit -qm base && git checkout -qb work || exit 1
 }
 
 # expect <0|1> <label> [task]: run the check from the current repository against main.
@@ -65,7 +66,7 @@ sed -i.bak '/Allowed files/,/src/d' tasks/t1/TASK.md && rm tasks/t1/TASK.md.bak 
 expect 1 "a contract without Allowed files fails"
 
 new_repo single "" "true"
-printf -- '- Contract: Accepted\n- Execution: Authorized\n- Approved: by the user in chat on 2026-12-18\n- Allowed files:\n  - `src/*.txt`\n- Done command: `true`\n' > tasks/T9-x.md
+printf -- '- Contract: Accepted\n- Execution: Authorized\n- Acceptance: Not submitted\n- Approved: by the user in chat on 2026-12-18\n- Allowed files:\n  - `src/*.txt`\n- Done command: `true`\n' > tasks/T9-x.md
 git add -A && git commit -qm single && git branch -f main HEAD && echo change > src/a.txt && echo r > tasks/T9-review.md
 expect 0 "a single-file task with a glob and its review file passes" tasks/T9-x.md
 
@@ -148,6 +149,51 @@ new_repo missingcmd "$approved" 'true'
 sed '/^- Done command/d' tasks/t1/TASK.md > replacement && mv replacement tasks/t1/TASK.md
 git commit -qam missingcmd && git branch -f main HEAD
 expect 1 "missing base command fails"
+
+for state in Accepted 'Pending QA' unknown missing duplicate; do
+  new_repo "state-$state" "$approved" 'touch ran'
+  case "$state" in
+    missing) sed '/^- Acceptance:/d' tasks/t1/TASK.md > replacement ;;
+    duplicate) cat tasks/t1/TASK.md > replacement; echo '- Acceptance: Not submitted' >> replacement ;;
+    *) sed "s/Not submitted/$state/" tasks/t1/TASK.md > replacement ;;
+  esac
+  mv replacement tasks/t1/TASK.md
+  git commit -qam state && git branch -f main HEAD
+  expect 1 "reject $state acceptance on base before running command"
+done
+
+new_repo generate "$approved" 'echo output > generated.txt'
+expect 1 "generated files are checked after success"
+new_repo generate_staged "$approved" 'echo output > other/b.txt && git add other/b.txt'
+expect 1 "staged side effects are checked after success"
+new_repo generate_ok "$approved" 'echo output > src/allowed.txt'
+expect 0 "approved output can be written"
+new_repo changed_contract "$approved" 'echo extra >> tasks/t1/TASK.md'
+expect 1 "command cannot change protected terms"
+new_repo changed_link "$approved" 'mv tasks/t1/TASK.md tasks/t1/original && ln -s original tasks/t1/TASK.md'
+expect 1 "linked contract after command fails"
+new_repo issue "$approved" 'touch ran'
+echo '- Issue: #1' >> tasks/t1/TASK.md
+expect 1 "issue pointers stay out of frozen contracts"
+
+new_repo masked "$approved" 'touch ran'
+echo extra >> tasks/t1/TASK.md && git add tasks/t1/TASK.md
+git show main:tasks/t1/TASK.md > tasks/t1/TASK.md
+expect 1 "staged contract edits hidden by working copy fail"
+git commit -qm changed
+expect 1 "committed contract edits hidden by working copy fail"
+
+# Render the actual templates so a formatting change cannot silently break delivery.
+for template in TASK TASK-SMALL; do
+  new_repo "$template" "$approved" 'true'
+  sed -e 's/Contract: Draft/Contract: Accepted/' -e 's/Execution: Not authorized/Execution: Authorized/' \
+      -e "s/^- Approved:.*/$approved/" -e 's|^  - Status: Not yet defined|  - `src/`|' \
+      -e 's|^\(- Done command: \).*|\1`test -f src/a.txt`|' \
+      "$kit/templates/$template.template.md" > tasks/t1/TASK.md || exit 1
+  git commit -qam contract && git branch -f main HEAD || exit 1
+  echo change > src/a.txt
+  expect 0 "$template supports checked delivery"
+done
 
 echo "$pass passed, $fail failed"
 [ "$fail" = 0 ]
