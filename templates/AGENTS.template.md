@@ -43,7 +43,7 @@ Status: Not yet defined
 
 ## Working Rules
 
-- Before planning medium or large work, read in order: the current user instruction, `AGENTS.md`, the accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask instead of guessing.
+- Before planning medium or large work, read in order: the current user instruction, `AGENTS.md`, the accepted task contract and ADRs, `PROJECT.md`, `ARCHITECTURE.md`, `DEVELOPMENT.md`, then orientation docs such as `README.md`. If they conflict about scope, status, or permission to proceed, stop and ask instead of guessing. An Orca worker replaces this reading order with the task contract and this file, and opens the other project documents only when the contract names them.
 - Inspect before editing, stay inside the agreed scope, and keep task records current for medium and large work.
 - Task state, approval, and acceptance authority follow `.agents/skills/start-task/references/contract.md`. A draft or accepted contract, test result, commit, or existing code is never permission to start a task or widen it; one explicit approval may cover contract, execution scope, checkpoint commits, and acceptance authority.
 - Permission to edit is not permission to commit, push, or publish. Create checkpoint commits only when the task contract authorizes them, after a complete slice passes its validation.

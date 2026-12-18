@@ -82,7 +82,7 @@ Rules in Markdown are advice; the check makes the core ones hold where it counts
 
 ## Running On Orca
 
-Write one contract per piece of work, approve them in chat, commit them, then let Orca start a worker per task with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request. A separate reviewer worker, from another model family when available, runs `review-task`; you accept and merge.
+Write one contract per piece of work, approve them in chat, commit them, then let Orca start a worker per task with the brief in `.agents/roles/README.md`. Each worker changes only its Allowed files, asks through Orca instead of guessing, runs the check, and opens a draft pull request. When the contract records Medium or High risk, a separate reviewer worker, from another model family when available, runs `review-task`; otherwise the worker's own review is enough. Workers read only their contract and `AGENTS.md`, so keep each contract self-contained, and keep a slow full test suite out of the done command when CI or the merge step already runs it. You accept and merge.
 
 ## Terminology
 

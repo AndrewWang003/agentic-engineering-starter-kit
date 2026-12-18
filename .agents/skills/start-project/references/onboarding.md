@@ -11,16 +11,27 @@ Before proposing anything, record:
 - Existing project documents that already cover `PROJECT.md`, `ARCHITECTURE.md`, or `DEVELOPMENT.md`, under any name.
 - Existing `.github/ISSUE_TEMPLATE/` and `.github/pull_request_template.md`.
 - Obvious install, build, and test commands.
+- Ignore rules that hide paths AESK would add, for example `git check-ignore -v .claude/skills/start-task .agents/roles/README.md tasks/x.md`. A hidden path is never committed, so new worktrees (every Orca worker's) lack it.
 - Claude Code's own memory for this project (under `~/.claude/projects/`), only if the user agrees to it being read.
 
 Validate the source kit as in `references/initialization.md` before planning any copy.
 
 ## 2. Conflict Audit, Read Only
 
-Project knowledge (domain facts, commands, code style, known pitfalls) stays as it is. List only the existing rules, in instruction files and memory, that conflict with the AESK process: for example committing straight to `main`, skipping tests, or another task format. For each, the user chooses:
+Project knowledge (domain facts, commands, code style, known pitfalls) stays as it is. List only the existing rules, in instruction files and memory, that conflict with the AESK process: for example committing straight to `main`, skipping tests, or another task format. Check these process areas by name, because the Precedence section would otherwise override them silently:
 
-- keep it: record it under Exceptions in the new `AGENTS.md` Precedence section;
+- who commits and pushes task branches, and when (AESK: only checkpoint commits the contract authorizes);
+- who creates worktrees and branches (under Orca, Orca does);
+- pull requests versus local merges after the user's own testing;
+- steps done at merge, such as a version bump;
+- the format of task records, and whether older records lack the lines the task check reads.
+
+For each conflict, the user chooses:
+
+- keep it: record it under Exceptions in the new `AGENTS.md` Precedence section, with where the rule lives;
 - drop it: the user removes it from their own file or memory. Never edit memory or instruction files on their behalf.
+
+Write `Exceptions: none` only when the audit found no kept rule.
 
 ## 3. Never Touch
 
@@ -41,6 +52,10 @@ Project knowledge (domain facts, commands, code style, known pitfalls) stays as 
 | `tasks/` | Leave it. | Create with `.gitkeep`. |
 | `.github/workflows/aesk-task-check.yml` | Leave it. | Offer it; copy only with separate approval. |
 
+When `.gitignore` hides a path above (often `.claude/skills/` under a `.claude/*` rule), tell the user before writing it: the user may add an exception such as `!.claude/skills/` to their `.gitignore`, or accept that agents reach the Skills only through `AGENTS.md`. Never edit `.gitignore` yourself.
+
+The CI workflow fails every pull request without a `Task: tasks/<task>` line and every task without `Allowed files`, `Done command`, and `Approved: by` lines. When offering it, say how many existing task records lack those lines and which kinds of pull request (documentation only, merges from `main`) would need a task.
+
 ## 5. Propose, Then Write
 
 Show one table of every path with its action (`create`, `append`, `add line`, `skip`) and reason. Write only the rows the user approves. In a clean Git worktree, offer to work on a new branch; commit only with separate approval.
@@ -60,11 +75,12 @@ After onboarding, recommend `start-task` for the actual requested change.
 
 ## Upgrading
 
-For a project that already has `AGENTIC_ENGINEERING.md`, an upgrade touches only the AESK-owned files in the table above, on a new branch in a clean worktree:
+For a project that already has `AGENTIC_ENGINEERING.md`, an upgrade touches only the AESK-owned files in the table above, on a new branch in a clean worktree. When the project's own rules say how upgrades run (for example an Upgrade Policy in `AGENTIC_ENGINEERING.md` that requires an approved task) or where branches and worktrees go, follow them: write the upgrade as a task contract in that project first.
 
-1. For each AESK-owned file, compare the project's copy with the kit's (`git diff --no-index <project>/<path> <kit>/<path>`), and list files the kit added or removed.
-2. Show the user a short table: path, `add`, `update`, `remove`, or `unchanged`, and whether the project changed its copy. Write only the rows the user approves; never delete without a yes.
-3. Suggest additions to project-owned files (such as a new `AGENTS.md` section) and make only the approved ones.
-4. Add an entry under `## Upgrade Record` in `AGENTIC_ENGINEERING.md`: date, kit commit, and the paths changed. Commit only with approval.
+1. Run the inventory's ignore check and the Conflict Audit again: an older onboarding may predate them, and its Precedence section may say `Exceptions: none` or be missing.
+2. For each AESK-owned file, compare the project's copy with the kit's (`git diff --no-index <project>/<path> <kit>/<path>`), and list files the kit added or removed.
+3. Show the user a short table: path, `add`, `update`, `remove`, or `unchanged`, and whether the project changed its copy. Write only the rows the user approves; never delete without a yes.
+4. Suggest additions to project-owned files (such as a new `AGENTS.md` section, with the Exceptions from step 1) and make only the approved ones. Offer the CI workflow separately, as the note under Rules Per Path says: task records older than the check fail it, so it suits only tasks written after the upgrade.
+5. Add an entry under `## Upgrade Record` in `AGENTIC_ENGINEERING.md`: date, kit commit, and the paths changed. Commit only with approval.
 
 A project that has the older enforcement hooks keeps them until the user removes them: run `bash .claude/hooks/aes/aes-install.sh --uninstall` first, then delete `.claude/hooks/aes/`, `.claude/aes-no-task-files.txt`, and `.agents/aes-manifest.txt`.
