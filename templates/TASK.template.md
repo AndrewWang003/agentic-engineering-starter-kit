@@ -15,6 +15,8 @@ Status: Not yet defined
 - Acceptance authority: User | Agent
 - Checkpoint commits: Authorized | Not authorized
 - Authorized slice or scope: Status: Not yet defined
+- Depends on: None | task ids that must merge before this one starts
+- Issue: None | #<number>, the pointer issue opened after approval
 - Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commits, and acceptance authority
 
 These fields are defined in `.agents/skills/start-task/references/contract.md`.
