@@ -14,7 +14,11 @@ Status: Not yet defined
 - Acceptance: Not submitted
 - Acceptance authority: User | Agent
 - Checkpoint commits: Not authorized
-- Next gate before implementation or continuation: User approval of contract and acceptance authority
+- Depends on: None
+- Shared interfaces, data and behaviour affected: None
+- Combined scenario and check (parallel work): Not applicable
+- Delivery: No push or draft PR unless explicitly approved for named branches
+- Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commits, acceptance authority and any requested delivery rights
 
 ## Goal
 
@@ -22,11 +26,7 @@ Status: Not yet defined
 
 ## Scope And Done
 
-- Allowed files (one path or glob per line below, indented; changing any other file is a scope expansion):
+- Allowed files (one indented path per line, trailing / for a subtree, * within one segment):
   - Status: Not yet defined
 - Done command (one command whose passing output proves the task is done): `Status: Not yet defined`
 - Acceptance check: Status: Not yet defined
-
-## Status
-
-Contract: Draft; Execution: Not authorized; Acceptance: Not submitted

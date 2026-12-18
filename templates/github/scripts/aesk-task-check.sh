@@ -1,54 +1,91 @@
 #!/usr/bin/env bash
-# AESK task check. Run it in CI on every pull request, and as a worker before reporting done.
-# Usage: bash .github/scripts/aesk-task-check.sh tasks/<task-folder or task.md> <base-ref>
-# Run from the project folder. Fails when the task contract has no Allowed files, no done command, or no
-# "- Approved: by ..." line, when a changed file since <base-ref> is outside its Allowed files, or when the
-# done command fails. The task's own files and DEVELOPMENT.md are always allowed.
-# Bash 3.2 compatible (the macOS default).
-set -u
-task="${1:-}"; base="${2:-}"
-task="${task%/}"; task="${task#./}"
-[ -n "$task" ] && [ -n "$base" ] || { echo "Usage: aesk-task-check.sh tasks/<task-folder or task.md> <base-ref>" >&2; exit 2; }
-case "$task" in *.md) file="$task" ;; *) file="$task/TASK.md" ;; esac
-[ -f "$file" ] || { echo "The task contract $file does not exist." >&2; exit 1; }
+# From the project directory: bash .github/scripts/aesk-task-check.sh tasks/<id> <trusted-base>
+# Bash 3.2. The caller supplies a trusted base containing the approved contract.
+set -eu
+fail() { printf '%s\n' "$*" >&2; exit 1; }
+[ "$#" -eq 2 ] || fail "Usage: aesk-task-check.sh tasks/<id or file.md> <trusted-base>"
+task="${1#./}"; task="${task%/}"
+[[ "$task" =~ ^tasks/[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || fail "Invalid task path"
+case "$task" in
+  *.md) file="$task"; review="${task%%-*}-review.md" ;;
+  *) file="$task/TASK.md"; review="$task/REVIEW.md" ;;
+esac
+[ -f "$file" ] && [ ! -L "$file" ] && [ ! -L "$task" ] && [ ! -L tasks ] || fail "Missing or linked contract: $file"
+case "$2" in -*) fail "Invalid base" ;; esac
+base=$(git rev-parse --verify "$2^{commit}") || fail "Invalid base"
+prefix=$(git rev-parse --show-prefix)
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+git show "$base:$prefix$file" > "$tmp/base" || fail "Approve and land $file on the trusted base first."
 
-# Allowed files: the indented list under "- Allowed files ...:". Done command: the backticked command on "- Done command ...: `...`".
-allowed="$(awk '
-  !inlist && /^- Allowed files( [(][^)]*[)])?:[[:space:]]*$/ { inlist = 1; next }
-  inlist && /^[[:space:]]+- / { sub(/^[[:space:]]+- /, ""); gsub(/`/, ""); sub(/[[:space:]]+$/, ""); if ($0 != "" && $0 !~ /^Status:/) print; next }
-  inlist { exit }' "$file")"
-done_cmd="$(awk '/^- Done command( [(][^)]*[)])?: `[^`]+`[[:space:]]*$/ {
-  v = substr($0, index($0, ": `") + 3); sub(/`[[:space:]]*$/, "", v); if (v !~ /^Status:/) { print v; exit } }' "$file")"
+# Only live execution progress may differ. Keep evidence and review outside the contract.
+normalize() {
+  awk '
+    /^- Contract:/ { c++; if ($0 != "- Contract: Accepted") bad=1 }
+    /^- Execution:/ {
+      e++; if ($0 !~ /^- Execution: (Authorized|In progress)$/) bad=1
+      $0="- Execution: active"
+    }
+    /^- Approved:/ { a++; if ($0 !~ /^- Approved: by [^<>]+ on [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]([ (].*)?$/) bad=1 }
+    /^- Allowed files/ { s++ }
+    /^- Done command/ { d++ }
+    { print }
+    END { if (bad || c!=1 || e!=1 || a!=1 || s!=1 || d!=1) exit 1 }
+  ' "$1" || fail "Require one accepted, approved, active contract with one scope and command ($file)."
+}
+normalize "$tmp/base" > "$tmp/approved"
+normalize "$file" > "$tmp/current"
+cmp -s "$tmp/approved" "$tmp/current" || fail "Contract differs from approved base. Request reapproval."
+awk '
+  /^- Allowed files( [(][^)]*[)])?:[[:space:]]*$/ { list=1; next }
+  list && /^  - / {
+    sub(/^  - /,""); gsub(/`/,""); sub(/[[:space:]]+$/,"")
+    if ($0 == "" || /^Status:/) exit 1
+    print; next
+  }
+  list { exit }
+' "$tmp/base" > "$tmp/allowed" || fail "Invalid Allowed files"
+[ -s "$tmp/allowed" ] || fail "Missing Allowed files"
+done_cmd=$(awk '/^- Done command( [(][^)]*[)])?: `[^`]+`[[:space:]]*$/ {
+  sub(/^[^`]*`/,""); sub(/`[[:space:]]*$/,""); if (!/^Status:/) print
+}' "$tmp/base")
+[ -n "$done_cmd" ] || fail "Missing done command"
 
-status=0
-[ -n "$allowed" ] || { echo "$file has no Allowed files list (format: '- Allowed files:' then indented '  - \`path\`' lines)."; status=1; }
-[ -n "$done_cmd" ] || { echo "$file has no done command (format: '- Done command: \`command\`')."; status=1; }
-grep -qE '^- Approved: by ' "$file" || { echo "$file has no '- Approved: by ...' line: the user has not approved it."; status=1; }
-[ "$status" = 0 ] || exit 1
-
+# Match a glob segment at a time. A trailing slash grants the entire subtree.
+matches() {
+  local path="$1" pattern="$2" part
+  while [[ "$pattern" == */* ]]; do
+    part="${pattern%%/*}"
+    [[ "$path" == */* && "${path%%/*}" == $part ]] || return 1
+    pattern="${pattern#*/}"; path="${path#*/}"
+    [ -n "$pattern" ] || return 0
+  done
+  [[ "$path" != */* && "$path" == $pattern ]]
+}
 allowed_path() {
   local rel="$1" p
+  case "$rel" in
+    "$file"|"$review") return 0 ;;
+    DEVELOPMENT.md|VER) grep -Fxq "$rel" "$tmp/allowed"; return $? ;;
+  esac
   case "$task" in
-    *.md) case "$rel" in "$task" | "${task%.md}"-review.md | "${task%%-*}"-review.md | DEVELOPMENT.md) return 0 ;; esac ;;
-    *) case "$rel" in "$task"/* | DEVELOPMENT.md) return 0 ;; esac ;;
+    *.md) [ "$rel" != "${task%.md}-review.md" ] || return 0 ;;
+    *) [[ "$rel" != "$task/"* ]] || return 0 ;;
   esac
   while IFS= read -r p; do
-    [ -n "$p" ] || continue; p="${p%/}"
-    # shellcheck disable=SC2254
-    case "$rel" in $p | $p/*) return 0 ;; esac
-  done <<EOF
-$allowed
-EOF
+    matches "$rel" "$p" && return 0
+  done < "$tmp/allowed"
   return 1
 }
 
-changed="$(git diff --name-only --relative "$base"...HEAD)" || { echo "Cannot diff against $base." >&2; exit 2; }
-changed="$(printf '%s\n%s\n%s\n' "$changed" "$(git diff --name-only --relative HEAD)" "$(git ls-files --others --exclude-standard)" | sort -u)"
-outside="$(printf '%s\n' "$changed" | while IFS= read -r f; do [ -z "$f" ] || allowed_path "$f" || echo "$f"; done)"
-if [ -n "$outside" ]; then printf 'Outside the Allowed files of %s:\n%s\n' "$file" "$outside"; status=1
-else echo "Scope: every changed file is in the Allowed files of $file."; fi
-
-echo "Running done command: $done_cmd"
-bash -c "$done_cmd" || { echo "Done command failed."; status=1; }
-[ "$status" = 0 ] && echo "Task check passed."
-exit "$status"
+# Include both ends of moves and staged, working-tree and untracked paths.
+git diff --no-renames --name-only -z --relative "$base"...HEAD -- > "$tmp/paths"
+git diff --no-renames --name-only -z --relative --cached HEAD -- >> "$tmp/paths"
+git diff --no-renames --name-only -z --relative -- >> "$tmp/paths"
+git ls-files -z --others --exclude-standard -- . >> "$tmp/paths"
+while IFS= read -r -d '' path; do
+  allowed_path "$path" || fail "Outside the Allowed files of $file: $path"
+done < "$tmp/paths"
+printf 'Scope and approval checked against %s. Running done command: %s\n' "$base" "$done_cmd"
+bash -c "$done_cmd" || fail "Done command failed."
+echo "Task check passed."

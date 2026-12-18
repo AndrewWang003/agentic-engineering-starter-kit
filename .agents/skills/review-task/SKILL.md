@@ -11,6 +11,8 @@ Use after a contracted task is implemented, or when the user asks for a completi
 
 Check the result against its contract and against project standards, as two separate verdicts, and record the evidence before anyone calls the task complete.
 
+Under Orca only the independent reviewer runs this formal review. Before acceptance, verify the candidate combined with the latest base, record both SHAs, check merged prerequisites and exercise the agreed cross-task scenario. Repeat on either SHA change. Block on missing evidence, failure or conflict. Return the report and proposed state to the coordinator for authorized persistence after checks. The implementing worker cannot accept its work.
+
 ## Procedure
 
 1. Read the task contract, `PROJECT.md`, `AGENTS.md`, and relevant repository guidance.
@@ -35,7 +37,7 @@ Resolve every actionable P0, P1, and P2 finding before acceptance unless the use
 
 ## Output
 
-Write the report from `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or, for a single-file task, its id before the first `-` plus `-review.md` (for `tasks/T901-store-remove-test.md`: `tasks/T901-review.md`). The task check always allows these paths. Where `.github/scripts/aesk-task-check.sh` exists, run it before reporting and quote its result.
+Run the task check before changing acceptance. Keep final state updates separate from the worker diff. Write the report from `templates/REVIEW.template.md`, saved beside the task: `tasks/<task-folder>/REVIEW.md`, or, for a single-file task, its id before the first `-` plus `-review.md` (for `tasks/T901-store-remove-test.md`: `tasks/T901-review.md`). The task check always allows these paths. Where `.github/scripts/aesk-task-check.sh` exists, run it before reporting and quote its result.
 
 ## Manual Acceptance Handoff
 

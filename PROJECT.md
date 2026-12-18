@@ -43,7 +43,7 @@ The kit succeeds when a user can:
 - understand the workflow from the README;
 - turn a fuzzy requirement into a durable project draft or task contract;
 - start an independent project with an approved Git baseline and no nested repositories or automatic remotes;
-- approve a task's contract, scope, checkpoint commits, and acceptance authority in one step, and have that approval enforced: no work starts or widens without it;
+- approve a task's contract, scope, checkpoint commits, and acceptance authority in one step, and check delivery against the approved base contract;
 - see evidence for every completion claim, with what the agent ran kept apart from what it actually observed;
 - receive a manual test guide in their own language whenever acceptance needs a human;
 - review work for spec fit and project standards separately;

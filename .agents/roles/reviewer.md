@@ -17,5 +17,5 @@ from the worker that wrote it when one is available.
 
 ## Hands Back
 
-Pass or fail on spec compliance, quality findings by severity, and whether
+The review report and proposed state for the coordinator, head and base SHAs, combined scenario and observed result, pass or fail on spec compliance, quality findings by severity, and whether
 the user still needs to check the change on a device.

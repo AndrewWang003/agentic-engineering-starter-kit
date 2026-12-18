@@ -20,6 +20,10 @@ Rules:
 - One explicit approval may cover the contract, execution scope, checkpoint commits, and acceptance authority when the approval summary names all four. Do not ask again for ordinary in-scope work afterwards.
 - Permission to edit is never permission to commit, push, or publish.
 
+Where the task check is installed, first land the approved contract on the trusted base by an authorized route. Use the template bullets and an ISO date. Freeze the specification, approval and delivery terms. Only active Execution progress may differ at delivery. Put hashes, observations and progress in PROGRESS.md beside a folder contract or the single-file review record. Pause on scope changes and land revised approval before continuing. Record acceptance separately after checking.
+
+A batch approval may also grant push to named branches and draft PR creation when explicitly listed. Without these grants return local evidence. Merge and release remain with the user.
+
 ## Acceptance Authority
 
 - `Agent` only when the contract explicitly delegates it, every acceptance criterion can be reliably executed and observed by the agent, all required validation passes, review leaves no actionable finding, and no product judgment, user experience, production observation, real credential, device, or other human-only evidence remains.

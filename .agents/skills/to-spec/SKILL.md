@@ -26,6 +26,10 @@ Turn the conversation and repository evidence into a durable local specification
 7. Set the contract to `Draft` when it is ready for review, or `Needs clarification` when a high-impact open question prevents safe execution.
 8. Report the output path or in-chat result and the handoff: `start-task` for an approved contract, with `qa-planning-checkpoint` first when its acceptance scenarios, boundary cases, or validation could change the solution.
 
+## Parallel work
+
+For parallel requests, present one row per independent task contract with its goal, Allowed files, dependencies and combined scenario. Check shared writes and changes to interfaces, stored data and behaviour consumed elsewhere. Give shared changes one owner. Put prerequisites on the consumer's `Depends on` line even across disjoint files. Keep inseparable changes together as slices.
+
 ## Open Questions
 
 If the Allowed files, the test for a scenario, or the done command cannot be named yet, record it as an open question instead of guessing. When a high-impact unknown blocks a reliable specification, stop with `Needs clarification` and recommend returning to `grill-me` or `grill-mode`. Keep the specification as short as the work allows.

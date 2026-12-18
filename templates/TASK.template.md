@@ -15,7 +15,11 @@ Status: Not yet defined
 - Acceptance authority: User | Agent
 - Checkpoint commits: Authorized | Not authorized
 - Authorized slice or scope: Status: Not yet defined
-- Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commits, and acceptance authority
+- Depends on: None
+- Shared interfaces, data and behaviour affected: None
+- Combined scenario and check (parallel work): Not applicable
+- Delivery: No push or draft PR unless explicitly approved for named branches
+- Next gate before implementation or continuation: User approval of contract, execution scope, checkpoint commits, acceptance authority and any requested delivery rights
 
 These fields are defined in `.agents/skills/start-task/references/contract.md`.
 
@@ -49,7 +53,7 @@ Every acceptance scenario needs at least one row that names its test or check in
 
 ## Allowed Scope
 
-- Allowed files (one path or glob per line below, indented; changing any other file is a scope expansion):
+- Allowed files (one indented path per line, trailing / for a subtree, * within one segment):
   - Status: Not yet defined
 - Allowed behaviour changes: Status: Not yet defined
 - Forbidden scope: Status: Not yet defined
@@ -61,7 +65,7 @@ Every acceptance scenario needs at least one row that names its test or check in
 
 ## Required Validation
 
-- Done command (one command whose passing output proves the task is done): Status: Not yet defined
+- Done command (one command whose passing output proves the task is done): `Status: Not yet defined`
 - Other required checks: Status: Not yet defined
 
 The task check (`.github/scripts/aesk-task-check.sh`) reads the Allowed files list and the Done command line exactly as written above; keep their format.
@@ -118,7 +122,3 @@ The task check (`.github/scripts/aesk-task-check.sh`) reads the Allowed files li
 ### Workspace Hygiene
 
 - Pre-existing worktree state, expected durable files, rebuildable output, and cleanup decision: Status: Not yet defined
-
-## Status
-
-Contract: Draft; Execution: Not authorized; Acceptance: Not submitted

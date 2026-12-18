@@ -8,12 +8,8 @@ and what stays with the user.
 
 ## Before Any Worker Starts
 
-1. Write one task contract per piece of work (`start-task`, or `to-spec`
-   for several at once). Pieces that run at the same time must not share
-   Allowed files; otherwise make one depend on the other.
-2. The user approves the contracts in chat. Record it on each contract's
-   `- Approved: by <who> on <date>` line and commit them, so every new
-   worktree has them.
+1. Follow the parallel split in `to-spec`. Check dependencies across files, interfaces, data and behaviour. Start consumers only after prerequisites merge into the base.
+2. Present the batch and delivery permissions together. Record explicit approval, then land the contracts on the trusted base through an authorized route before dispatch.
 
 ## Worker Brief
 
@@ -25,8 +21,8 @@ Change only its Allowed files. Leave DEVELOPMENT.md and VER to the coordinator.
 Need a file outside Allowed files, or a product decision? Use ask and end your turn; never guess.
 Write the tests the contract names first, then the code.
 Before worker_done, run: bash .github/scripts/aesk-task-check.sh tasks/<task> <base branch>
-Deliverable: a draft pull request with "Task: tasks/<task>" in its description.
-worker_done reports: the pull request, the changed files, and each command with its output.
+Self-check only. Push the named branch and open a draft PR with "Task: tasks/<task>" only when both are authorized. Otherwise return local evidence.
+worker_done reports: the pull request if any, the changed files, and each command with its output.
 ```
 
 ## Who Decides
@@ -34,9 +30,10 @@ worker_done reports: the pull request, the changed files, and each command with 
 - A worker's question is answered from the contract or an earlier user
   decision. Anything else goes to the user through a decision gate.
 - A wider scope is the user's call. Update the contract, record the new
-  approval, and send the worker the change.
+  approval on the trusted base and refresh the worker before continuing.
 - Review: start a separate worker, from another model family when one is
   available, with `reviewer.md` and the pull request.
+- The coordinator records the review and its integration evidence per the Orca Handoff in AGENTS.md. Recheck if either revision changes. Report one row per task with tests, review, integration and user action.
 - The user accepts the task (unless its contract delegated acceptance) and
   merges. After each merge, the coordinator updates `DEVELOPMENT.md` on the
   base branch.
