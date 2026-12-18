@@ -35,7 +35,7 @@ with closure permission, otherwise Refs #N if linked. No merge or acceptance.
 ## Verify in order
 
 - **Task.** Verify promised behaviour against available prerequisites. Low risk uses worker `review-task`. Medium, High or user request requires an [independent reviewer](reviewer.md). Resolve unknown risk first.
-- **Integration.** Before each merge check the exact candidate with its current base, including new files. Reuse checks only for matching head and base. Record both SHAs, integrated revision and results. Recheck changed inputs. Block on conflicts, failures or missing evidence. A prerequisite can merge before its consumer exists.
+- **Integration.** Before each merge check the exact candidate with its current base, including new files. Follow [Verification evidence](../skills/start-task/references/contract.md#verification-evidence) for local changes and CI reuse. Record both SHAs, integrated revision and results. Recheck changed inputs. Block on conflicts, failures or missing evidence. A prerequisite can merge before its consumer exists.
 - **Feature.** Once all required pieces exist, verify the combined scenario in isolation and recheck as revisions land. Hand off for acceptance only with complete evidence.
 
 Main answers from approved decisions or escalates to the user. Refresh workers after revised terms land. Main saves reviews and decisions separately, updates authorized tracking at transitions and shared state after merge. Report one row per task with settings, tests, review, integration, blockers and next action.

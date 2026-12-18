@@ -7,7 +7,7 @@ check="$kit/templates/github/scripts/aesk-task-check.sh"
 tmp="$(mktemp -d)" || exit 1; trap 'rm -rf "$tmp"' EXIT
 pass=0; fail=0
 
-# new_repo <name> <approved line> <done command>: a repository on main with one task, then a branch "work".
+# new_repo <name> <approved line> <done command> [allowed path]
 new_repo() {
   local r="$tmp/$1"
   mkdir -p "$r/tasks/t1" "$r/src" "$r/other" && cd "$r" || exit 1
@@ -23,7 +23,7 @@ new_repo() {
 $2
 
 - Allowed files (one path or glob per line below):
-  - \`src/\`
+  - \`${4-src/}\`
 - Done command (one command): \`$3\`
 EOF
   git add -A && git commit -qm base && git checkout -qb work || exit 1
@@ -67,7 +67,7 @@ expect 1 "a contract without Allowed files fails"
 
 new_repo single "" "true"
 printf -- '- Contract: Accepted\n- Execution: Authorized\n- Acceptance: Not submitted\n- Approved: by the user in chat on 2026-12-18\n- Allowed files:\n  - `src/*.txt`\n- Done command: `true`\n' > tasks/T9-x.md
-git add -A && git commit -qm single && git branch -f main HEAD && echo change > src/a.txt && echo r > tasks/T9-review.md
+git add -A && git commit -qm single && git branch -f main HEAD && echo change > src/a.txt && echo r > tasks/T9-x-review.md
 expect 0 "a single-file task with a glob and its review file passes" tasks/T9-x.md
 
 echo nested > src/other.txt
@@ -75,6 +75,59 @@ mkdir src/deep && echo nested > src/deep/b.txt
 expect 1 "a star stays within a segment" tasks/T9-x.md
 
 approved="- Approved: by tester on 2026-12-18"
+new_repo dated "$approved" 'true'
+cp tasks/t1/TASK.md tasks/2026-12-18-login.md
+cp tasks/t1/TASK.md tasks/2026-12-18-search.md
+git add tasks && git commit -qm dated && git branch -f main HEAD
+echo r > tasks/2026-12-18-login-review.md
+expect 0 "full dated review name passes" tasks/2026-12-18-login.md
+expect 1 "another task cannot write that review" tasks/2026-12-18-search.md
+mv tasks/2026-12-18-login-review.md tasks/2026-review.md
+expect 1 "a shared year grants no review rights" tasks/2026-12-18-login.md
+
+new_repo legacy "$approved" 'true' 'tasks/T9-review.md'
+cp tasks/t1/TASK.md tasks/T9-x.md
+git add tasks && git commit -qm legacy && git branch -f main HEAD
+echo r > tasks/T9-review.md
+expect 0 "explicitly scoped legacy review passes" tasks/T9-x.md
+
+new_repo route "$approved" 'true' 'app/[id]/page.tsx'
+mkdir -p 'app/[id]' && echo route > 'app/[id]/page.tsx'
+expect 0 "brackets in a route are literal"
+new_repo wrongroute "$approved" 'touch ran' 'app/[id]/page.tsx'
+mkdir -p app/i && echo wrong > app/i/page.tsx
+git add app && git commit -qm wrong
+expect 1 "a character class cannot widen the route"
+
+new_repo mixed "$approved" 'true' 'src/*[id]*?.txt'
+echo ok > 'src/a[id]b?.txt'
+expect 0 "stars surround literal brackets and question mark"
+echo wrong > src/aibX.txt
+expect 1 "mixed wildcards cannot grant extra paths"
+new_repo literalquestion "$approved" 'touch ran' 'src/a?.txt'
+echo wrong > src/ab.txt
+expect 1 "question mark cannot match an arbitrary character"
+new_repo punctuation "$approved" 'true' 'src/a`b.txt'
+echo ok > 'src/a`b.txt'
+expect 0 "Markdown delimiters leave internal backticks intact"
+echo wrong > src/ab.txt
+expect 1 "removing punctuation cannot grant a different path"
+
+new_repo dirty "$approved" 'grep -qx base src/a.txt'
+expect 0 "clean candidate passes"
+echo wrong > src/a.txt
+expect 1 "same revisions with a local change require fresh validation"
+
+new_repo repair "$approved" 'true'
+mkdir tasks/repair && cp tasks/t1/TASK.md tasks/repair/TASK.md
+echo 'Repairs tasks/t1' >> tasks/repair/TASK.md
+sed 's/Not submitted/Pending QA/' tasks/t1/TASK.md > replacement && mv replacement tasks/t1/TASK.md
+echo 'Approved addendum' >> tasks/t1/TASK.md
+git add tasks && git commit -qm repair && git branch -f main HEAD
+echo change > src/a.txt
+expect 1 "an addendum cannot reactivate a closed contract"
+expect 0 "a linked active repair has its own scope" tasks/repair
+
 new_repo widen "$approved" 'touch ran'
 sed 's|src/|other/|' tasks/t1/TASK.md > replacement && mv replacement tasks/t1/TASK.md
 echo changed > other/b.txt

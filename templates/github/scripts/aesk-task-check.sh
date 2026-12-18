@@ -7,7 +7,7 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 task="${1#./}"; task="${task%/}"
 [[ "$task" =~ ^tasks/[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]] || fail "Invalid task path"
 case "$task" in
-  *.md) file="$task"; review="${task%%-*}-review.md" ;;
+  *.md) file="$task"; review="${task%.md}-review.md" ;;
   *) file="$task/TASK.md"; review="$task/REVIEW.md" ;;
 esac
 case "$2" in -*) fail "Invalid base" ;; esac
@@ -37,7 +37,8 @@ normalize "$tmp/base" > "$tmp/approved"
 awk '
   /^- Allowed files( [(][^)]*[)])?:[[:space:]]*$/ { list=1; next }
   list && /^  - / {
-    sub(/^  - /,""); gsub(/`/,""); sub(/[[:space:]]+$/,"")
+    sub(/^  - /,""); sub(/[[:space:]]+$/,"")
+    if (/^`.*`$/) { sub(/^`/,""); sub(/`$/,"") }
     if ($0 == "" || /^Status:/) exit 1
     print; next
   }
@@ -49,16 +50,37 @@ done_cmd=$(awk '/^- Done command( [(][^)]*[)])?: `[^`]+`[[:space:]]*$/ {
 }' "$tmp/base")
 [ -n "$done_cmd" ] || fail "Missing done command"
 
+# Only '*' is a wildcard. Quote each literal chunk so Bash cannot interpret
+# route names like [id], question marks or extended glob expressions.
+matches_segment() {
+  local value="$1" pattern="$2" chunk
+  if [[ "$pattern" != *'*'* ]]; then
+    [[ "$value" == "$pattern" ]]
+    return
+  fi
+  chunk="${pattern%%\**}"
+  [[ "$value" == "$chunk"* ]] || return 1
+  value="${value#"$chunk"}"
+  pattern="${pattern#*\*}"
+  while [[ "$pattern" == *'*'* ]]; do
+    chunk="${pattern%%\**}"
+    [[ "$value" == *"$chunk"* ]] || return 1
+    value="${value#*"$chunk"}"
+    pattern="${pattern#*\*}"
+  done
+  [[ "$value" == *"$pattern" ]]
+}
+
 # Match a glob segment at a time. A trailing slash grants the entire subtree.
 matches() {
   local path="$1" pattern="$2" part
   while [[ "$pattern" == */* ]]; do
     part="${pattern%%/*}"
-    [[ "$path" == */* && "${path%%/*}" == $part ]] || return 1
+    [[ "$path" == */* ]] && matches_segment "${path%%/*}" "$part" || return 1
     pattern="${pattern#*/}"; path="${path#*/}"
     [ -n "$pattern" ] || return 0
   done
-  [[ "$path" != */* && "$path" == $pattern ]]
+  [[ "$path" != */* ]] && matches_segment "$path" "$pattern"
 }
 allowed_path() {
   local rel="$1" p
@@ -66,10 +88,7 @@ allowed_path() {
     "$file"|"$review") return 0 ;;
     DEVELOPMENT.md|VER) grep -Fxq "$rel" "$tmp/allowed"; return $? ;;
   esac
-  case "$task" in
-    *.md) [ "$rel" != "${task%.md}-review.md" ] || return 0 ;;
-    *) [[ "$rel" != "$task/"* ]] || return 0 ;;
-  esac
+  if [[ "$task" != *.md && "$rel" == "$task/"* ]]; then return 0; fi
   while IFS= read -r p; do
     matches "$rel" "$p" && return 0
   done < "$tmp/allowed"
